@@ -48,7 +48,7 @@ body {
 }
 
 /* Navigation */
-nav {
+body > nav {
   position: sticky;
   top: 0;
   z-index: 100;
@@ -57,7 +57,7 @@ nav {
   -webkit-backdrop-filter: blur(14px);
   border-bottom: 1px solid var(--surface0);
   padding: 0 2rem;
-  height: 64px;
+  min-height: 64px;
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -521,7 +521,7 @@ footer { border-top: 1px solid var(--surface0); padding: 3rem 2rem; }
   .split-grid, .install-grid, .cli-grid { grid-template-columns: 1fr; gap: 2.5rem; }
 }
 @media (max-width: 640px) {
-  nav { padding: 0 1rem; }
+  body > nav { padding: 0 1rem; }
   .nav-right .nav-link { display: none; }
   .hero { padding: 3rem 1.25rem 2rem; }
   .section { padding: 3.5rem 1.25rem; }
@@ -595,3 +595,10 @@ footer { border-top: 1px solid var(--surface0); padding: 3rem 2rem; }
 @media (max-width: 640px) {
   .cl-entry { padding: 1.25rem; }
 }
+
+/* site-chrome-guard: a link in the top bar or footer never breaks inside itself; rows wrap
+   whole links instead and no bar is held to a fixed height. */
+body > nav { flex-wrap: wrap; row-gap: 0.5rem; padding-top: 0.5rem; padding-bottom: 0.5rem; }
+.nav-brand { flex-shrink: 0; white-space: nowrap; }
+.nav-right { flex-wrap: wrap; justify-content: flex-end; }
+.nav-right a, .footer-links a { white-space: nowrap; }
