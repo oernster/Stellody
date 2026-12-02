@@ -1,14 +1,21 @@
 """The second safety invariant: Stellody opens no connection behind your back.
 
 A local-first player that quietly talks to the internet is not local-first,
-whatever its README says. Exactly five modules may hold the machinery to open a
+whatever its README says. Exactly six modules may hold the machinery to open a
 connection and each is named here with what it is for: cover art when a
 listener asks for a picture, the update check asking GitHub whether a newer
 Stellody has been published, the fetching module a discovery run asks two
-catalogues through, the radio directory a listener searches for stations, then
-the channel a second launch speaks to the copy already running over, which
-never leaves the machine. Nothing on the scan path or the draw path may hold
-that machinery; nor may the playback path.
+catalogues through, the radio directory a listener searches for stations, the
+stream of the station a listener plays, then the channel a second launch speaks
+to the copy already running over, which never leaves the machine. Nothing on
+the scan path or the draw path may hold that machinery. The playback path
+reaches it only through the station stream, handed in as a function (Oliver's
+ruling, RADIO.md section 9); the engine itself holds none.
+
+**PyAV opens addresses too.** Measured in Phase 0 of Radio mode: `av.open`
+given a URL fetched it, while nothing above saw `av` as networking. So PyAV is
+held separately: only the modules named in `AV_PERMITTED` may import it. Of
+those, only the station stream is ever handed an address.
 
 Each addition is a change worth reading as such. The update check was added
 deliberately, with the count in this file being what had to be edited to allow
@@ -63,6 +70,11 @@ NETWORK_PERMITTED = frozenset(
         # search terms or a station's identity plus the user agent; it reads
         # the DNS record naming the directory's mirrors.
         "stellody/infrastructure/radio_browser.py",
+        # The stream of a station a listener starts: its address, the user
+        # agent and a request for ICY metadata. A station is wherever its
+        # broadcaster serves it, so this is held to http and https rather than
+        # to hosts (Oliver's ruling, RADIO.md section 9).
+        "stellody/infrastructure/station_stream.py",
         # The channel a second launch tells the running copy to show itself
         # over. A named pipe on Windows, a socket file the system owns
         # elsewhere: it is addressed by name rather than by host and reaches
@@ -165,7 +177,11 @@ def test_the_permitted_module_is_one_that_exists() -> None:
 
 @pytest.mark.parametrize(
     "client",
-    ["stellody.infrastructure.cover_search", "stellody.infrastructure.radio_browser"],
+    [
+        "stellody.infrastructure.cover_search",
+        "stellody.infrastructure.radio_browser",
+        "stellody.infrastructure.station_stream",
+    ],
 )
 def test_the_search_is_reached_only_through_its_port(client: str) -> None:
     """Nothing imports the client directly except the composition root.
@@ -194,6 +210,52 @@ def test_the_search_is_reached_only_through_its_port(client: str) -> None:
     assert not offenders, f"these reach past the port to the client: {offenders}"
 
 
+# The modules that may import PyAV, each with what it opens. Only the station
+# stream is handed an address; the other two open files the walker found.
+AV_PERMITTED = frozenset(
+    {
+        # Compressed audio files libsndfile cannot open.
+        "stellody/infrastructure/packet_decode.py",
+        # The pictures of a video file in the library.
+        "stellody/infrastructure/video.py",
+        # A station's stream, the one place an address reaches FFmpeg.
+        "stellody/infrastructure/station_stream.py",
+    }
+)
+AV_PACKAGE = "av"
+
+
+def _imports_av(tree: ast.AST) -> bool:
+    """Whether a module imports PyAV, spelled either way."""
+    for node in ast.walk(tree):
+        if isinstance(node, ast.Import) and any(
+            alias.name.split(".")[0] == AV_PACKAGE for alias in node.names
+        ):
+            return True
+        named = isinstance(node, ast.ImportFrom) and node.module
+        if named and node.module.split(".")[0] == AV_PACKAGE:
+            return True
+    return False
+
+
+def test_only_the_named_modules_can_reach_pyav() -> None:
+    """Ruling 4 of RADIO.md section 9: an address reaches FFmpeg in one place."""
+    offenders = [
+        relative(path)
+        for path in package_modules()
+        if relative(path) not in AV_PERMITTED and _imports_av(parsed(path))
+    ]
+    assert not offenders, f"these import PyAV and are not named: {offenders}"
+
+
+def test_every_module_named_for_pyav_still_imports_it() -> None:
+    """A permission nobody uses any more is a gap waiting to be filled."""
+    present = {relative(path): path for path in package_modules()}
+    for where in sorted(AV_PERMITTED):
+        assert where in present, f"{where} is named but does not exist"
+        assert _imports_av(parsed(present[where])), f"{where} no longer needs it"
+
+
 # The test tree, which the package scan above never reads. NFR-MAINT-002.
 TEST_ROOT = REPO_ROOT / "tests"
 
@@ -213,6 +275,10 @@ TESTS_PERMITTED = frozenset(
         # The single-instance channel, a named pipe or a socket file the system
         # owns, which is addressed by name and goes nowhere off the machine.
         "tests/infrastructure/test_instance.py",
+        # A radio station on the loopback address, answering a stream, a
+        # playlist or HLS segments, because what the stream opener makes of a
+        # real HTTP answer is urllib's and FFmpeg's, which a fake would imitate.
+        "tests/infrastructure/station_support.py",
         # The error types the cover search's opener raises, raised by a fake
         # opener. Nothing is opened.
         "tests/infrastructure/cover_search_support.py",

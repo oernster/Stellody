@@ -40,9 +40,12 @@ applied, then returns to the library with its view and place as they were.
 - **Concerts near you by artists you hold** (Oliver's ruling). Every listing
   service needs an API key, which C-07 rules out; it would also send a location.
 - **Anything over the network that carries your library or names you.** No
-  scrobbling, telemetry, account or identifier. Invariant 12 names the five
+  scrobbling, telemetry, account or identifier. Invariant 12 names the six
   modules allowed to connect; what each sends is under Your privacy in
   `README.md`, the radio directory's in `RADIO.md` until Radio mode ships.
+- **Internationalisation** (Oliver's ruling). Stellody is in English only: no
+  translations, no locale files, no language setting. Names a station or a tag
+  carries are shown as written; the country names under the flags are English.
 - **Encryption at rest.** The store holds library metadata, not secrets.
 - **Repairing the files themselves.** A correction lives in Stellody's own
   store and is never written back.

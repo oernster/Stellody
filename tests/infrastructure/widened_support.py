@@ -69,10 +69,11 @@ def _encode(
     bit_rate: int | None,
     tags: dict[str, str] | None,
     container_format: str | None = None,
+    options: dict[str, str] | None = None,
 ) -> pathlib.Path:
     """One encoded file at `path`, from the same tone every fixture uses."""
     samples = tone(frames)
-    container = av.open(str(path), "w", format=container_format)
+    container = av.open(str(path), "w", format=container_format, options=options or {})
     try:
         if tags:
             container.metadata.update(tags)
@@ -126,6 +127,29 @@ def write_aac(
     """
     return _encode(
         path, "aac", frames, AAC_SAMPLE_FORMAT, None, tags, container_format="adts"
+    )
+
+
+def write_mp3(path: pathlib.Path, frames: int = RATE) -> pathlib.Path:
+    """A real MP3, the shape most stations stream in."""
+    return _encode(path, "mp3", frames, None, None, None, container_format="mp3")
+
+
+# The length of one HLS segment, in seconds, as FFmpeg's muxer is told it.
+HLS_SEGMENT_SECONDS = "1"
+
+
+def write_hls(playlist: pathlib.Path, frames: int = RATE) -> pathlib.Path:
+    """An HLS playlist with its AAC segments beside it, every segment listed."""
+    return _encode(
+        playlist,
+        "aac",
+        frames,
+        AAC_SAMPLE_FORMAT,
+        None,
+        None,
+        container_format="hls",
+        options={"hls_time": HLS_SEGMENT_SECONDS, "hls_list_size": "0"},
     )
 
 

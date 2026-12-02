@@ -31,12 +31,10 @@ from stellody.domain.playback import (
     UNITY_VOLUME,
     OutputReport,
     OutputRequest,
-    PlaybackPosition,
-    PlaybackState,
 )
 from stellody.domain.track import TrackSource
 from stellody.infrastructure.buffering import BLOCK_FRAMES
-from stellody.infrastructure.decode import DecodeError, open_source
+from stellody.infrastructure.decode import AudioSource, DecodeError, open_source
 from stellody.infrastructure.dropouts import DropoutWatch
 from stellody.infrastructure.filtering import BiquadCascade
 from stellody.infrastructure.metering import Meter
@@ -47,9 +45,13 @@ from stellody.infrastructure.output_list import (
     open_named,
 )
 from stellody.infrastructure.session import Session, as_delivered, opened_to_fit
+from stellody.infrastructure.session_readings import SessionReadings
+
+# A station decodes to floats, which only a shared stream takes as they are.
+LIVE_TYPE_REFUSED = "a station plays only through a shared stream, not {dtype}"
 
 
-class WasapiPlayback:
+class WasapiPlayback(SessionReadings):
     """A PlaybackPort over sounddevice. The only class that touches a device.
 
     Volume is applied in software, so any level below unity is a deliberate
@@ -77,40 +79,6 @@ class WasapiPlayback:
         self.dropouts = DropoutWatch() if dropouts is None else dropouts
 
     @property
-    def state(self) -> PlaybackState:
-        """Where the transport is right now."""
-        session = self._session
-        if session is None:
-            return PlaybackState.STOPPED
-        if session.resume.is_set() and not session.finished.is_set():
-            return PlaybackState.PLAYING
-        return PlaybackState.PAUSED
-
-    @property
-    def finished(self) -> bool:
-        """Whether the loaded source has played all the way through."""
-        session = self._session
-        return session is not None and session.finished.is_set()
-
-    @property
-    def interrupted(self) -> bool:
-        """Whether the open stream stopped because its device went away."""
-        session = self._session
-        return session is not None and session.interrupted
-
-    @property
-    def failure(self) -> str:
-        """Why the open stream stopped by itself; empty while nothing went wrong."""
-        session = self._session
-        return "" if session is None else session.failure
-
-    @property
-    def report(self) -> OutputReport | None:
-        """What the open stream actually delivers; None when nothing is loaded."""
-        session = self._session
-        return None if session is None else session.report
-
-    @property
     def exclusive_rates(self) -> tuple[int, ...] | None:
         """Rates this device takes exclusively; None where unknown.
 
@@ -133,7 +101,30 @@ class WasapiPlayback:
         except Exception:
             stream.close()
             raise
-        report = as_delivered(report, reader, dtype)
+        return self._begin(reader, stream, as_delivered(report, reader, dtype), dtype)
+
+    def load_live(self, reader: AudioSource, request: OutputRequest) -> OutputReport:
+        """Feed a source already open, a station, exactly as a track is fed.
+
+        The station is connected first, since its rate is known only then;
+        the device is opened for it afterwards. Everything after the read is
+        the path every track takes (RADIO.md FR-R24).
+        """
+        self.stop()
+        stream, report, dtype = self._opener(request, self._device)
+        if dtype != reader.dtype:
+            stream.close()
+            raise DecodeError(LIVE_TYPE_REFUSED.format(dtype=dtype))
+        return self._begin(reader, stream, report, dtype)
+
+    def _begin(
+        self,
+        reader: AudioSource,
+        stream: sounddevice.OutputStream,
+        report: OutputReport,
+        dtype: str,
+    ) -> OutputReport:
+        """Start a session feeding `reader` into `stream`; the report back."""
         session = Session(
             reader=reader,
             stream=stream,
@@ -190,15 +181,6 @@ class WasapiPlayback:
             session.filtering.reset()
         session.finished.clear()
 
-    @property
-    def crossings(self) -> int:
-        """How many lined-up sources the feeder has run into by itself."""
-        session = self._session
-        if session is None:
-            return 0
-        with session.lock:
-            return session.crossings
-
     def queue_next(self, source: TrackSource | None) -> bool:
         """Open what follows now, so the feeder never waits at the seam.
 
@@ -225,31 +207,6 @@ class WasapiPlayback:
         if not joins:
             candidate.close()
         return joins
-
-    @property
-    def lead_frames(self) -> int:
-        """How far the decode runs ahead of the speakers, in frames.
-
-        One block in hand, plus whatever the device keeps queued. The queue
-        was 23 ms and left out; asked for two blocks it is about 195 ms,
-        which the position and the pictures would otherwise run ahead by.
-        """
-        session = self._session
-        queued = 0 if session is None else session.buffer_frames
-        return self._block_frames + queued
-
-    def position(self) -> PlaybackPosition | None:
-        """How far the DECODE has reached; None when nothing is loaded."""
-        session = self._session
-        if session is None:
-            return None
-        with session.lock:
-            frame = session.reader.frame
-            frame_count = session.reader.frame_count
-            sample_rate = session.reader.sample_rate
-        return PlaybackPosition(
-            frame=frame, frame_count=frame_count, sample_rate=sample_rate
-        )
 
     def _designed_for(self, sample_rate: int) -> BiquadCascade:
         """The equalizer as this sample rate needs it to be designed."""

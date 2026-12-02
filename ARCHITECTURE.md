@@ -26,7 +26,7 @@ planting a violation and reading the exit code. Running and writing tests is in
 | 9 | Formatting and linting are current, as assertions. | `tests/structural/test_style.py` |
 | 10 | A ring belongs to a control; to every control. No container is a ring target; no item view or text view wears one round itself (a row may: the results list rings its current row, the cover chooser its picked tile); no pane reaches the window's focus chain; every other control Tab can land on shows a ring, walked off the real widgets. A checkbox is always the ringed subclass. | `tests/ui/test_focus_rings.py`, `tests/ui/test_every_stop_paints_a_ring.py`, `tests/structural/test_rings.py`, `tests/structural/test_focus_ring_selectors.py` |
 | 11 | A read-only page is never focused by a click and is never what a dialog opens on; it is a stop only while it overflows. | `tests/ui/test_reading_panes.py`, `tests/ui/test_dialog_first_stop.py` |
-| 12 | Exactly five modules may hold the machinery to open a connection; the cover search and the radio directory are each reached only through a port, which the composition root alone builds. Nothing on the scanning, drawing or playback path can reach the network (Oliver's ruling admits a station stream reader to the playback path, in `RADIO.md`). | `tests/structural/test_offline.py::test_only_the_permitted_modules_can_reach_the_network`, `tests/structural/test_offline.py::test_the_search_is_reached_only_through_its_port` |
+| 12 | Exactly six modules may hold the machinery to open a connection; the cover search, the radio directory and the station stream are each reached only through a port or a function the composition root alone hands over. Nothing on the scanning or drawing path can reach the network; the playback path reaches it only through the station stream (Oliver's ruling, `RADIO.md`). Only three modules may import PyAV; only the station stream hands it an address. | `tests/structural/test_offline.py::test_only_the_permitted_modules_can_reach_the_network`, `tests/structural/test_offline.py::test_the_search_is_reached_only_through_its_port`, `tests/structural/test_offline.py::test_only_the_named_modules_can_reach_pyav` |
 | 13 | No control tells a listener that what it does has not been built; swept off the real widgets of the window and dialogs. | `tests/ui/test_unbuilt_words.py` |
 | 14 | `installer/` reads from `stellody`; nothing under `stellody/` imports `installer`. | `tests/structural/test_layers.py::test_the_application_never_imports_the_setup_program` |
 | 15 | The product name is written once, as `APP_NAME`; every other surface builds it from that. Comments and docstrings are left alone. | `tests/structural/test_one_name.py::test_the_product_name_is_written_in_one_place` |
@@ -41,13 +41,16 @@ planting a violation and reading the exit code. Running and writing tests is in
 **Invariants 1 and 2 are why the project exists.** Stellody describes a
 damaged tag; it never repairs one.
 
-**Invariant 12's five modules:** `stellody/infrastructure/cover_search.py`
+**Invariant 12's six modules:** `stellody/infrastructure/cover_search.py`
 (a cover somebody asked for), `update_source.py` (the update check),
 `fetching.py` (every catalogue request of a discovery run or an expansion),
-`radio_browser.py` (the radio directory and the DNS record naming its mirrors)
-and `instance.py` (the second-launch channel: a named pipe or local socket
-file). The composition root builds four; until Radio mode is wired in, only
-`tools/radio_search.py` builds the radio client. The catalogue clients `catalogue.py`,
+`radio_browser.py` (the radio directory and the DNS record naming its mirrors),
+`station_stream.py` (a station's stream) and `instance.py` (the second-launch
+channel: a named pipe or local socket file). The composition root builds four;
+until Radio mode is wired in, only `tools/radio_search.py` and
+`tools/radio_play.py` build the radio pair. `live_reader.py` buffers a station
+on its own thread and holds no machinery: it is handed `station_stream.connect`.
+The catalogue clients `catalogue.py`,
 `catalogue_series.py` and `similarity.py` hold no socket; each is handed the
 fetcher. Dotted imports are matched in full, since every window
 imports `PySide6` while only `PySide6.QtNetwork` reaches out.

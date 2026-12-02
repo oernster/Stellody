@@ -186,34 +186,48 @@ Each item is settled unless it says it is open.
    from the directory, a favourite or a station the listener added is opened.
 4. **PyAV joins the offline guard** (Oliver's ruling): `NETWORK_LIBRARIES` in
    `tests/structural/test_offline.py` omits `av`, while `av.open(url)` was
-   measured reaching a server. Added in Phase 2 with the stream reader, so a
-   URL reaches PyAV only there; Phase 1 opens nothing through PyAV.
-5. **Invariant 17** builds the discovery user agent from the name, the version
+   measured reaching a server. `AV_PERMITTED` in that test names the three
+   modules that may import PyAV; only `station_stream.py` hands it an address.
+5. **No pause in Radio mode** (Oliver's ruling): Play and Stop only; Play
+   always joins the broadcast live.
+6. **Invariant 17** builds the discovery user agent from the name, the version
    and one fixed contact address; the plan's user agent fits that shape.
-6. **A separate `radio.db`** needs a writer in invariant 2's list and a place
+7. **A separate `radio.db`** needs a writer in invariant 2's list and a place
    in backups; the alternative is new tables in the library database through
    `database_schema.py`. Open (Phase 3).
-7. **No exclusive output in Radio mode** (Oliver's ruling): its button, its
+8. **No exclusive output in Radio mode** (Oliver's ruling): its button, its
    Sound menu entry and its guide text are hidden there. Player mode keeps
    exclusive output as it is (`follow_song` in `ui/switches.py`).
-8. **The way back to Player mode is `assets/application-icon.png`** (Oliver's
+9. **The way back to Player mode is `assets/application-icon.png`** (Oliver's
    ruling), a tray button rather than the title bar's icon. No getter names
    that file yet; `application_icon_path` resolves `stellody.ico` for the
    taskbar. It shows in Radio mode only (Oliver's ruling).
-9. **Space does not choose a row in Radio mode** (Oliver's ruling); in Player
+10. **Space does not choose a row in Radio mode** (Oliver's ruling); in Player
    mode it chooses one exactly as Enter does (`ui/activating.py`). Open
    (Phase 5): whether Space plays and pauses there, as the plan proposes.
-10. **Station logos take Player mode's art sizes** (Oliver's ruling): the same
+11. **Station logos take Player mode's art sizes** (Oliver's ruling): the same
     `CoverSize` choices on the same cycling button.
-11. **Hidden in Radio mode** (Oliver's ruling): Search, Rescan, Repair and the
+12. **Hidden in Radio mode** (Oliver's ruling): Search, Rescan, Repair and the
     List/Album art toggle; the discovery group in the top tray (its bars,
     Discover and Unanswered artists). **Shown:** the visualiser style button.
-12. **Filter stays in Radio mode; what it narrows is undefined** (Oliver's
-    ruling). Open (Phase 5): a candidate is the plan's station filters
-    (country, language, genre, codec, minimum bitrate) behind this button
-    instead of a row above the grid; it is settled with the radio view, not
-    assumed.
-13. **Coverage:** the plan asks for 85% on radio code outside the interface;
+13. **Filter stays in Radio mode; what it narrows is undefined** (Oliver's
+    ruling). Country is not among them: the flags choose it (item 14). Open
+    (Phase 5): a candidate is the plan's other station filters (language,
+    genre, codec, minimum bitrate) behind this button instead of a row above
+    the grid; it is settled with the radio view, not assumed.
+14. **Countries by flag** (Oliver's ruling, Phases 4 and 5). In Radio mode
+    a button showing `assets/flags/world.png` sits in the top tray directly
+    right of the application icon button. Pressing it shows the flags in
+    `assets/flags/` in the main area, each with its country's name beneath,
+    sized by the art size choice. Pressing a flag shows that country's
+    stations; the world tile there shows every country. The tray button alone
+    wears the cross while the flags are shown, drawn by `struck_through` as
+    mute's is; it shows what a press would do. Each flag's name and country
+    code come from a table, not its file name: two file names are misspelt
+    (`phillipines.png`, `south-africe.png`). The flags replace a country
+    filter (Oliver's ruling): what the Filter button narrows (item 13) leaves
+    country out.
+15. **Coverage:** the plan asks for 85% on radio code outside the interface;
     the existing gate already holds domain and application at 100% branch,
     which radio code there inherits.
 
@@ -328,6 +342,102 @@ the suite; `--check-fallbacks` asks each of `FALLBACK_MIRRORS` in turn.
 
 Measured with it: the service record and the server list each name one
 mirror, `de1`. The plan's other built-in mirrors, `nl1` and `at1`, no longer
-resolve, so `FALLBACK_MIRRORS` holds `de1` alone (Oliver's ruling). The service record was read on the main thread under a
-`QCoreApplication`; a lookup from a worker thread inside the application is
-not yet measured (Phase 5).
+resolve, so `FALLBACK_MIRRORS` holds `de1` alone (Oliver's ruling). The
+service record was read on the main thread under a `QCoreApplication`; a
+lookup from a worker thread inside the application is not yet measured
+(Phase 5).
+
+## 12. Playing a station
+
+Requirements for playing a station's stream through the existing chain. The
+use case is `RadioPlayer` (`application/radio_playing.py`); the stream is
+opened by `infrastructure/station_stream.py` (invariant 12's sixth module),
+buffered by `infrastructure/live_reader.py` and fed by the engine's own feeder
+(`WasapiPlayback.load_live`). Constants named here live in
+`domain/streaming.py` unless said.
+
+**FR-R17 Playlist wrappers**
+- Requirement: When a station's address answers with a PLS or M3U playlist
+  holding no `#EXT-X-` line, the stream opener shall try each http or https
+  entry in order until one plays.
+- Verified by: `tests/domain/test_streaming.py::TestPlaylists`, `tests/infrastructure/test_station_stream.py::TestResolving`
+
+**FR-R18 HLS**
+- Requirement: When a station's address answers with a playlist holding an
+  `#EXT-X-` line, the stream opener shall hand that address to FFmpeg's HLS
+  demuxer with `USER_AGENT`.
+- Verified by: `tests/domain/test_streaming.py::TestPlaylists::test_a_playlist_with_media_tags_is_hls`, `tests/infrastructure/test_station_stream.py::TestResolving::test_hls_is_decoded`
+
+**FR-R28 Redirects**
+- Requirement: If a station's address redirects to a scheme other than http or
+  https, then the stream opener shall refuse it (Oliver's ruling).
+- Verified by: `tests/infrastructure/test_station_stream.py::TestResolving::test_a_redirect_to_another_scheme_is_refused`
+
+**FR-R19 Starting**
+- Requirement: When a station is played, the radio player shall report
+  `StreamState.CONNECTING` until `PREBUFFER_S` of sound is decoded; if that
+  takes longer than `STARTUP_TIMEOUT_S`, then it shall raise
+  `StationUnavailableError`.
+- Verified by: `tests/infrastructure/test_live_reader.py::TestStarting`, `tests/application/test_radio_playing.py`
+
+**FR-R20 Reconnecting**
+- Requirement: If a playing stream drops, then the live reader shall report
+  `StreamState.RECONNECTING` and connect again after each delay in
+  `RECONNECT_DELAYS_S`, then every `RECONNECT_STEADY_S`, until
+  `RECONNECT_GIVE_UP_S` has passed since the drop.
+- Verified by: `tests/domain/test_streaming.py::TestReconnecting`, `tests/infrastructure/test_live_reader.py::TestReconnecting`
+
+**FR-R21 Giving up**
+- Requirement: If no connection succeeds within `RECONNECT_GIVE_UP_S`, then
+  the live reader shall report `StreamState.FAILED` and end the stream.
+- Verified by: `tests/infrastructure/test_live_reader.py::TestReconnecting::test_it_gives_up_after_the_limit`
+
+**FR-R22 Stopping ends every attempt**
+- Requirement: When playback stops, the live reader shall end its connection
+  and every pending reconnection.
+- Verified by: `tests/infrastructure/test_live_reader.py::TestStopping`
+
+**FR-R23 Titles**
+- Requirement: While a stream carries ICY metadata, the stream opener shall
+  report each `StreamTitle`, trimmed and with runs of spaces collapsed, split
+  into artist and title at the first `TITLE_SEPARATOR`.
+- Verified by: `tests/domain/test_streaming.py::TestTitles`, `tests/infrastructure/test_station_stream.py::TestTitles`
+
+**FR-R24 The same chain as the library**
+- Requirement: The engine shall feed a station's sound through the equalizer,
+  the volume, the visualiser's meter and the chosen device exactly as it feeds
+  a track, in shared mode only (Oliver's ruling).
+- Verified by: `tests/infrastructure/test_live_playback.py`
+
+**FR-R25 A starved stream never holds the window**
+- Requirement: While the live reader holds less sound than a block, it shall
+  hand back what it holds padded with silence, without waiting.
+- Verified by: `tests/infrastructure/test_live_reader.py::TestReading`
+
+**FR-R26 Play and Stop only**
+- Requirement: The radio player shall offer play and stop; it shall offer no
+  pause, so play always joins the broadcast live (Oliver's ruling).
+- Verified by: `tests/application/test_radio_playing.py`
+
+**FR-R27 More than two channels**
+- Requirement: If a station decodes to more than two channels, then the radio
+  player shall refuse it with `StationUnavailableError`.
+- Verified by: `tests/application/test_radio_playing.py::test_more_than_two_channels_is_refused`
+
+**NFR-R-PRIV-002 What a station is sent.** The request for its address, the
+user agent and `Icy-MetaData: 1`. Nothing else.
+
+**Only the station's own thread closes its stream.** `LiveReader.close` asks
+the stream to end (`interrupt`); freeing the decoder from another thread mid
+decode ended the process with exit code 3, measured on a real station. Held by
+`tests/infrastructure/test_live_reader.py::TestStopping::test_closing_ends_the_connection_and_the_thread`.
+
+**Measured on a real device** with `tools/radio_play.py`: an MP3 and an AAC
+station each started in under `STARTUP_TIMEOUT_S` by a wide margin (about a
+quarter of a second), stayed live, reported their titles and moved the meter.
+Whether the equalizer and volume changes are heard is for a listener
+(`--eq-test`, `--volume-test`); HLS has been decoded only on loopback.
+
+**Known limit.** A Shoutcast server answering with an `ICY 200 OK` status line
+rather than HTTP is refused by Python's HTTP client; how many stations do so
+is not measured.

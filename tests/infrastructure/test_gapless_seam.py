@@ -19,8 +19,9 @@ import time
 import numpy as np
 import pytest
 import soundfile
+from recording_device import RecordingStream, recording_opener
 
-from stellody.domain.playback import OutputMode, OutputReport, OutputRequest
+from stellody.domain.playback import OutputRequest
 from stellody.domain.track import TrackSource
 from stellody.infrastructure.audio import WasapiPlayback
 
@@ -37,47 +38,6 @@ POLL_SECONDS = 0.01
 MONO = 1
 
 
-class RecordingStream:
-    """A stream that keeps what it was written instead of playing it."""
-
-    def __init__(self) -> None:
-        self.blocks: list[np.ndarray] = []
-        self.starts = 0
-        self.stops = 0
-        self.closed = False
-
-    def start(self) -> None:
-        """Count the start, so a restart across the seam would be visible."""
-        self.starts += 1
-
-    def stop(self) -> None:
-        """Count the stop, for the same reason."""
-        self.stops += 1
-
-    # No buffer to speak of, so the dropout watch never reads this as drained.
-    write_available = 0
-    # Nothing queued, so the engine counts no buffer in its lead.
-    latency = 0.0
-
-    def write(self, block: np.ndarray) -> None:
-        """Keep a copy, since the engine reuses the array it hands over."""
-        self.blocks.append(np.array(block, copy=True))
-
-    def abort(self, ignore_errors: bool = True) -> None:
-        """Nothing to abort; the engine calls this when it stops."""
-
-    def close(self, ignore_errors: bool = True) -> None:
-        """Record that the device was given back."""
-        self.closed = True
-
-    @property
-    def written(self) -> np.ndarray:
-        """Everything handed to the device, as one run of frames."""
-        if not self.blocks:
-            return np.zeros((0, 1), dtype="float32")
-        return np.concatenate(self.blocks, axis=0)
-
-
 def _ramp(frames: int, start: float) -> np.ndarray:
     """A run of distinct samples, so a dropped frame cannot hide in silence."""
     return (start + np.arange(frames, dtype="float32") / 100000.0).reshape(-1, 1)
@@ -88,21 +48,6 @@ def _written(tmp_path, name: str, samples: np.ndarray, rate: int = RATE) -> str:
     path = tmp_path / name
     soundfile.write(str(path), samples, rate, subtype="FLOAT")
     return str(path)
-
-
-def _opener(stream: RecordingStream):
-    """An opener handing back the recording stream, in open_output's shape."""
-
-    def open_it(request: OutputRequest, device: int | None):
-        report = OutputReport(
-            request=request,
-            mode=OutputMode.SHARED,
-            sample_rate=request.sample_rate,
-            bit_depth=request.bit_depth,
-        )
-        return stream, report, "float32"
-
-    return open_it
 
 
 def _play_out(player: WasapiPlayback) -> None:
@@ -130,7 +75,7 @@ def test_the_seam_carries_every_frame_of_both_tracks_and_nothing_else(
     one = _written(tmp_path, "one.wav", first)
     two = _written(tmp_path, "two.wav", second)
 
-    player = WasapiPlayback(opener=_opener(stream))
+    player = WasapiPlayback(opener=recording_opener(stream))
     player.load(
         TrackSource(path=one),
         OutputRequest(sample_rate=RATE, bit_depth=DEPTH, channels=MONO),
@@ -153,7 +98,7 @@ def test_the_device_is_never_restarted_across_the_seam(
     one = _written(tmp_path, "one.wav", _ramp(FIRST_FRAMES, 0.0))
     two = _written(tmp_path, "two.wav", _ramp(SECOND_FRAMES, 0.5))
 
-    player = WasapiPlayback(opener=_opener(stream))
+    player = WasapiPlayback(opener=recording_opener(stream))
     player.load(TrackSource(path=one), OutputRequest(sample_rate=RATE, bit_depth=DEPTH))
     player.queue_next(TrackSource(path=two))
     player.play()
@@ -177,7 +122,7 @@ def test_a_follower_the_open_stream_cannot_carry_is_refused(
     one = _written(tmp_path, "one.wav", _ramp(FIRST_FRAMES, 0.0))
     two = _written(tmp_path, "two.wav", _ramp(SECOND_FRAMES, 0.5), rate=48000)
 
-    player = WasapiPlayback(opener=_opener(stream))
+    player = WasapiPlayback(opener=recording_opener(stream))
     player.load(TrackSource(path=one), OutputRequest(sample_rate=RATE, bit_depth=DEPTH))
 
     assert player.queue_next(TrackSource(path=two)) is False
@@ -192,7 +137,7 @@ def test_a_source_that_cannot_be_opened_is_refused_rather_than_raised(
 ) -> None:
     """A missing follower must not take down the track that is playing."""
     one = _written(tmp_path, "one.wav", _ramp(FIRST_FRAMES, 0.0))
-    player = WasapiPlayback(opener=_opener(stream))
+    player = WasapiPlayback(opener=recording_opener(stream))
     player.load(TrackSource(path=one), OutputRequest(sample_rate=RATE, bit_depth=DEPTH))
 
     assert player.queue_next(TrackSource(path=str(tmp_path / "gone.wav"))) is False
@@ -203,7 +148,7 @@ def test_nothing_is_lined_up_against_a_device_with_nothing_loaded(
     stream: RecordingStream,
 ) -> None:
     """Every port method is safe to call in any state, this one included."""
-    player = WasapiPlayback(opener=_opener(stream))
+    player = WasapiPlayback(opener=recording_opener(stream))
     assert player.queue_next(None) is False
     assert player.crossings == 0
 
@@ -213,7 +158,7 @@ def test_a_lined_up_source_can_be_taken_back(tmp_path, stream: RecordingStream) 
     one = _written(tmp_path, "one.wav", _ramp(FIRST_FRAMES, 0.0))
     two = _written(tmp_path, "two.wav", _ramp(SECOND_FRAMES, 0.5))
 
-    player = WasapiPlayback(opener=_opener(stream))
+    player = WasapiPlayback(opener=recording_opener(stream))
     player.load(TrackSource(path=one), OutputRequest(sample_rate=RATE, bit_depth=DEPTH))
     assert player.queue_next(TrackSource(path=two)) is True
     assert player.queue_next(None) is False
