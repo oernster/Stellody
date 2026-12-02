@@ -25,12 +25,14 @@ import sqlite3
 from collections.abc import Callable
 
 from stellody.domain.backups import SchemaRange
-from stellody.infrastructure import folder_derivation
+from stellody.infrastructure import folder_derivation, radio_rows
 
 # Every step in order; step n takes schema n to schema n + 1.
 STEPS: tuple[Callable[[sqlite3.Connection], object], ...] = (
     # Schema 1: the column saying how each folder was read.
     folder_derivation.ensure_column,
+    # Schema 2: Radio mode's tables (RADIO.md section 13).
+    radio_rows.ensure_tables,
 )
 NEWEST = len(STEPS)
 # A file written before numbering is still read, by taking it up every step.

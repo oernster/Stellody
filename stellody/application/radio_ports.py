@@ -17,7 +17,8 @@ from __future__ import annotations
 from typing import Protocol
 
 from stellody.domain.playback import OutputReport, OutputRequest, PlaybackError
-from stellody.domain.radio import Parameters
+from stellody.domain.radio import Parameters, Station
+from stellody.domain.radio_library import Favourite, Played, StationHealth
 from stellody.domain.streaming import NowPlaying, StreamState
 
 
@@ -53,6 +54,49 @@ class MirrorRecords(Protocol):
 
     def targets(self, service: str) -> tuple[str, ...]:
         """The hosts the record names; empty when it cannot be read."""
+
+
+class RadioStore(Protocol):
+    """What Radio mode keeps, in the library database (RADIO.md 13)."""
+
+    def save_station(self, station: Station, seen_at: float) -> None:
+        """Keep everything needed to play `station`."""
+
+    def station(self, uuid: str) -> Station | None:
+        """The station kept under `uuid`."""
+
+    def station_by_address(self, url: str) -> Station | None:
+        """A kept station with this address."""
+
+    def favourites(self) -> tuple[Favourite, ...]:
+        """Every favourite in the listener's order."""
+
+    def put_favourite(self, favourite: Favourite) -> None:
+        """Keep a favourite as given."""
+
+    def remove_favourite(self, uuid: str) -> None:
+        """Forget a favourite."""
+
+    def record_play(self, played: Played) -> None:
+        """Keep one play."""
+
+    def plays(self) -> tuple[Played, ...]:
+        """Every play kept."""
+
+    def add_custom(self, name: str, url: str, added_at: float) -> Station:
+        """Keep a station of the listener's own."""
+
+    def customs(self) -> tuple[Station, ...]:
+        """The listener's own stations."""
+
+    def remove_custom(self, uuid: str, number: int) -> None:
+        """Forget one of the listener's own stations everywhere."""
+
+    def health(self, uuid: str) -> StationHealth:
+        """How the station's recent plays went."""
+
+    def set_health(self, uuid: str, health: StationHealth) -> None:
+        """Keep how the station's recent plays went."""
 
 
 class StationUnavailableError(PlaybackError):

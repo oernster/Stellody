@@ -71,6 +71,9 @@ WRITE_PERMITTED = frozenset(
         # Stellody's own directory, the live set moved aside until the restored
         # one is in, then the staging removed.
         "stellody/infrastructure/staged_restore.py",
+        # Station logos, each saved under a pending name then moved into place
+        # in Stellody's own `radio-logos` directory (RADIO.md FR-R36).
+        "stellody/infrastructure/logo_cache.py",
     }
 )
 

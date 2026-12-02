@@ -14,19 +14,30 @@ from __future__ import annotations
 import hashlib
 
 from stellody.domain.backups import FIRST_SCHEMA
-from stellody.infrastructure import album_edit_rows, database_schema, override_rows
+from stellody.infrastructure import (
+    album_edit_rows,
+    database_schema,
+    override_rows,
+    radio_rows,
+)
 from stellody.infrastructure.store import SCHEMA
 
 # One fingerprint per schema number, never edited once written: a new shape
 # gets a new number and a new line.
 FINGERPRINTS = {
     1: "bb8969f8f44dfec39a4ab4febef0a399d5666cdaf76ef99885ae57fef9cb6d79",
+    2: "8a5fa93187ef62f16971354ec59fc0c2e820537eace3da9377a9d900b35cc75c",
 }
+# The schema number at which Radio mode's tables joined the database.
+RADIO_SCHEMA = 2
 
 
 def fingerprint() -> str:
     """The database's creating statements, whitespace aside, hashed."""
     text = SCHEMA + override_rows.SCHEMA + album_edit_rows.SCHEMA
+    # From schema 2 the radio tables are part of the shape too.
+    if database_schema.NEWEST >= RADIO_SCHEMA:
+        text += radio_rows.SCHEMA
     return hashlib.sha256(" ".join(text.split()).encode("utf-8")).hexdigest()
 
 

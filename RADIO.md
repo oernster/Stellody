@@ -184,6 +184,8 @@ Each item is settled unless it says it is open.
    `*.api.radio-browser.info`. A station stream may reach any host over http
    or https only; a redirect is followed only to http or https; only a URL
    from the directory, a favourite or a station the listener added is opened.
+   A station's logo is fetched by the same module under the same rule
+   (Oliver's ruling), so invariant 12 stays at six.
 4. **PyAV joins the offline guard** (Oliver's ruling): `NETWORK_LIBRARIES` in
    `tests/structural/test_offline.py` omits `av`, while `av.open(url)` was
    measured reaching a server. `AV_PERMITTED` in that test names the three
@@ -192,9 +194,8 @@ Each item is settled unless it says it is open.
    always joins the broadcast live.
 6. **Invariant 17** builds the discovery user agent from the name, the version
    and one fixed contact address; the plan's user agent fits that shape.
-7. **A separate `radio.db`** needs a writer in invariant 2's list and a place
-   in backups; the alternative is new tables in the library database through
-   `database_schema.py`. Open (Phase 3).
+7. **Radio data is tables in the library database** (Oliver's ruling), added
+   by a numbered step in `database_schema.py`; no separate `radio.db`.
 8. **No exclusive output in Radio mode** (Oliver's ruling): its button, its
    Sound menu entry and its guide text are hidden there. Player mode keeps
    exclusive output as it is (`follow_song` in `ui/switches.py`).
@@ -441,3 +442,59 @@ Whether the equalizer and volume changes are heard is for a listener
 **Known limit.** A Shoutcast server answering with an `ICY 200 OK` status line
 rather than HTTP is refused by Python's HTTP client; how many stations do so
 is not measured.
+
+## 13. Keeping stations
+
+Requirements for what Radio mode remembers. The tables live in the library
+database (Oliver's ruling), created by schema step 2
+(`infrastructure/radio_rows.py`, through `database_schema.py`); nothing touches
+a music file. The use case is `RadioLibrary` (`application/radio_library.py`)
+over the `RadioStore` port; rules live in `domain/radio_library.py`.
+
+**FR-R30 Favourites play offline**
+- Requirement: When a station is made a favourite, the radio library shall keep
+  everything needed to play it (name, both addresses, logo address) so it plays
+  with the directory unreachable.
+- Verified by: `tests/infrastructure/test_radio_store.py::TestFavourites`
+
+**FR-R31 Favourites keep their order and a chosen name**
+- Requirement: The radio library shall list favourites in the order the
+  listener set; a renamed favourite shall show its chosen name.
+- Verified by: `tests/application/test_keeping_stations.py::TestFavourites`
+
+**FR-R32 Recently played**
+- Requirement: When a station has played, the radio library shall record when
+  and for how long; the recent list shall hold each station once, newest first,
+  at most `RECENT_LIMIT` of them.
+- Verified by: `tests/application/test_keeping_stations.py::TestHistory`
+
+**FR-R33 The listener's own stations**
+- Requirement: When the listener adds a station by address, the radio library
+  shall keep it under an identity outside the directory's form, so it is never
+  counted, voted for or sent to the directory.
+- Verified by: `tests/application/test_keeping_stations.py::TestCustomStations`
+
+**FR-R34 A station that keeps failing**
+- Requirement: If a station fails `OFFLINE_AFTER_FAILURES` plays in a row, then
+  the radio library shall mark it as possibly offline without hiding it; a
+  play that starts shall clear the count.
+- Verified by: `tests/domain/test_radio_library.py::TestHealth`, `tests/application/test_keeping_stations.py::TestHealth`
+
+**FR-R35 M3U export and import**
+- Requirement: When favourites are exported, the radio library shall write an
+  extended M3U, one `#EXTINF:-1,<name>` line and one address per station. When
+  one is imported, it shall match each entry to a known station by address
+  and add any other as the listener's own.
+- Verified by: `tests/domain/test_radio_library.py::TestM3u`, `tests/application/test_keeping_stations.py::TestImportExport::test_export_then_import_gives_the_same_favourites`
+
+**FR-R36 Logos**
+- Requirement: When a station's logo is wanted, the logo cache shall fetch its
+  favicon once over http or https through `station_stream.py` (Oliver's
+  ruling), refuse anything not an image or past `LOGO_CAP_BYTES`, keep it under
+  Stellody's data directory and answer None until it is held.
+- Verified by: `tests/infrastructure/test_logo_cache.py`
+
+**FR-R37 Fallback tiles**
+- Requirement: If a station has no usable logo, then the interface shall draw
+  its initials on the theme's colours, in light and dark alike.
+- Verified by: `tests/domain/test_radio_library.py::TestInitials`, `tests/ui/test_station_tiles.py`

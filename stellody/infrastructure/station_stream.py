@@ -37,6 +37,7 @@ from stellody.domain.streaming import (
     demuxer_for,
     entries_of,
     is_playlist,
+    media_type,
     playable_entries,
     playlist_kind,
     stream_title_in,
@@ -55,6 +56,8 @@ ICY_ASKED = "1"
 ICY_UNIT_BYTES = 16
 STREAM_SCHEMES = frozenset({"http", "https"})
 FLOAT_FORMAT = "flt"
+# What a logo's answer must say it is.
+IMAGE_TYPES = "image/"
 # FFmpeg's option naming the user agent it sends for HLS.
 FFMPEG_USER_AGENT = "user_agent"
 
@@ -76,13 +79,17 @@ class StreamRedirects(urllib.request.HTTPRedirectHandler):
         return super().redirect_request(req, fp, code, msg, headers, newurl)
 
 
-def _opened(address: str, timeout_s: float):
-    """The answer to asking for `address`; StationStreamError when there is none."""
+def _opened(address: str, timeout_s: float, metadata: bool = True):
+    """The answer to asking for `address`; StationStreamError when there is none.
+
+    Metadata is asked for only when the answer is to be played.
+    """
     if not is_stream_address(address):
         raise StationStreamError(f"not an http or https address: {address}")
-    request = urllib.request.Request(
-        address, headers={"User-Agent": USER_AGENT, ICY_REQUEST: ICY_ASKED}
-    )
+    headers = {"User-Agent": USER_AGENT}
+    if metadata:
+        headers[ICY_REQUEST] = ICY_ASKED
+    request = urllib.request.Request(address, headers=headers)
     opener = urllib.request.build_opener(StreamRedirects())
     try:
         return opener.open(request, timeout=timeout_s)
@@ -292,6 +299,30 @@ def _decoded_hls(address: str, timeout_s: float) -> AvPcmStream:
     except (av.FFmpegError, OSError, ValueError) as error:
         raise StationStreamError(f"cannot open the HLS stream: {error}") from error
     return AvPcmStream(container, _nothing)
+
+
+def fetch_logo(
+    address: str, cap_bytes: int, timeout_s: float = READ_TIMEOUT_S
+) -> bytes:
+    """A station's logo, as the bytes its address answers (RADIO.md FR-R36).
+
+    The same module and rule as the stream (Oliver's ruling): http or https
+    only. Refused unless the answer says it is an image and stays within
+    `cap_bytes`, which is read before anything else is believed.
+    """
+    answer = _opened(address, timeout_s, metadata=False)
+    try:
+        kind = media_type(answer.headers.get("Content-Type", ""))
+        if not kind.startswith(IMAGE_TYPES):
+            raise StationStreamError(f"not a picture: {kind or 'unstated'}")
+        body = answer.read(cap_bytes + 1)
+    except OSError as error:
+        raise StationStreamError(f"cannot read the logo: {error}") from error
+    finally:
+        answer.close()
+    if len(body) > cap_bytes:
+        raise StationStreamError("the logo is larger than allowed")
+    return body
 
 
 def _interval(header: str) -> int:

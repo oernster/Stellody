@@ -13,7 +13,14 @@ from widened_support import RATE, write_hls, write_mp3
 
 from stellody.domain.streaming import PLAYLIST_CAP_BYTES
 from stellody.infrastructure.courtesy import USER_AGENT
-from stellody.infrastructure.station_stream import StationStreamError, connect
+from stellody.infrastructure.station_stream import (
+    StationStreamError,
+    connect,
+    fetch_logo,
+)
+
+LOGO_BYTES = b"\x89PNG\r\n\x1a\n not checked here"
+LOGO_CAP = 1024
 
 # Small enough that a one second stream carries several metadata blocks.
 ICY_INTERVAL = 4000
@@ -191,3 +198,31 @@ class TestTitles:
                 pass
         finally:
             stream.close()
+
+
+class TestLogos:
+    """FR-R36: a picture, within the cap, asked without ICY metadata."""
+
+    def test_a_picture_is_fetched_as_it_is(self, station) -> None:
+        station.routes["/logo.png"] = Route(body=LOGO_BYTES, content_type="image/png")
+        assert fetch_logo(station.url("/logo.png"), LOGO_CAP) == LOGO_BYTES
+        _path, headers = station.requests[0]
+        named = {name.lower(): value for name, value in headers.items()}
+        assert named["user-agent"] == USER_AGENT
+        assert "icy-metadata" not in named
+
+    def test_something_that_is_not_a_picture_is_refused(self, station) -> None:
+        station.routes["/logo"] = Route(body=b"<html/>", content_type="text/html")
+        with pytest.raises(StationStreamError, match="not a picture"):
+            fetch_logo(station.url("/logo"), LOGO_CAP)
+
+    def test_a_picture_past_the_cap_is_refused(self, station) -> None:
+        station.routes["/big.png"] = Route(
+            body=b"x" * (LOGO_CAP + 1), content_type="image/png"
+        )
+        with pytest.raises(StationStreamError, match="larger"):
+            fetch_logo(station.url("/big.png"), LOGO_CAP)
+
+    def test_an_address_of_another_scheme_is_refused_unasked(self) -> None:
+        with pytest.raises(StationStreamError):
+            fetch_logo("ftp://x.example/logo.png", LOGO_CAP)
