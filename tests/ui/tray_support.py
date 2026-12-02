@@ -136,6 +136,7 @@ def build(
     shapes=None,
     repairs=None,
     discovery=None,
+    radio=None,
 ) -> MainWindow:
     """A real window over a recording player, holding one album.
 
@@ -159,6 +160,7 @@ def build(
         chooser=chooser,
         shapes=shapes,
         discovery=discovery,
+        radio=radio,
     )
     made._model.set_albums((album(),))
     return made

@@ -1,0 +1,51 @@
+"""The guide's section on Radio mode: the way in, the way back, the flags.
+
+Its own module, as discovery and backups are, since it describes a mode of the
+window rather than one control on a strip. The words a control wears are read
+from where the control reads them, never typed here a second time.
+"""
+
+from __future__ import annotations
+
+from stellody.shared import resources
+from stellody.ui.backup_words import spoken
+from stellody.ui.guide_pictures import row
+from stellody.ui.mode_buttons import (
+    COUNTRIES_LABEL,
+    PLAYER_MODE_LABEL,
+    PLAYER_TOOLTIP,
+    RADIO_MODE_LABEL,
+    RADIO_TOOLTIP,
+)
+
+
+def radio_html() -> str:
+    """How Radio mode is reached, what it shows and how to get back."""
+    return (
+        "<h3>Radio mode</h3>"
+        + row(
+            resources.radio_mode_icon_path(),
+            spoken(RADIO_MODE_LABEL),
+            f"{RADIO_TOOLTIP.lower()}. It sits beside Choose music folder; "
+            "pressing it stops what is playing and puts the countries up. The "
+            "tray keeps only what the radio can use: there is no search, "
+            "shuffle, repeat, exclusive output, previous or next, since a "
+            "station is live. Play and Stop are the whole of the transport.",
+        )
+        + row(
+            resources.player_mode_icon_path(),
+            spoken(PLAYER_MODE_LABEL),
+            f"{PLAYER_TOOLTIP.lower()}, in the same place. The station stops "
+            "and the library comes back exactly as you left it: the same "
+            "view, the same album open, the same search.",
+        )
+        + row(
+            resources.world_icon_path(),
+            spoken(COUNTRIES_LABEL),
+            "shows a flag for each country, each named beneath, at the art "
+            "size chosen on the strip along the foot; the world tile comes "
+            "first. It wears the cross while the flags are up, since a press "
+            "then puts them away. The same entries are under View on the menu "
+            "bar.",
+        )
+    )

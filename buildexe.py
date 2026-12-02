@@ -27,6 +27,7 @@ import stamp_version
 # The copyright notice comes from the package rather than being written
 # here as well: the exe's file properties and the About box have to say
 # the same thing, so they read the same constant.
+from stellody.shared.resources import FLAGS_DIR
 from stellody.shared.version import COPYRIGHT_NOTICE
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -51,11 +52,14 @@ UI_DIR = ROOT / "stellody" / "ui"
 ASSET_STAGE_DIR = PAYLOAD_DIR / "assets-stage"
 ASSET_DESTINATION = "assets"
 # Assets only another platform's build reads, never the running application:
-# the macOS DMG's icon and file icon, plus the master `generate_icons.py`
-# draws every icon from. About 4 MB the Windows bundle carried for nothing.
-OTHER_PLATFORM_ASSETS = frozenset(
-    {"stellody.icns", "stellody_icon_1024.png", "application-icon.png"}
-)
+# the macOS DMG's icon and file icon. `application-icon.png` left this set
+# when it became Radio mode's way back (RADIO.md section 9, item 9).
+OTHER_PLATFORM_ASSETS = frozenset({"stellody.icns", "stellody_icon_1024.png"})
+# Folders of pictures drawn at the art size rather than at the icon size, so
+# each is scaled to the most pixels a sleeve can fill (RADIO.md FR-R49).
+ART_SIZED_FOLDERS = (FLAGS_DIR,)
+# The enum whose largest member is the largest art size, read from its source.
+ART_SIZES_CLASS = "CoverSize"
 # Windows' display scaling stops at 500%. With the interface scale and the
 # largest drawn icon this gives the most pixels any shipped picture can
 # fill; the masters are about 1,250 px, almost five times that, which was
@@ -219,6 +223,47 @@ def icon_edge_px() -> int:
     return math.ceil(icon_px * scale * WINDOWS_MAX_DISPLAY_SCALE)
 
 
+def largest_member(path: pathlib.Path, class_name: str) -> int:
+    """The largest number a class in `path` assigns to a member, read unimported.
+
+    Read rather than imported for the reason `source_constant` gives.
+    """
+    for node in ast.parse(path.read_text(encoding="utf-8")).body:
+        if isinstance(node, ast.ClassDef) and node.name == class_name:
+            return max(
+                ast.literal_eval(statement.value)
+                for statement in node.body
+                if isinstance(statement, ast.Assign)
+            )
+    raise LookupError(f"{class_name} is not defined in {path}")
+
+
+def art_edge_px() -> int:
+    """The most pixels a picture drawn at the art size fills, at any scale.
+
+    The largest art size (`CoverSize`) at the interface scale on the highest
+    display scale Windows offers, by the rule `icon_edge_px` uses for icons.
+    """
+    largest = largest_member(UI_DIR / "covering.py", ART_SIZES_CLASS)
+    scale = source_constant(UI_DIR / "interface_scale.py", "INTERFACE_SCALE")
+    return math.ceil(largest * scale * WINDOWS_MAX_DISPLAY_SCALE)
+
+
+def _stage_one(source: pathlib.Path, destination: pathlib.Path, edge: int) -> None:
+    """Copy one asset; a picture larger than `edge` is written at that size."""
+    from PIL import Image
+
+    if source.suffix.lower() != PICTURE_SUFFIX:
+        shutil.copy2(source, destination)
+        return
+    with Image.open(source) as picture:
+        if max(picture.size) <= edge:
+            shutil.copy2(source, destination)
+            return
+        picture.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        picture.save(destination, optimize=True)
+
+
 def stage_assets(
     target: pathlib.Path, names: Iterable[str] | None = None
 ) -> pathlib.Path:
@@ -226,11 +271,11 @@ def stage_assets(
 
     Every asset but `OTHER_PLATFORM_ASSETS`, else only `names`. A picture
     larger than `icon_edge_px` on its longer side is written at that size,
-    keeping its shape; the masters in `assets/` are never touched.
+    keeping its shape; the masters in `assets/` are never touched. With no
+    `names`, each of `ART_SIZED_FOLDERS` is copied too, its pictures held to
+    `art_edge_px` instead.
     """
     require("PIL", "Pillow")
-    from PIL import Image
-
     edge = icon_edge_px()
     shutil.rmtree(target, ignore_errors=True)
     target.mkdir(parents=True)
@@ -240,16 +285,15 @@ def stage_assets(
             continue
         if wanted is not None and source.name not in wanted:
             continue
-        destination = target / source.name
-        if source.suffix.lower() != PICTURE_SUFFIX:
-            shutil.copy2(source, destination)
-            continue
-        with Image.open(source) as picture:
-            if max(picture.size) <= edge:
-                shutil.copy2(source, destination)
-                continue
-            picture.thumbnail((edge, edge), Image.Resampling.LANCZOS)
-            picture.save(destination, optimize=True)
+        _stage_one(source, target / source.name, edge)
+    if wanted is not None:
+        return target
+    art_edge = art_edge_px()
+    for folder in ART_SIZED_FOLDERS:
+        (target / folder).mkdir()
+        for source in sorted((ASSETS_DIR / folder).iterdir()):
+            if source.is_file():
+                _stage_one(source, target / folder / source.name, art_edge)
     return target
 
 

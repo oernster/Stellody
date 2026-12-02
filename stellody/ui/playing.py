@@ -144,7 +144,11 @@ class Playing:
 
     @Slot()
     def stop_playback(self) -> None:
-        """End playback and give the device back."""
+        """End playback and give the device back; the station's in Radio mode."""
+        if self.radio_mode:
+            self.stop_station()
+            self._show_transport()
+            return
         self._drive(self._transport.stop)
 
     @Slot()
@@ -325,7 +329,8 @@ class Playing:
         playing = self._transport.playing
         self._tray.set_playing(playing)
         self._album_pane.set_playing(playing)
-        self._tray.set_transport_enabled(
+        # The mode in force decides what is offered: `radio_mode.py`.
+        self.offer_transport(
             loaded=self._transport.current is not None,
             playing=self._transport.state.is_active,
             can_start=self._model.track_at(self.highlighted()) is not None,

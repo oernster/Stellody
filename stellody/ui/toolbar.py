@@ -51,6 +51,7 @@ from PySide6.QtWidgets import QLineEdit, QMenu, QPushButton, QWidget
 
 from stellody.shared import resources
 from stellody.ui.discovery_progress import DiscoveryBars
+from stellody.ui.mode_buttons import ModeButtons
 from stellody.ui.shortfall import build_shortfall_button
 from stellody.ui.theme import Mode
 from stellody.ui.tray_metrics import (
@@ -88,6 +89,9 @@ class LibraryTray(QWidget):
         toggle_playback: Callable[[], None] = lambda: None,
         stop_playback: Callable[[], None] = lambda: None,
         next_track: Callable[[], None] = lambda: None,
+        enter_radio: Callable[[], None] = lambda: None,
+        leave_radio: Callable[[], None] = lambda: None,
+        toggle_flags: Callable[[], None] = lambda: None,
     ) -> None:
         super().__init__(parent)
         self.setObjectName("Tray")
@@ -102,6 +106,9 @@ class LibraryTray(QWidget):
             "Choose music folder",
             choose_folder,
         )
+        # The way into Radio mode and the way back share the place right of
+        # Choose music folder, with the world beside them (RADIO.md item 19).
+        self.modes = ModeButtons(self, enter_radio, leave_radio, toggle_flags)
         self.filter_button = tray_button(
             self, resources.filter_icon_path(), FILTER_TOOLTIP, open_filter
         )
@@ -175,6 +182,7 @@ class LibraryTray(QWidget):
             group(
                 TRAY_GAP_PX,
                 self.choose_button,
+                *self.modes.stops(),
                 self.filter_button,
                 self.search_button,
                 self.search_box,
@@ -210,6 +218,7 @@ class LibraryTray(QWidget):
         """
         return (
             self.choose_button,
+            *self.modes.stops(),
             self.filter_button,
             self.search_button,
             self.search_box,

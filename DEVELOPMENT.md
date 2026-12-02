@@ -41,9 +41,12 @@ installed Nuitka is at least `NUITKA_MINIMUM` and below `NUITKA_CEILING`
 `buildexe.py` writes a copy into `installer/payload/assets-stage`, leaving out
 `OTHER_PLATFORM_ASSETS` and writing each PNG larger than `icon_edge_px()` on
 its longer side at that size: the largest icon (`ICON_PX`) at
-`INTERFACE_SCALE` times `WINDOWS_MAX_DISPLAY_SCALE`. Both constants are read
-from the source by `source_constant` rather than imported, so staging needs
-Pillow alone; that makes Pillow a build dependency on every platform.
+`INTERFACE_SCALE` times `WINDOWS_MAX_DISPLAY_SCALE`. The flags in
+`assets/flags/` are copied too, held instead to `art_edge_px()`: the largest
+art size in `CoverSize` at the same two scales. Those values are read from the
+source by `source_constant` and `largest_member` rather than imported, so
+staging needs Pillow alone; that makes Pillow a build dependency on every
+platform.
 `exclusions()` in the same file adds `--noinclude-dlls` for each pattern in
 `UNUSED_QT_LIBRARIES` and `--nofollow-import-to` for each package in
 `UNUSED_MODULES`; the application, setup program and macOS builds all pass it

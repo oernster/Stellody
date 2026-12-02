@@ -51,6 +51,35 @@ EQUALISER_ICON = "equalizer.png"
 EXCLUSIVE_ICON = "exclusive-audio.png"
 OUTPUT_DEVICE_ICON = "choose-audio-device.png"
 VISUALISATIONS_ICON = "visualisations.png"
+# Radio mode's way in and its way back share one place in the tray (Oliver's
+# ruling, RADIO.md section 9): the radio, then the application's own mark.
+RADIO_MODE_ICON = "radio-mode.png"
+PLAYER_MODE_ICON = "application-icon.png"
+# The flags sit in a folder of their own, the every-country tile among them.
+FLAGS_DIR = "flags"
+WORLD_FLAG = "world.png"
+# Which picture is which country, by the code the directory files a station's
+# country under (`domain/radio_countries.py`). Named as the files are, two of
+# them misspelt; the names a listener reads come from the domain's table.
+FLAG_FILES = {
+    "AU": "australia.png",
+    "CA": "canada.png",
+    "DE": "germany.png",
+    "IN": "india.png",
+    "IE": "ireland.png",
+    "JM": "jamaica.png",
+    "MY": "malaysia.png",
+    "NL": "netherlands.png",
+    "NZ": "new-zealand.png",
+    "NG": "nigeria.png",
+    "PH": "phillipines.png",
+    "SG": "singapore.png",
+    "ZA": "south-africe.png",
+    "SE": "sweden.png",
+    "AE": "united-arab-emirates.png",
+    "GB": "united-kingdom.png",
+    "US": "united-states.png",
+}
 
 
 def _roots() -> tuple[pathlib.Path, ...]:
@@ -241,6 +270,34 @@ def visualisations_icon_path() -> pathlib.Path | None:
 def negative_icon_path() -> pathlib.Path | None:
     """The cross that says a switch is off."""
     return find_asset(NEGATIVE_ICON)
+
+
+def radio_mode_icon_path() -> pathlib.Path | None:
+    """The artwork for leaving the library for Radio mode."""
+    return find_asset(RADIO_MODE_ICON)
+
+
+def player_mode_icon_path() -> pathlib.Path | None:
+    """The artwork for going back from Radio mode to the library."""
+    return find_asset(PLAYER_MODE_ICON)
+
+
+def world_icon_path() -> pathlib.Path | None:
+    """The artwork for showing the countries; also the every-country tile."""
+    return find_asset(f"{FLAGS_DIR}/{WORLD_FLAG}")
+
+
+def flag_path(code: str) -> pathlib.Path | None:
+    """The flag of the country with this directory code; the world for none.
+
+    None for a code no flag is drawn for, as for any asset not found.
+    """
+    if not code:
+        return world_icon_path()
+    name = FLAG_FILES.get(code)
+    if name is None:
+        return None
+    return find_asset(f"{FLAGS_DIR}/{name}")
 
 
 def model_licence_path() -> pathlib.Path | None:

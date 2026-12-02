@@ -37,6 +37,7 @@ from stellody.ui.dialogs import FirstStopDialog, close_row
 from stellody.ui.guide_backups import backups_html
 from stellody.ui.guide_discovery import discovery_html
 from stellody.ui.guide_pictures import img, row
+from stellody.ui.guide_radio import radio_html
 from stellody.ui.layout_advice import layout_html
 from stellody.ui.now_playing import GO_TO_PLAYING_SHORTCUT
 from stellody.ui.visualisations import NAMES, VISUALISATION_MENU
@@ -240,6 +241,7 @@ def guide_html() -> str:
         "any button to see its name.</p>"
         f"{_top_tray_html()}<hr>"
         f"{_bottom_tray_html()}<hr>"
+        f"{radio_html()}<hr>"
         f"{_reading_html()}<hr>"
         f"{discovery_html()}<hr>"
         f"{backups_html()}<hr>"

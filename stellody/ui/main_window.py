@@ -22,6 +22,7 @@ from stellody.application.listening import ListeningLog
 from stellody.application.loading import LoadLibrary
 from stellody.application.pictures import Pictures
 from stellody.application.ports import SettingsStore
+from stellody.application.radio_playing import RadioPlayer
 from stellody.application.repairs import Repairs
 from stellody.application.shapes import TrackShapes
 from stellody.application.shopping import Shopping
@@ -30,8 +31,8 @@ from stellody.application.updates import UpdateService
 from stellody.domain.health import LibraryIssue
 from stellody.shared.version import APP_NAME
 from stellody.ui import hover_paint, ring_order, standing_in
+from stellody.ui.album_opening import OpeningAlbums
 from stellody.ui.appearance import Appearance
-from stellody.ui.bottom_tray import BottomTray
 from stellody.ui.choosing import Choosing
 from stellody.ui.choosing_outputs import ChoosingOutputs
 from stellody.ui.covering import Covering
@@ -52,6 +53,7 @@ from stellody.ui.picturing import Picturing
 from stellody.ui.placing import KeepingPlace
 from stellody.ui.playing import TRANSPORT_POLL_MS, Playing
 from stellody.ui.position_bar import PositionBar
+from stellody.ui.radio_mode import RadioMode
 from stellody.ui.rating import Rating
 from stellody.ui.scanning import Scanning
 from stellody.ui.searching import Searching
@@ -65,8 +67,8 @@ from stellody.ui.shape_worker import ShapeRunner
 from stellody.ui.shortfall import ShowingShortfall
 from stellody.ui.showing_shapes import ShowingShapes
 from stellody.ui.showing_spectrum import ShowingSpectrum
+from stellody.ui.strips import build_bottom_tray, build_top_tray
 from stellody.ui.switches import Switches
-from stellody.ui.toolbar import LibraryTray
 from stellody.ui.transport_menu import TransportMenu
 from stellody.ui.update_check import UpdateCheckController
 from stellody.ui.viewing import Viewing
@@ -88,8 +90,6 @@ from stellody.ui.worker import ScanRunner, ScanSession
 # monitor gets the screen rather than a window running off the edge of it.
 WINDOW_WIDTH_PX = 1791
 WINDOW_HEIGHT_PX = 864
-TITLE_COLUMN_PX = 460
-ARTIST_COLUMN_PX = 240
 
 
 class MainWindow(
@@ -117,6 +117,8 @@ class MainWindow(
     Covering,
     Appearance,
     Viewing,
+    OpeningAlbums,
+    RadioMode,
     Picturing,
     KeepingPlace,
     QMainWindow,
@@ -152,6 +154,7 @@ class MainWindow(
         # reach into infrastructure to ask one: `infrastructure/output.py`
         # answers it and the composition root carries the answer in.
         exclusive_refusal: str = "",
+        radio: RadioPlayer | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
@@ -225,46 +228,19 @@ class MainWindow(
         self.start_keeping_place()
         self.start_keeping_backups(backups)
         self._help_menu = self._build_help_menu()
-        self._tray = LibraryTray(
-            self,
-            choose_folder=self.choose_folder,
-            toggle_theme=self.toggle_theme,
-            help_menu=self._help_menu,
-            open_filter=self.open_filter,
-            open_discovery=self.open_discovery,
-            toggle_search=self.toggle_search,
-            search_changed=self.search_changed,
-            search_again=self.search_again,
-            previous_track=self.previous_track,
-            toggle_playback=self.toggle_playback,
-            stop_playback=self.stop_playback,
-            next_track=self.next_track,
-        )
+        self._tray = build_top_tray(self)
         self.show_discovery_offer()
         self._position_bar = PositionBar(self, seek=self.seek_to)
-        self._bottom_tray = BottomTray(
-            self,
-            toggle_shuffle=self.toggle_shuffle,
-            toggle_repeat=self.toggle_repeat,
-            open_donation=self.open_donation,
-            rescan=self.rescan,
-            repair_library=self.repair_library,
-            toggle_view=self.toggle_view,
-            toggle_cover_size=self.toggle_cover_size,
-            open_equaliser=self.show_equaliser,
-            toggle_mute=self.toggle_mute,
-            toggle_exclusive=self.toggle_exclusive,
-            set_volume=self.set_volume,
-            read_levels=lambda: self._transport.levels,
-        )
+        self._bottom_tray = build_bottom_tray(self)
         # The strip owns it; the window keeps the name it is reached by, so
         # nothing else has to know which tray it was put in.
         self._visualiser = self._bottom_tray.visualiser
+        # The library shares its place with Radio mode's area (RADIO.md 14).
         self.setCentralWidget(
             build_body(
                 self,
                 self._tray,
-                self.start_viewing(),
+                self.start_radio_mode(self.start_viewing(), radio),
                 self._position_bar,
                 self._bottom_tray,
             )

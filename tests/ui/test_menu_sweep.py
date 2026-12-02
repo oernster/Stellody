@@ -15,11 +15,15 @@ that nobody had thought about in the second view.
 Three situations, which is every combination the enabling actually turns on:
 no music folder chosen, a folder chosen in the list, a folder chosen in the
 sleeves. What sorting or playing is going on changes nothing here.
+
+Each is Player mode. An entry hidden there is not offered at all, so it is
+not swept; Radio mode's own table is in `test_radio_mode.py`.
 """
 
 from __future__ import annotations
 
 import pytest
+from menu_support import entries
 from PySide6.QtWidgets import QApplication
 from recording_player import RecordingPlayer
 from tray_support import RememberingStore, build
@@ -38,6 +42,8 @@ SITUATIONS = (NOTHING_CHOSEN, LIST_VIEW, SLEEVES_VIEW)
 # Where each entry is offered. Read as one row per entry, one column per
 # situation above, in that order.
 EXPECTED = {
+    # The way into Radio mode needs no library and no view.
+    "Radio mode": (True, True, True),
     "Choose music folder...": (True, True, True),
     # Nothing to scan until somewhere has been named.
     "Rescan": (False, True, True),
@@ -111,33 +117,6 @@ EXPECTED = {
 }
 
 
-def _entries(window) -> dict[str, bool]:
-    """Every entry in the bar with the state it is in, keyed by its label.
-
-    Each menu is told it is about to show first, because two entries work out
-    what they can do at that moment rather than keeping it up to date. Reading
-    them without that would report yesterday's answer.
-    """
-    found: dict[str, bool] = {}
-    for top in window.menuBar().actions():
-        if top.menu() is not None:
-            found.update(_swept(top.menu()))
-    return found
-
-
-def _swept(menu) -> dict[str, bool]:
-    """One menu's entries, then those of every menu opening off it."""
-    menu.aboutToShow.emit()
-    found: dict[str, bool] = {}
-    for action in menu.actions():
-        if action.isSeparator():
-            continue
-        found[action.text().replace("&", "")] = action.isEnabled()
-        if action.menu() is not None:
-            found.update(_swept(action.menu()))
-    return found
-
-
 @pytest.fixture(params=SITUATIONS)
 def situation(request, application: QApplication):
     """One window in each of the three situations, named by which it is in."""
@@ -157,7 +136,7 @@ def test_the_sweep_covers_every_entry_there_is(situation) -> None:
     it, an entry added to a menu tomorrow is simply not swept.
     """
     _, window = situation
-    assert set(_entries(window)) == set(EXPECTED)
+    assert set(entries(window)) == set(EXPECTED)
 
 
 def test_every_entry_is_offered_only_where_it_can_act(situation) -> None:
@@ -165,4 +144,4 @@ def test_every_entry_is_offered_only_where_it_can_act(situation) -> None:
     name, window = situation
     column = SITUATIONS.index(name)
     expected = {label: row[column] for label, row in EXPECTED.items()}
-    assert _entries(window) == expected
+    assert entries(window) == expected

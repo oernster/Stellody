@@ -24,6 +24,7 @@ from stellody.application.expanding import Expansion
 from stellody.application.listening import ListeningLog
 from stellody.application.loading import LoadLibrary
 from stellody.application.pictures import Pictures
+from stellody.application.radio_playing import RadioPlayer
 from stellody.application.repairs import Repairs
 from stellody.application.scan import ScanLibrary
 from stellody.application.shapes import TrackShapes
@@ -54,6 +55,7 @@ from stellody.infrastructure.covers import EmbeddedPictures
 from stellody.infrastructure.dropouts import DropoutWatch
 from stellody.infrastructure.fetching import Fetcher
 from stellody.infrastructure.held_memory import FileCatalogueMemory, warm_memory
+from stellody.infrastructure.live_reader import LiveStations
 from stellody.infrastructure.opening import open_store
 from stellody.infrastructure.output_devices import OutputDevices
 from stellody.infrastructure.paths import (
@@ -67,6 +69,7 @@ from stellody.infrastructure.resting import resting
 from stellody.infrastructure.shop_file import FileShopBook, FileShopList
 from stellody.infrastructure.similarity import ListenBrainz
 from stellody.infrastructure.startup_log import clear, report_failure
+from stellody.infrastructure.station_stream import connect
 from stellody.infrastructure.store import SqliteLibraryStore
 from stellody.infrastructure.textfile import SidecarTextReader
 from stellody.infrastructure.unwinding import left_with
@@ -141,20 +144,21 @@ def build_window(
     # Every stream is opened through this, so one that follows a move of the
     # system's output is opened where the output went. A test hands in its own.
     devices = devices if devices is not None else OutputDevices()
+    # Every block the device ran dry before it arrived goes into the diary,
+    # so static heard under load can be matched to a line. One engine for the
+    # library and the radio alike, so a station is heard through the same
+    # chain (RADIO.md FR-R24) and only one source plays at a time.
+    engine = WasapiPlayback(
+        opener=devices.open_output,
+        dropouts=DropoutWatch(diary.note),
+        rates=devices.exclusive_rates,
+    )
     window = MainWindow(
         scan_session=scan_session(store.database),
         loader=LoadLibrary(store),
-        # Every block the device ran dry before it arrived goes into the
-        # diary, so static heard under load can be matched to a line.
-        transport=Transport(
-            WasapiPlayback(
-                opener=devices.open_output,
-                dropouts=DropoutWatch(diary.note),
-                rates=devices.exclusive_rates,
-            ),
-            # FR-O21: what the system's own mixer does to the music.
-            system_volume=output.system_volume,
-        ),
+        # FR-O21: what the system's own mixer does to the music.
+        transport=Transport(engine, system_volume=output.system_volume),
+        radio=RadioPlayer(engine, LiveStations(connect)),
         settings=store,
         # The platform question is asked HERE, where infrastructure may be
         # reached; the answer then travels as a value the window can show.

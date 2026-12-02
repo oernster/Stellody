@@ -50,7 +50,9 @@ class Menus:
         anything can ask Qt for one and get a plain bar instead.
         """
         file_menu = self.menuBar().addMenu("&File")
-        menu_action(file_menu, self, "Choose &music folder...", self.choose_folder)
+        self._choose_action = menu_action(
+            file_menu, self, "Choose &music folder...", self.choose_folder
+        )
         self._rescan_action = menu_action(file_menu, self, "&Rescan", self.rescan)
         self._add_backup_actions(file_menu)
         self._mirror_file(file_menu)
@@ -65,6 +67,8 @@ class Menus:
         self._build_edit_menu()
 
         view_menu = self.menuBar().addMenu("&View")
+        self._mirror_mode(view_menu)
+        view_menu.addSeparator()
         self._light_action = menu_action(
             view_menu, self, "&Light appearance", self.use_light, checkable=True
         )

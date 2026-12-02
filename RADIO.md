@@ -105,14 +105,14 @@ buffer and the reader drains it.
 ## 4. The interface
 
 **Top tray** (`ui/toolbar.py`, `LibraryTray`), laid out by
-`tray_parts.centred_row`: Choose music folder, Filter, Search (the box opens
-beside it) on the left; Previous, Play/Pause, Stop, Next centred; the
+`tray_parts.centred_row`: Choose music folder, the mode buttons (section 14),
+Filter, Search (the box opens beside it) on the left; Previous, Play/Pause, Stop, Next centred; the
 discovery bars, Discover, Unanswered artists, a rule, the appearance toggle
 and Help on the right.
 
-**There is no Stellody icon in the window.** The application icon is set with
-`setWindowIcon` (`ui/main_window.py`), so the system draws it in the title bar;
-on Windows a click there opens the system menu.
+**The application icon** is set with `setWindowIcon` (`ui/main_window.py`), so
+the system draws it in the title bar; on Windows a click there opens the
+system menu. Inside the window it appears only as Radio mode's way back.
 
 **Bottom strip** (`ui/bottom_tray.py`, `BottomTray`): Donate, a rule, Rescan,
 Repair, a rule, the List/Album art toggle and the art size button
@@ -238,6 +238,16 @@ Each item is settled unless it says it is open.
 18. **No sidebar and no chips in Radio mode** (Oliver's ruling): the flag grid
     chooses a country; its stations fill the main area as Player mode's grid
     does.
+19. **The radio-mode button and the way back share one place** (Oliver's
+    ruling): directly right of Choose music folder, `radio-mode.png` in
+    Player mode and `application-icon.png` in Radio mode; the world button
+    sits directly right of that place.
+20. **Choose music folder is hidden in Radio mode** (Oliver's ruling).
+21. **Previous and Next are hidden in Radio mode** (Oliver's ruling); its
+    transport is Play and Stop.
+22. **Phase 4 ends with the flag grid** (Oliver's ruling): mode switching, the
+    tray buttons, the hiding and the flags shown and hidden by the world
+    button. A flag listing its country's stations is Phase 5.
 
 ## 10. Baseline
 
@@ -505,3 +515,77 @@ over the `RadioStore` port; rules live in `domain/radio_library.py`.
 - Requirement: If a station has no usable logo, then the interface shall draw
   its initials on the theme's colours, in light and dark alike.
 - Verified by: `tests/domain/test_radio_library.py::TestInitials`, `tests/ui/test_station_tiles.py`
+
+## 14. Switching mode
+
+Requirements for moving between Player mode and Radio mode (items 16 to 22 of
+section 9). The window's half is `RadioMode` (`ui/radio_mode.py`); the three
+tray buttons are `ModeButtons` (`ui/mode_buttons.py`); the flags are
+`FlagGrid` (`ui/flag_grid.py`) over the table in `domain/radio_countries.py`,
+whose file names live in `shared/resources.py`.
+
+**FR-R38 Entering Radio mode**
+- Requirement: When the radio-mode button is pressed, the window shall stop
+  the library's playback, show the flags in the main area and show the tray
+  Radio mode wears.
+- Verified by: `tests/ui/test_radio_mode.py::TestEntering`
+
+**FR-R39 Leaving Radio mode**
+- Requirement: When the way-back button is pressed, the window shall stop the
+  station and show the library in the view it was left in, with its
+  highlight, open album and search as they were.
+- Verified by: `tests/ui/test_radio_mode.py::TestLeaving`
+
+**FR-R40 Player mode at launch**
+- Requirement: The window shall open in Player mode, whatever mode it was
+  closed in.
+- Verified by: `tests/ui/test_radio_mode.py::test_the_window_opens_in_player_mode`
+
+**FR-R41 What Radio mode hides**
+- Requirement: While in Radio mode, the window shall hide Choose music folder,
+  Search, Previous, Next, the discovery group, Rescan, Repair, the List and
+  Album art toggle, exclusive output, shuffle, repeat and the rules left with
+  nothing to divide, together with the menu entries standing for them.
+- Verified by: `tests/ui/test_radio_mode.py::TestWhatIsShown`
+
+**FR-R42 The library's own entries**
+- Requirement: While in Radio mode, the window shall not offer Sort Z to A,
+  Expand all or Collapse all, since the library is not on show.
+- Verified by: `tests/ui/test_radio_mode.py::test_the_menu_offers_what_radio_mode_can_do`
+
+**FR-R43 The mode on the menu bar**
+- Requirement: The View menu shall offer Radio mode in Player mode, then
+  Player mode and Countries in Radio mode, each doing what its button does.
+- Verified by: `tests/ui/test_radio_mode.py::test_the_menu_offers_what_radio_mode_can_do`
+
+**FR-R44 Countries by flag**
+- Requirement: When the world button is pressed, the window shall show the
+  every-country tile, then each country in `FLAGGED_COUNTRIES` by its English
+  name, each under its flag; pressed again, it shall hide them. The button
+  shall wear the cross while the flags are shown.
+- Verified by: `tests/ui/test_radio_mode.py::TestFlags`, `tests/domain/test_radio_countries.py`
+
+**FR-R45 Flags take the art size**
+- Requirement: The flag grid shall draw each flag at the art size chosen on
+  the bottom strip, following a change at once.
+- Verified by: `tests/ui/test_radio_mode.py::TestFlags::test_the_flags_follow_the_art_size`
+
+**FR-R46 Radio's transport**
+- Requirement: While in Radio mode, Stop shall stop the station and Play shall
+  be offered only while there is a station to start.
+- Verified by: `tests/ui/test_radio_mode.py::TestTransport`
+
+**FR-R47 Space in Radio mode**
+- Requirement: While in Radio mode, Space shall not choose a row.
+- Verified by: `tests/ui/test_radio_mode.py::test_space_chooses_nothing_in_radio_mode`
+
+**FR-R48 Filter until Phase 5**
+- Requirement: While in Radio mode, the Filter button shall be shown disabled
+  and unpressed, the library's own filter kept for the return.
+- Verified by: `tests/ui/test_radio_mode.py::TestWhatIsShown::test_filter_stands_down_and_comes_back`
+
+**FR-R49 The flags ship**
+- Requirement: Every packaged build shall carry `assets/flags/`, each picture
+  scaled to the largest art size at the interface scale on the highest display
+  scale Windows offers.
+- Verified by: `tests/test_staging.py`

@@ -85,8 +85,11 @@ class TestRing:
 
         Its place is settled: a filter is a question about the library, as
         choosing a folder is, while search is a button and a box that nothing
-        may come between.
+        may come between. The mode buttons take the place right of the folder
+        button (RADIO.md section 9, item 19), so Filter follows them.
         """
         stops = tray.ring_stops()
-        assert stops.index(tray.filter_button) == stops.index(tray.choose_button) + 1
+        last_mode = tray.modes.stops()[-1]
+        assert stops.index(tray.modes.stops()[0]) == stops.index(tray.choose_button) + 1
+        assert stops.index(tray.filter_button) == stops.index(last_mode) + 1
         assert stops.index(tray.search_button) == stops.index(tray.filter_button) + 1

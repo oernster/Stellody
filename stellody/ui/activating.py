@@ -19,6 +19,8 @@ path to the same place is a second path to drift away from it.
 
 from __future__ import annotations
 
+from collections.abc import Callable
+
 from PySide6.QtCore import QEvent, QObject, Qt
 from PySide6.QtGui import QKeyEvent
 from PySide6.QtWidgets import QAbstractItemView, QApplication
@@ -33,8 +35,15 @@ CHOSEN_AS = Qt.Key.Key_Return
 class SpaceChooses(QObject):
     """Turns a Space press in an item view into the Enter it stands for."""
 
-    def __init__(self, parent: QObject | None = None) -> None:
+    def __init__(
+        self,
+        parent: QObject | None = None,
+        quiet: Callable[[], bool] = lambda: False,
+    ) -> None:
         super().__init__(parent)
+        # Asked on every press: while it answers True, Space chooses nothing.
+        # Radio mode is the case (Oliver's ruling, RADIO.md item 10).
+        self._quiet = quiet
         application = QApplication.instance()
         if application is not None:
             application.installEventFilter(self)
@@ -65,7 +74,7 @@ class SpaceChooses(QObject):
         an Enter does not, so answering there broke ticking from the keyboard
         (FR-S15). Reproduced on 2026-09-16; no dialog opens a row on Enter.
         """
-        if not isinstance(view, QAbstractItemView):
+        if not isinstance(view, QAbstractItemView) or self._quiet():
             return False
         if view.window() is not self.parent():
             return False

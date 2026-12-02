@@ -414,7 +414,7 @@ pause keeps them.
 Go to playing album (Ctrl+J) runs `show_playing_album`: it finds the track by
 handle and carries the view there through `_carry_to_view` in
 `stellody/ui/viewing.py`. In the sleeves that picks the album's sleeve, calls
-`open_album_at` and then always scrolls the grid to the sleeve
+`open_album_at` (`stellody/ui/album_opening.py`) and then always scrolls the grid to the sleeve
 (`self._grid.scroll_settled(sleeve)`), so the sleeve is reached even when a
 cover size change moved it while the pane was open. Where the search or filter
 hides the album it says so rather than clearing them
@@ -590,6 +590,7 @@ the thread's quit wait, `WAIT_MS` in `cover_worker.py`, stays above it
 
 `stellody/ui/guide.py` resolves every icon through `stellody.shared.resources`,
 as the trays do. `guide_discovery.py` holds discovery and shops,
+`guide_radio.py` Radio mode (using the labels from `mode_buttons.py`),
 `guide_backups.py` backups (using the File menu's labels from
 `backup_words.py`), `guide_pictures.py` the drawing helpers
 (`INLINE_ICON_PX`) and `layout_advice.py` the layout section, whose words a
@@ -768,7 +769,9 @@ invariants 1 and 2.
 **What ships is trimmed in one place.** `stage_assets` in `buildexe.py` writes
 the assets the application ships on every platform into `ASSET_STAGE_DIR`,
 without `OTHER_PLATFORM_ASSETS` and with no picture larger than
-`icon_edge_px()`. The setup program stages only its `SETUP_ASSETS` (in
+`icon_edge_px()`, then each of `ART_SIZED_FOLDERS` (the flags) with no picture
+larger than `art_edge_px()` (`tests/test_staging.py`). The setup program
+stages only its `SETUP_ASSETS` (in
 `buildinstaller.py`) through the same function. `exclusions()` beside it
 leaves `UNUSED_QT_LIBRARIES` and `UNUSED_MODULES` out of every Nuitka build.
 The masters in `assets/` are never touched.
@@ -838,7 +841,8 @@ cycle for `RESUME_AFTER_MS`; a surface under another modal is `frozen`. Held by
 of the main window's item views that holds the focus (`holds_the_focus` in
 `stellody/ui/ring.py`) with a current row, it sends Return. Enter is `activate`
 in `stellody/ui/playing.py` for the list and pane; `open_album_at` in
-`stellody/ui/viewing.py` for the grid (`tests/ui/test_space_chooses.py`).
+`stellody/ui/album_opening.py` for the grid (`tests/ui/test_space_chooses.py`).
+In Radio mode it chooses nothing (`quiet`, RADIO.md FR-R47).
 `RingedMenuBar` in `stellody/ui/menu_bar.py` turns Space on a menu item into
 Return (`tests/ui/test_menu_ring.py`).
 
