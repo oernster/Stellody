@@ -267,6 +267,14 @@ Each item is settled unless it says it is open.
     dragged onto the favourites** (Oliver's ruling).
 29. **The sidebar holds two sections** (Oliver's ruling): Favourites above,
     Recently played beneath, at most `RECENT_LIMIT` of them.
+30. **Filter's genres are the directory's most used tags** (Oliver's ruling),
+    biggest first, as the directory has them: measured on 2026-12-02, they
+    mix genres with places and words such as "music", which are left in.
+31. **A filter asks for one genre at most** (Oliver's ruling).
+32. **The minimum bitrate is chosen from steps** (Oliver's ruling): any, 64,
+    128, 192, 256 or 320 kbps (`BITRATE_STEPS`).
+33. **A filter lasts until it is cleared** (Oliver's ruling): it narrows every
+    country chosen while it is on and is not saved between runs.
 
 ## 10. Baseline
 
@@ -344,7 +352,10 @@ satisfies. Constants named here live in `domain/radio.py` unless said.
 
 **FR-R12 Facets**
 - Requirement: When the countries, languages, tags or codecs are asked, the
-  directory shall request that list once per `FACET_KEEP_S`.
+  directory shall request that list once per `FACET_KEEP_S`, biggest first by
+  station count and at most `FACET_LIMIT` long. Measured on 2026-12-02: asked
+  plainly, the tag list came back alphabetical and cut off at "air", without
+  "pop", "rock" or "jazz".
 - Verified by: `tests/domain/test_radio.py::TestFacets`, `tests/application/test_radio_directory.py::TestFacets`
 
 **FR-R13 Counting a play**
@@ -720,3 +731,40 @@ is made on the interface thread; SQLite refuses one from any other.
 - Requirement: The sidebar shall draw each station's logo once held and its
   fallback tile until then (FR-R54), from the same logos the grid draws.
 - Verified by: `tests/ui/test_radio_sidebar.py::TestShown`
+
+## 17. Filter for stations
+
+Requirements for Phase 5's last step (items 13 and 30 to 33). The rule is
+`StationFilter` (`domain/radio_filter.py`); the dialog is
+`StationFilterDialog` (`ui/station_filter_dialog.py`); the window's half is
+`RadioFiltering` (`ui/radio_filtering.py`). The lists to choose from come from
+the directory through `RadioService.facets`, off the interface thread.
+
+**FR-R66 Filter in Radio mode**
+- Requirement: When Filter is chosen in Radio mode, the window shall fetch
+  the language, genre and codec lists off the interface thread, then offer
+  each with Any first and the minimum bitrate as `BITRATE_STEPS`, holding the
+  filter in force; Clear shall set every choice back to Any.
+- Verified by: `tests/ui/test_radio_filter.py::TestTheDialog`
+
+**FR-R67 The filter narrows the stations**
+- Requirement: When a filter is accepted, the window shall ask for the
+  country shown again narrowed by it; it shall narrow every country chosen after
+  it until it is cleared (item 33); pages that follow keep it.
+- Verified by: `tests/domain/test_station_filter_rule.py`, `tests/ui/test_radio_filter.py::TestNarrowing`
+
+**FR-R68 A filter that is on says so**
+- Requirement: While a filter is on in Radio mode, the Filter button shall be
+  held down with a tooltip naming what it asks for; Player mode's own filter
+  shall be shown again, unchanged, on the way back.
+- Verified by: `tests/ui/test_radio_filter.py::TestTheButton`
+
+**FR-R69 Nothing matching**
+- Requirement: If no station of the country matches the filter, then the
+  window shall say so along the foot, naming the filter.
+- Verified by: `tests/ui/test_radio_filter.py::TestNarrowing`
+
+**FR-R70 Lists out of reach**
+- Requirement: If the lists cannot be fetched, then the window shall say so
+  along the foot and open no dialog.
+- Verified by: `tests/ui/test_radio_filter.py::TestTheDialog`

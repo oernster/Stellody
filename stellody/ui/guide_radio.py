@@ -60,4 +60,10 @@ def radio_html() -> str:
         "place you dropped it; drag a favourite to move it. Right click a "
         "favourite to rename it or remove it. A station in the sidebar plays "
         "the same way as one in the grid.</p>"
+        "<p>In Radio mode Filter narrows the stations rather than the library: "
+        "choose a language, a genre, a codec or a lowest bitrate and every "
+        "country you choose shows only the stations that match, until you "
+        "clear it. The lists are the directory's own, the most used first. "
+        "The button stays down while a filter is on; your library's filter "
+        "is waiting as you left it when you go back.</p>"
     )

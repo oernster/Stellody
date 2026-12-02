@@ -7,7 +7,7 @@ from radio_support import station
 
 from stellody.application.radio_playing import RadioStatus
 from stellody.domain.streaming import NowPlaying, StreamState
-from stellody.ui.radio_words import station_line
+from stellody.ui.radio_words import none_found, station_line
 
 NAME = "Station 1"
 
@@ -44,3 +44,11 @@ def _status(state, said=None, reason="") -> RadioStatus:
 )
 def test_the_line_for_each_state(status, connecting, expected) -> None:
     assert station_line(status, connecting) == expected
+
+
+def test_nothing_found_names_the_filter_where_one_is_on() -> None:
+    """FR-R53 and FR-R69."""
+    assert none_found("Germany", "") == "No stations found in Germany"
+    assert none_found("Germany", "jazz") == (
+        "No stations in Germany match the filter: jazz"
+    )

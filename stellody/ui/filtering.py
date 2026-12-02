@@ -53,8 +53,12 @@ class Filtering:
 
         Cancelling leaves what is on screen exactly as it was, including a
         filter that was already on: the dialog opens holding it, so leaving by
-        the other door is the way to change nothing.
+        the other door is the way to change nothing. In Radio mode Filter
+        narrows the stations instead (`radio_filtering.py`).
         """
+        if self.radio_mode:
+            self.open_station_filter()
+            return
         dialog = FilterDialog(
             self._narrowing,
             self,

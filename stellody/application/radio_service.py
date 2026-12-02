@@ -16,7 +16,7 @@ from stellody.application.radio_directory import RadioDirectory
 from stellody.application.radio_library import RadioLibrary
 from stellody.application.radio_playing import RadioPlayer
 from stellody.application.radio_ports import StationLogos
-from stellody.domain.radio import Station, StationQuery
+from stellody.domain.radio import Facet, FacetKind, Station, StationQuery
 
 
 @dataclass(frozen=True, slots=True)
@@ -31,6 +31,10 @@ class RadioService:
     def stations(self, query: StationQuery) -> tuple[Station, ...]:
         """One page of stations; raises DirectoryUnreachableError."""
         return self.directory.search(query)
+
+    def facets(self, kind: FacetKind) -> tuple[Facet, ...]:
+        """One list a search can be narrowed by; raises DirectoryUnreachableError."""
+        return self.directory.facets(kind)
 
     def logo(self, station: Station) -> pathlib.Path | None:
         """The station's logo file; None where there is none to show."""

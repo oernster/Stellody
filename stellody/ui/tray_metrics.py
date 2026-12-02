@@ -43,6 +43,7 @@ SEARCH_BOX_HEIGHT_PX = 48
 SEARCH_PLACEHOLDER = "Album, artist or track"
 # The filter button's own name, said while nothing is being asked for.
 FILTER_TOOLTIP = "Filter the library"
+STATION_FILTER_TOOLTIP = "Filter the stations"
 DISCOVER_TOOLTIP = "Discover music the library does not hold"
 # Said in its place while a run is under way, so one button carries both
 # meanings: the thing wanted of a run in progress is to stop it.

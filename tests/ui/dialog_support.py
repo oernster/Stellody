@@ -45,6 +45,8 @@ from stellody.domain.equalising import Equalisation
 from stellody.domain.health import IssueKind, LibraryIssue
 from stellody.domain.identity import AlbumIdentity
 from stellody.domain.narrowing import Narrowing
+from stellody.domain.radio import Facet
+from stellody.domain.radio_filter import StationFilter
 from stellody.domain.shop_list import ShopBook
 from stellody.domain.shopping import Shop, WantedAlbum
 from stellody.infrastructure.shop_file import DEFAULT_SHOPS
@@ -65,6 +67,7 @@ from stellody.ui.scan_summary import ScanSummaryDialog
 from stellody.ui.shop_form import ShopForm
 from stellody.ui.shops_dialog import ShopsDialog
 from stellody.ui.shortfall import ShortfallDialog
+from stellody.ui.station_filter_dialog import Choices, StationFilterDialog
 from stellody.ui.tag_editor import TagEditor
 from stellody.ui.taste_prompt import SaveTasteDialog
 from stellody.ui.theme import Mode
@@ -232,6 +235,9 @@ BUILDERS = {
     "ShopForm": lambda parent: ShopForm(_editing(), _ticked()[0], parent=parent),
     "ScanSummaryDialog": lambda parent: ScanSummaryDialog(*_a_scan(), parent),
     "ShortfallDialog": lambda parent: ShortfallDialog(_a_shortfall(), parent),
+    "StationFilterDialog": lambda parent: StationFilterDialog(
+        StationFilter(), Choices(genres=(Facet("jazz", 1),)), parent
+    ),
     "TagEditor": lambda parent: TagEditor(
         TagEditing(MemoryStore()), ALBUM_KEY, album().ordered_tracks(), parent
     ),

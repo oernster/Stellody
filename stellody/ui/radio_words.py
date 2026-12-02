@@ -1,4 +1,4 @@
-"""What the foot says about the radio (RADIO.md FR-R53, FR-R56, FR-R58).
+"""What the foot says about the radio (RADIO.md FR-R53, FR-R56, FR-R58, FR-R69).
 
 One home for every sentence Radio mode writes along the foot, so the name of
 a station reads the same way whichever path put it there. Shaped like the
@@ -19,7 +19,16 @@ PLAYING_TEXT = "Playing: {text} on {name}"
 ENDED = "{name} stopped: {reason}"
 LOOKING = "Looking for stations in {country}"
 NONE_FOUND = "No stations found in {country}"
+NONE_MATCH = "No stations in {country} match the filter: {asked}"
+LISTS_UNREACHABLE = "The filter's lists could not be fetched: {reason}"
 UNREACHABLE = "The radio directory could not be reached: {reason}"
+
+
+def none_found(country: str, asked: str) -> str:
+    """Nothing to show for a country: naming the filter where one is on."""
+    if asked:
+        return NONE_MATCH.format(country=country, asked=asked)
+    return NONE_FOUND.format(country=country)
 
 
 def station_line(status: RadioStatus, connecting: Station | None) -> str:

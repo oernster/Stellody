@@ -28,6 +28,7 @@ from PySide6.QtWidgets import QMenu
 from stellody.domain.playback import OutputMode, RepeatMode
 from stellody.ui.covering import COVER_SIZES
 from stellody.ui.menus import menu_action
+from stellody.ui.radio_filtering import LIBRARY_FILTER_ENTRY
 from stellody.ui.showing_controls import SIZE_NAMES
 from stellody.ui.visualisations import VISUALISATION_MENU
 
@@ -69,7 +70,7 @@ class MenuMirrors:
             edit_menu, self, "&Search the library", self.toggle_search, checkable=True
         )
         self._filter_action = menu_action(
-            edit_menu, self, "&Filter the library...", self.open_filter, checkable=True
+            edit_menu, self, LIBRARY_FILTER_ENTRY, self.open_filter, checkable=True
         )
         edit_menu.aboutToShow.connect(self._show_mirrored_state)
 

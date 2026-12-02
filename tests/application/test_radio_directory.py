@@ -29,6 +29,7 @@ from stellody.domain.radio import (
     Facet,
     FacetKind,
     StationQuery,
+    facet_parameters,
     facet_path,
 )
 
@@ -223,6 +224,7 @@ class TestFacets:
         clock = FakeClock()
         ask = directory(transport, FakeRecords(DE1), clock)
         assert ask.facets(FacetKind.CODECS) == (Facet(name="MP3", stations=3),)
+        assert transport.asked[-1][2] == facet_parameters()
         clock.now = FACET_KEEP_S - 1
         ask.facets(FacetKind.CODECS)
         assert len(transport.hosts_asked(path)) == 1

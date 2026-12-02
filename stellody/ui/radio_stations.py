@@ -25,7 +25,7 @@ from stellody.domain.radio_countries import Country
 from stellody.domain.streaming import StreamState
 from stellody.ui.covering import CoverSize
 from stellody.ui.errand_worker import ErrandRunner
-from stellody.ui.radio_words import LOOKING, NONE_FOUND, UNREACHABLE, station_line
+from stellody.ui.radio_words import LOOKING, UNREACHABLE, none_found, station_line
 from stellody.ui.settings_keys import STATUS_TIMEOUT_MS, UNPLAYABLE_MESSAGE_MS
 from stellody.ui.station_grid import StationGrid
 from stellody.ui.station_model import StationPictures
@@ -61,8 +61,11 @@ class RadioStations:
     def _country_chosen(self, where: QModelIndex) -> None:
         """Put the flags away and ask for that country's stations."""
         country = self._flags.country_at(where)
-        if country is None:
-            return
+        if country is not None:
+            self.show_country(country)
+
+    def show_country(self, country: Country) -> None:
+        """Put the flags away; ask for the country's stations, filtered (FR-R67)."""
         self._country = country
         self.show_flags(False)
         self._stations.show_stations((), adding=False)
@@ -72,7 +75,8 @@ class RadioStations:
         self.statusBar().showMessage(
             LOOKING.format(country=country.name), STATUS_TIMEOUT_MS
         )
-        self._ask_for(StationQuery(countrycode=country.code))
+        asked = StationQuery(countrycode=country.code)
+        self._ask_for(self._station_filter.applied_to(asked))
 
     @Slot()
     def _more_stations(self) -> None:
@@ -105,7 +109,8 @@ class RadioStations:
         self._page_full = len(stations) == PAGE_SIZE
         if not stations and not adding:
             self.statusBar().showMessage(
-                NONE_FOUND.format(country=self._country.name), STATUS_TIMEOUT_MS
+                none_found(self._country.name, self._station_filter.worded()),
+                STATUS_TIMEOUT_MS,
             )
         self.want_logos(stations)
         self._show_transport()

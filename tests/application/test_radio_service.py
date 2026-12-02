@@ -5,7 +5,7 @@ from __future__ import annotations
 import pathlib
 
 from stellody.application.radio_service import RadioService
-from stellody.domain.radio import Station, StationQuery
+from stellody.domain.radio import Facet, FacetKind, Station, StationQuery
 
 STATION = Station(uuid="", name="A station", url="http://station.example/live")
 LOGO = pathlib.Path("logo.png")
@@ -20,6 +20,9 @@ class AskedDirectory:
     def search(self, query: StationQuery) -> tuple[Station, ...]:
         self.asked.append(query)
         return (STATION,)
+
+    def facets(self, kind: FacetKind) -> tuple[Facet, ...]:
+        return (Facet(name=kind.value, stations=1),)
 
 
 class HeldLogos:
@@ -40,3 +43,8 @@ def test_stations_are_the_directorys_answer() -> None:
 def test_a_logo_is_the_caches_answer() -> None:
     service = RadioService(None, AskedDirectory(), HeldLogos(), library=None)
     assert service.logo(STATION) == LOGO
+
+
+def test_a_facet_list_is_the_directorys_answer() -> None:
+    service = RadioService(None, AskedDirectory(), HeldLogos(), library=None)
+    assert service.facets(FacetKind.TAGS) == (Facet(name="tags", stations=1),)

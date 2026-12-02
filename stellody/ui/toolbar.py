@@ -239,16 +239,19 @@ class LibraryTray(QWidget):
         """
         return not self.search_box.isHidden()
 
-    def set_filtering(self, filtering: bool, what: str) -> None:
-        """Hold the filter button down while it is narrowing the library.
+    def set_filtering(
+        self, filtering: bool, what: str, idle: str = FILTER_TOOLTIP
+    ) -> None:
+        """Hold the filter button down while it is narrowing what is shown.
 
         The tooltip names what is being asked for rather than repeating the
         control's own name, so the state can be read without opening the
-        dialog to look at the ticks.
+        dialog to look at the ticks. With nothing asked it says what the
+        button would narrow (`idle`): the library or Radio mode's stations.
         """
         self.filter_button.setChecked(filtering)
         self.filter_button.setToolTip(
-            FILTERED_TOOLTIP.format(what=what) if filtering else FILTER_TOOLTIP
+            FILTERED_TOOLTIP.format(what=what) if filtering else idle
         )
 
     def set_searching(self, searching: bool) -> None:

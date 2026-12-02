@@ -176,16 +176,6 @@ class TestWhatIsShown:
         assert not rules[0] and not rules[-1]
         assert not any(a and b for a, b in itertools.pairwise(rules))
 
-    def test_filter_stands_down_and_comes_back(self, made) -> None:
-        window, _, _ = made
-        window._tray.set_filtering(True, PHRASE)
-        window.enter_radio()
-        assert not window._tray.filter_button.isEnabled()
-        assert not window._tray.filter_button.isChecked()
-        window.leave_radio()
-        assert window._tray.filter_button.isEnabled()
-        assert window._tray.filter_button.isChecked()
-
 
 def test_the_menu_offers_what_radio_mode_can_do(made) -> None:
     window, _, _ = made

@@ -45,6 +45,7 @@ from stellody.domain.radio import (
     Station,
     StationQuery,
     answer_from,
+    facet_parameters,
     facet_path,
     facets_from,
     is_station_uuid,
@@ -99,7 +100,7 @@ class RadioDirectory:
         held = self._facets.get(kind)
         if held is not None and not self._older_than(held[0], FACET_KEEP_S):
             return held[1]
-        facets = facets_from(self._ask(facet_path(kind)))
+        facets = facets_from(self._ask(facet_path(kind), facet_parameters()))
         self._facets[kind] = (self._clock(), facets)
         return facets
 

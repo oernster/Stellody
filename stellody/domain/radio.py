@@ -48,6 +48,23 @@ def facet_path(kind: FacetKind) -> str:
     return f"/json/{kind.value}"
 
 
+# How long a facet list may be. Enough for every genre carried by more than a
+# handful of stations; asked plainly, the tag list came back alphabetical and
+# stopped at "air" (measured 2026-12-02, RADIO.md FR-R12).
+FACET_LIMIT = 100
+FACET_ORDER = "stationcount"
+
+
+def facet_parameters() -> Parameters:
+    """Ask a facet list biggest first, of working stations, `FACET_LIMIT` long."""
+    return (
+        ("order", FACET_ORDER),
+        ("reverse", _word(True)),
+        ("hidebroken", _word(True)),
+        ("limit", str(FACET_LIMIT)),
+    )
+
+
 # How many stations one page of a search holds.
 PAGE_SIZE = 100
 SECONDS_PER_MINUTE = 60

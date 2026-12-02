@@ -39,10 +39,13 @@ from stellody.ui.mode_buttons import (
 
 @dataclass(frozen=True, slots=True)
 class LeftBehind:
-    """What the library's own controls held when Radio mode was entered."""
+    """What the library's own controls held when Radio mode was entered.
+
+    Its filter is not among them: the library keeps that itself; the
+    button shows it again on the way back (FR-R68).
+    """
 
     searching: bool = False
-    filtering: bool = False
 
 
 def _stack(parent: QWidget, *pages: QWidget) -> QStackedWidget:
@@ -76,6 +79,7 @@ class RadioMode:
         self._radio = radio
         self._in_radio = False
         self._left_behind = LeftBehind()
+        self.start_radio_filtering()
         self._flags = FlagGrid(self)
         self._stations_page = self.start_radio_stations()
         self._radio_area = _stack(self, self._stations_page, self._flags)
@@ -114,10 +118,7 @@ class RadioMode:
     def enter_radio(self) -> None:
         """Stop the library, put the flags up and wear Radio mode's tray."""
         self.stop_playback()
-        self._left_behind = LeftBehind(
-            searching=self._tray.searching,
-            filtering=self._tray.filter_button.isChecked(),
-        )
+        self._left_behind = LeftBehind(searching=self._tray.searching)
         self._in_radio = True
         self._mode_area.setCurrentWidget(self._radio_page)
         self._show_furniture()
@@ -186,10 +187,9 @@ class RadioMode:
         # The box comes back only if it was open: a box shown afresh would
         # offer a search nobody asked for.
         tray.search_box.setVisible(not radio and self._left_behind.searching)
-        # What Filter narrows in Radio mode is settled in Phase 5 (item 13),
-        # so until then it stands down, keeping the library's for the return.
-        tray.filter_button.setEnabled(not radio)
-        tray.filter_button.setChecked(not radio and self._left_behind.filtering)
+        # Filter narrows what the mode shows: the stations here, the library
+        # there, each keeping its own filter for the return (FR-R68).
+        self.show_filter_for_mode(radio)
         # The library is not on show, so what orders or opens it is not
         # offered (FR-R42); back in Player mode the view decides as before.
         self._descending_action.setEnabled(not radio)

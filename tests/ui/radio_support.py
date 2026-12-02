@@ -17,7 +17,7 @@ from radio_memory import Clock, MemoryStore
 from stellody.application.radio_library import RadioLibrary
 from stellody.application.radio_playing import RadioStatus
 from stellody.application.radio_ports import StationUnavailableError
-from stellody.domain.radio import PAGE_SIZE, Station, StationQuery
+from stellody.domain.radio import PAGE_SIZE, Facet, FacetKind, Station, StationQuery
 from stellody.domain.streaming import NowPlaying, StreamState
 
 # More rounds than any test chains errands: a search, then a logo per station.
@@ -33,7 +33,12 @@ def settled(window) -> None:
     An answer can start the next errand (a page, then its logos one by one),
     so the three runners are waited on until none is running.
     """
-    runners = (window._searching, window._fetching_logo, window._starting)
+    runners = (
+        window._searching,
+        window._fetching_logo,
+        window._starting,
+        window._fetching_choices,
+    )
     for _round in range(SETTLE_ROUNDS):
         for runner in runners:
             runner.wait()
@@ -103,6 +108,8 @@ class StandInRadio:
         self.asked: list[StationQuery] = []
         self.logos: dict[str, pathlib.Path] = {}
         self.logos_asked: list[str] = []
+        self.lists: dict[FacetKind, tuple[Facet, ...]] = {}
+        self.facets_asked: list[FacetKind] = []
         self.unreachable = ""
 
     def stations(self, query: StationQuery) -> tuple[Station, ...]:
@@ -110,6 +117,12 @@ class StandInRadio:
         if self.unreachable:
             raise OSError(self.unreachable)
         return self.pages.get((query.countrycode, query.offset), ())
+
+    def facets(self, kind: FacetKind) -> tuple[Facet, ...]:
+        self.facets_asked.append(kind)
+        if self.unreachable:
+            raise OSError(self.unreachable)
+        return self.lists.get(kind, ())
 
     def logo(self, chosen: Station) -> pathlib.Path | None:
         self.logos_asked.append(chosen.uuid)
