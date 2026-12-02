@@ -248,6 +248,9 @@ Each item is settled unless it says it is open.
 22. **Phase 4 ends with the flag grid** (Oliver's ruling): mode switching, the
     tray buttons, the hiding and the flags shown and hidden by the world
     button. A flag listing its country's stations is Phase 5.
+23. **The flags ship at the size album artwork is kept at** (Oliver's
+    ruling): `THUMBNAIL_PX` in `infrastructure/artwork.py`, read by
+    `art_edge_px()`.
 
 ## 10. Baseline
 
@@ -586,6 +589,5 @@ whose file names live in `shared/resources.py`.
 
 **FR-R49 The flags ship**
 - Requirement: Every packaged build shall carry `assets/flags/`, each picture
-  scaled to the largest art size at the interface scale on the highest display
-  scale Windows offers.
+  scaled to the size album artwork is kept at (Oliver's ruling, item 23).
 - Verified by: `tests/test_staging.py`

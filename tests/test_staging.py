@@ -9,16 +9,14 @@ another platform read.
 
 from __future__ import annotations
 
-import math
 import pathlib
 
 import pytest
 from PIL import Image
 
 import buildexe
+from stellody.infrastructure.artwork import THUMBNAIL_PX
 from stellody.shared import resources
-from stellody.ui.covering import CoverSize
-from stellody.ui.interface_scale import INTERFACE_SCALE
 
 
 @pytest.fixture(scope="module")
@@ -27,9 +25,8 @@ def staged(tmp_path_factory: pytest.TempPathFactory) -> pathlib.Path:
     return buildexe.stage_assets(tmp_path_factory.mktemp("stage") / "assets")
 
 
-def test_the_art_edge_is_the_largest_sleeve_at_the_largest_scale() -> None:
-    expected = max(CoverSize) * INTERFACE_SCALE * buildexe.WINDOWS_MAX_DISPLAY_SCALE
-    assert buildexe.art_edge_px() == math.ceil(expected)
+def test_the_art_edge_is_the_size_album_artwork_is_kept_at() -> None:
+    assert buildexe.art_edge_px() == THUMBNAIL_PX
 
 
 def test_every_flag_ships(staged: pathlib.Path) -> None:

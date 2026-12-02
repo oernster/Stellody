@@ -56,10 +56,9 @@ ASSET_DESTINATION = "assets"
 # when it became Radio mode's way back (RADIO.md section 9, item 9).
 OTHER_PLATFORM_ASSETS = frozenset({"stellody.icns", "stellody_icon_1024.png"})
 # Folders of pictures drawn at the art size rather than at the icon size, so
-# each is scaled to the most pixels a sleeve can fill (RADIO.md FR-R49).
+# each is held to the size album artwork is kept at (RADIO.md FR-R49).
 ART_SIZED_FOLDERS = (FLAGS_DIR,)
-# The enum whose largest member is the largest art size, read from its source.
-ART_SIZES_CLASS = "CoverSize"
+INFRASTRUCTURE_DIR = ROOT / "stellody" / "infrastructure"
 # Windows' display scaling stops at 500%. With the interface scale and the
 # largest drawn icon this gives the most pixels any shipped picture can
 # fill; the masters are about 1,250 px, almost five times that, which was
@@ -223,30 +222,13 @@ def icon_edge_px() -> int:
     return math.ceil(icon_px * scale * WINDOWS_MAX_DISPLAY_SCALE)
 
 
-def largest_member(path: pathlib.Path, class_name: str) -> int:
-    """The largest number a class in `path` assigns to a member, read unimported.
-
-    Read rather than imported for the reason `source_constant` gives.
-    """
-    for node in ast.parse(path.read_text(encoding="utf-8")).body:
-        if isinstance(node, ast.ClassDef) and node.name == class_name:
-            return max(
-                ast.literal_eval(statement.value)
-                for statement in node.body
-                if isinstance(statement, ast.Assign)
-            )
-    raise LookupError(f"{class_name} is not defined in {path}")
-
-
 def art_edge_px() -> int:
-    """The most pixels a picture drawn at the art size fills, at any scale.
+    """The size album artwork is kept at, which pictures drawn beside it share.
 
-    The largest art size (`CoverSize`) at the interface scale on the highest
-    display scale Windows offers, by the rule `icon_edge_px` uses for icons.
+    `THUMBNAIL_PX` in the artwork cache (Oliver's ruling, RADIO.md item 23),
+    so a flag is no sharper than the sleeves it is drawn as large as.
     """
-    largest = largest_member(UI_DIR / "covering.py", ART_SIZES_CLASS)
-    scale = source_constant(UI_DIR / "interface_scale.py", "INTERFACE_SCALE")
-    return math.ceil(largest * scale * WINDOWS_MAX_DISPLAY_SCALE)
+    return source_constant(INFRASTRUCTURE_DIR / "artwork.py", "THUMBNAIL_PX")
 
 
 def _stage_one(source: pathlib.Path, destination: pathlib.Path, edge: int) -> None:
