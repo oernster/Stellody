@@ -64,7 +64,14 @@ class ShowingShapes:
             self._shape_runner.stop()
 
     def _shape_source(self):
-        """The track the bar should be drawing; None when there is none."""
+        """The track the bar should be drawing; None when there is none.
+
+        None throughout Radio mode: a station is live, with no shape and no
+        end, while the library's highlight and its stopped track are still
+        there underneath, out of sight (FR-R76).
+        """
+        if self.radio_mode:
+            return None
         playing = self._transport.current
         if playing is not None:
             return playing.source

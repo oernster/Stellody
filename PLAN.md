@@ -14,9 +14,8 @@ code wins.
 ### Radio mode
 
 Internet radio from the Radio Browser directory beside the library, played
-through the same equalizer, volume, visualiser and output device. `RADIO.md`
-holds the codebase notes and the rulings; the specification joins them as it
-lands.
+through the same equalizer, volume, visualiser and output device; built and
+specified in `RADIO.md`. What is left is the release itself.
 
 Done means: from a clean install on each platform, a listener enters Radio
 mode, plays a station heard through the chosen device with the equalizer
@@ -31,8 +30,8 @@ applied, then returns to the library with its view and place as they were.
   `UNPLAYABLE_SUFFIXES` rather than played; `FORMATS.md` section 1.4 gives each
   reason.
 - **Streaming services, ripping, device syncing and tag writing.** Non-goals;
-  tag writing is excluded by invariant 1. Internet radio is the exception,
-  under Open work (Oliver's ruling).
+  tag writing is excluded by invariant 1. Public internet radio is the
+  exception (Oliver's ruling).
 - **Fetching a music video for a track from an outside service** (Oliver's
   ruling). C-07 in `DISCOVERY.md` forbids a compiled-in credential; the obvious
   service's terms forbid re-presenting its streams; sources that permit
@@ -42,7 +41,7 @@ applied, then returns to the library with its view and place as they were.
 - **Anything over the network that carries your library or names you.** No
   scrobbling, telemetry, account or identifier. Invariant 12 names the six
   modules allowed to connect; what each sends is under Your privacy in
-  `README.md`, the radio directory's in `RADIO.md` until Radio mode ships.
+  `README.md`.
 - **Internationalisation** (Oliver's ruling). Stellody is in English only: no
   translations, no locale files, no language setting. Names a station or a tag
   carries are shown as written; the country names under the flags are English.

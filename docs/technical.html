@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Stellody under the bonnet: how its claims are kept true</title>
-  <meta name="description" content="For anyone who wants the detail: every guarantee is a test, a track is a slice of a file, search has no index, folders group while tags name; nothing a file does not say is invented.">
+  <meta name="description" content="For anyone who wants the detail: every guarantee is a test, a track is a slice of a file, search has no index, folders group while tags name, the radio never holds the window; nothing a file does not say is invented.">
   <link rel="canonical" href="https://stellody.co.uk/technical.html">
   <meta name="theme-color" content="#0d1220">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Stellody">
   <meta property="og:url" content="https://stellody.co.uk/technical.html">
   <meta property="og:title" content="Stellody under the bonnet: how its claims are kept true">
-  <meta property="og:description" content="For anyone who wants the detail: every guarantee is a test, a track is a slice of a file, search has no index, folders group while tags name; nothing a file does not say is invented.">
+  <meta property="og:description" content="For anyone who wants the detail: every guarantee is a test, a track is a slice of a file, search has no index, folders group while tags name, the radio never holds the window; nothing a file does not say is invented.">
   <meta property="og:image" content="https://stellody.co.uk/stellody-512.png">
   <meta property="og:image:alt" content="Stellody app icon">
   <meta property="og:locale" content="en_GB">
@@ -21,7 +21,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "Stellody under the bonnet: how its claims are kept true",
-    "description": "For anyone who wants the detail: every guarantee is a test, a track is a slice of a file, search has no index, folders group while tags name; nothing a file does not say is invented.",
+    "description": "For anyone who wants the detail: every guarantee is a test, a track is a slice of a file, search has no index, folders group while tags name, the radio never holds the window; nothing a file does not say is invented.",
     "url": "https://stellody.co.uk/technical.html",
     "primaryImageOfPage": "https://stellody.co.uk/stellody-512.png",
     "isPartOf": {"@type": "WebSite", "@id": "https://stellody.co.uk/#site",
@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=d6d982d64b">
+  <link rel="stylesheet" href="styles.css?v=8cd5ec520a">
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
 <script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -75,10 +75,23 @@
       not yet a guard.</p>
     </div>
     <div class="feat">
+      <h3>The rules stay clean</h3>
+      <p>The part of Stellody that decides what an album is, which tracks belong to it and what it is
+      called never touches your disk, the internet or even the clock. It works from what it is handed
+      alone, so it can be tested completely; every one of those decisions is tested each time the checks
+      run.</p>
+    </div>
+    <div class="feat">
       <h3>A track is a slice of a file</h3>
       <p>In the collection Stellody was built against, many albums come from a cue sheet, most of them
       a single file holding the whole album. That is a main path, so it is captured once in the core
       idea rather than special-cased throughout.</p>
+    </div>
+    <div class="feat">
+      <h3>Folders group, tags name</h3>
+      <p>Grouping albums by their tags was tried on a real collection and split one Mozart folder into
+      five albums. A folder boundary is what a ripper actually recorded, so that is what is
+      trusted.</p>
     </div>
     <div class="feat">
       <h3>Search has no index</h3>
@@ -87,10 +100,10 @@
       fraction of the gap between keystrokes. An index would also have held the wrong text.</p>
     </div>
     <div class="feat">
-      <h3>Folders group, tags name</h3>
-      <p>Grouping albums by their tags was tried on a real collection and split one Mozart folder into
-      five albums. A folder boundary is what a ripper actually recorded, so that is what is
-      trusted.</p>
+      <h3>What a file does not say is not invented</h3>
+      <p>A FLAC states its bit depth; an MP3 states none. Where a file says nothing, Stellody records
+      that rather than a likely number, because an invented figure cannot later be told from a real
+      one. That is what lets it refuse to call a lossy track bit perfect.</p>
     </div>
     <div class="feat">
       <h3>Measured rather than assumed</h3>
@@ -105,17 +118,27 @@
       246.5 MB to 106.5 MB.</p>
     </div>
     <div class="feat">
-      <h3>What a file does not say is not invented</h3>
-      <p>A FLAC states its bit depth; an MP3 states none. Where a file says nothing, Stellody records
-      that rather than a likely number, because an invented figure cannot later be told from a real
-      one. That is what lets it refuse to call a lossy track bit perfect.</p>
+      <h3>The radio never holds the window</h3>
+      <p>Every wait on the network, from the directory to a station connecting, runs on a thread of its
+      own. A station's sound is buffered by its own thread too; when the buffer runs short the player is
+      handed silence at once rather than kept waiting.</p>
     </div>
     <div class="feat">
-      <h3>The rules stay clean</h3>
-      <p>The part of Stellody that decides what an album is, which tracks belong to it and what it is
-      called never touches your disk, the internet or even the clock.</p>
-      <p>It works from what it is handed alone, so it can be tested completely; every one of those
-      decisions is tested each time the checks run.</p>
+      <h3>The radio reaches only where it should</h3>
+      <p>The directory client may talk only to Radio Browser's own servers. A station may be reached
+      over web addresses alone and a redirect to anything else is refused; only an address the directory
+      or one of your favourites gave is ever opened. Tests hold each of those.</p>
+    </div>
+    <div class="feat">
+      <h3>A stream is closed by its own thread</h3>
+      <p>Freeing a station's decoder from another thread while it decoded ended the whole program,
+      measured on a real station. So a stop asks the stream to end and its own thread closes it.</p>
+    </div>
+    <div class="feat">
+      <h3>Quitting while a station connects</h3>
+      <p>A station still connecting cannot be stopped part way. Leaving the ordinary way then ended
+      Stellody with an error; the quickest way out on Windows crashed in fifteen of thirty tries. The way
+      out now used ran cleanly in thirty of thirty.</p>
     </div>
   </div>
 </section>
@@ -147,8 +170,8 @@
       </nav>
     </div>
     <div class="footer-bottom">
-      <p>A free, quiet music player for the collection you already own. No cloud, no account.
-      Version <!--VERSION-->1.20.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
+      <p>A free, quiet music player for the collection you already own, with the world's radio beside it. No cloud, no account.
+      Version <!--VERSION-->2.0.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
       A commercial licence for my own code is also available, separately from the open-source licences: see <a href="https://ernster.dev/commercial-licensing.html">commercial licensing</a>.
       &copy; Oliver Ernster</p>
     </div>

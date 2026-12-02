@@ -1,17 +1,20 @@
 """The icon tray under the menus.
 
-Picture-only buttons in reading order: choose the music folder, narrow it to a
-genre and search it on the left, the transport centred, then discovery with
-the button naming whom a run could not answer for, the appearance toggle and
-Help on the right. The library buttons
+Picture-only buttons in reading order: the mode buttons, then narrowing the
+library and searching it on the left, the transport centred, then discovery
+with the button naming whom a run could not answer for, the appearance toggle
+and Help on the right. The library buttons
 repeat something the menus already offer, so they add reach rather than
 capability; nothing here owns any state of its own.
 
-Filter sits between choosing and searching, which is where it belongs on both
-counts. The search button and the box it opens are one control in two pieces,
-so nothing may come between them; a filter is a question about the library in
-the same way choosing a folder is. It opens a dialog rather than narrowing
-on the press, since what to show has to be said before it can be shown.
+Filter sits just before searching. The search button and the box it opens are
+one control in two pieces, so nothing may come between them. Filter opens a
+dialog rather than narrowing on the press, since what to show has to be said
+before it can be shown.
+
+Choosing the music folder is not here. It is done about once, so it sits on
+the bottom strip beside Donate and the far left goes to the mode button, which
+is pressed every time the modes change (RADIO.md item 40).
 
 Search is the one place a box joins the pictures. The button carries the
 magnifier and the box appears beside it only while searching, so the tray
@@ -77,7 +80,6 @@ class LibraryTray(QWidget):
     def __init__(
         self,
         parent: QWidget,
-        choose_folder: Callable[[], None],
         toggle_theme: Callable[[], None],
         help_menu: QMenu,
         open_filter: Callable[[], None] = lambda: None,
@@ -100,14 +102,10 @@ class LibraryTray(QWidget):
         self.setAttribute(Qt.WidgetAttribute.WA_StyledBackground, True)
         # A container is never a stop, so it is said rather than assumed.
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
-        self.choose_button = tray_button(
-            self,
-            resources.choose_folder_icon_path(),
-            "Choose music folder",
-            choose_folder,
-        )
-        # The way into Radio mode and the way back share the place right of
-        # Choose music folder, with the world beside them (RADIO.md item 19).
+        # The way into Radio mode and the way back share the far left of the
+        # tray, with the world beside them (RADIO.md item 19). Choosing the
+        # music folder gave that place up: it is done about once, so it sits
+        # on the bottom strip among the errands (RADIO.md item 40).
         self.modes = ModeButtons(self, enter_radio, leave_radio, toggle_flags)
         self.filter_button = tray_button(
             self, resources.filter_icon_path(), FILTER_TOOLTIP, open_filter
@@ -181,7 +179,6 @@ class LibraryTray(QWidget):
             TRAY_GAP_PX,
             group(
                 TRAY_GAP_PX,
-                self.choose_button,
                 *self.modes.stops(),
                 self.filter_button,
                 self.search_button,
@@ -217,7 +214,6 @@ class LibraryTray(QWidget):
         or disabled stop, so naming one costs nothing meanwhile.
         """
         return (
-            self.choose_button,
             *self.modes.stops(),
             self.filter_button,
             self.search_button,

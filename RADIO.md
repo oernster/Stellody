@@ -1,11 +1,9 @@
 # Radio mode
 
-Codebase notes for the Radio mode milestone in `PLAN.md`: what the existing
-code is, read from the source and measured where the plan turns on behaviour.
-This file grows into the Radio mode specification as the phases land. Where it
-and the code disagree, the code wins. Section 9 lists every place the plan
-meets a rule already settled; an item open there is changed only once Oliver
-has ruled on it.
+Radio mode's specification: the codebase notes it was built on (sections 1 to
+8), the rulings (section 9) and the requirements, each naming its test
+(sections 11 to 17). Where this file and the code disagree, the code wins. An
+item in section 9 is changed only once Oliver has ruled on it.
 
 ## 1. Stack
 
@@ -16,7 +14,7 @@ has ruled on it.
 | Audio | soundfile (libsndfile) and PyAV (FFmpeg) to decode; sounddevice (PortAudio) to play; numpy between them |
 | Tags | mutagen |
 | Storage | SQLite through `sqlite3`; JSON files for discovery and shops |
-| Network today | `PySide6.QtNetwork` (`fetching.py`, `cover_search.py`), `urllib` (`update_source.py`) |
+| Network | `PySide6.QtNetwork` (`fetching.py`, `cover_search.py`, the DNS record in `radio_browser.py`), `urllib` (`update_source.py`, `radio_browser.py`, `station_stream.py`) |
 | Tests | pytest, pytest-cov, pytest-qt; no mocking library, Qt never mocked (`TESTING.md`) |
 | Style | black (88, py313), flake8 (`setup.cfg`), ruff; all three run as assertions too (invariant 9) |
 | Gate | `gate.ps1`: black, flake8, ruff, then `pytest tests`, every step on `venv\Scripts\python.exe` |
@@ -95,18 +93,18 @@ serving the named shape from `http.server` and opening it with `av.open`.
 | What FFmpeg sends | `User-Agent: Lavf/<version>` and `Icy-MetaData: 1` on every request, HLS included |
 | macOS and Linux builds | Not measured; each wheel carries its own FFmpeg |
 
-What follows for Phase 2 (a proposal, not yet built): Stellody owns the HTTP
-connection for Icecast and Shoutcast streams, sends its own user agent,
-parses `icy-metaint` blocks itself (which is the only way to see a title
-change) and hands the audio bytes to PyAV as a file-like object. HLS is opened
-by FFmpeg with its `user_agent` option set. Either way a network thread fills a
-buffer and the reader drains it.
+So Stellody owns the HTTP connection for Icecast and Shoutcast streams
+(`infrastructure/station_stream.py`): it sends its own user agent, parses
+`icy-metaint` blocks itself (the only way to see a title change) and hands
+the audio bytes to PyAV as a file-like object. HLS is opened by FFmpeg with its
+`user_agent` option set. Either way a network thread fills a buffer and the
+reader drains it (`infrastructure/live_reader.py`).
 
 ## 4. The interface
 
 **Top tray** (`ui/toolbar.py`, `LibraryTray`), laid out by
-`tray_parts.centred_row`: Choose music folder, the mode buttons (section 14),
-Filter, Search (the box opens beside it) on the left; Previous, Play/Pause, Stop, Next centred; the
+`tray_parts.centred_row`: the mode buttons (section 14), Filter, Search (the
+box opens beside it) on the left; Previous, Play/Pause, Stop, Next centred; the
 discovery bars, Discover, Unanswered artists, a rule, the appearance toggle
 and Help on the right.
 
@@ -114,8 +112,8 @@ and Help on the right.
 the system draws it in the title bar; on Windows a click there opens the
 system menu. Inside the window it appears only as Radio mode's way back.
 
-**Bottom strip** (`ui/bottom_tray.py`, `BottomTray`): Donate, a rule, Rescan,
-Repair, a rule, the List/Album art toggle and the art size button
+**Bottom strip** (`ui/bottom_tray.py`, `BottomTray`): Donate, Choose music
+folder (item 40), a rule, Rescan, Repair, a rule, the List/Album art toggle and the art size button
 (`ui/showing_controls.py`), a rule, the visualiser style button; the visualiser
 centred; then volume, mute, a rule, output device, exclusive output, the
 equalizer (`ui/sound_controls.py`), a rule, shuffle and repeat.
@@ -241,7 +239,9 @@ Each item is settled unless it says it is open.
     (Oliver's ruling): each shown as its logo and name; reordered by dragging;
     renamed and removed from a right-click menu.
 19. **The radio-mode button and the way back share one place** (Oliver's
-    ruling): directly right of Choose music folder, `radio-mode.png` in
+    ruling): the far left of the top tray, so the modes toggle without the
+    pointer moving (Choose music folder is hidden in Radio mode, so any
+    other place shifts between modes); `radio-mode.png` in
     Player mode and `application-icon.png` in Radio mode; the world button
     sits directly right of that place.
 20. **Choose music folder is hidden in Radio mode** (Oliver's ruling).
@@ -275,6 +275,31 @@ Each item is settled unless it says it is open.
     128, 192, 256 or 320 kbps (`BITRATE_STEPS`).
 33. **A filter lasts until it is cleared** (Oliver's ruling): it narrows every
     country chosen while it is on and is not saved between runs.
+34. **A discovery search running is stopped before Radio mode, if the
+    listener agrees** (Oliver's ruling). Radio mode hides discovery's bars and
+    its stop, so a run is never left going out of sight.
+35. **A station played is counted with the directory** (Oliver's ruling):
+    its identity goes to Radio Browser's click count (FR-R13), said plainly
+    wherever Stellody says what leaves the machine.
+36. **A station follows the output device as a track does** (Oliver's
+    ruling): moved by connecting again, the same listen, not a second play.
+37. **The globe waits for a country** (Oliver's ruling): the world button and
+    View > Countries are disabled in Radio mode until a country has been
+    chosen, since putting the flags away before then shows nothing.
+38. **A hovered flag or station wears the green ring** (Oliver's ruling), the
+    ring a hovered control wears; a single click on a flag chooses it.
+39. **Every station's right-click menu leads with Play or Stop** (Oliver's
+    ruling): Stop for the station connecting or playing, Play for any other.
+40. **Choose music folder moves to the bottom strip** (Oliver's ruling),
+    directly right of Donate: it is used about once, so it gives the top
+    tray's far left to the mode button (item 19).
+41. **Radio mode resets the waveform** (Oliver's ruling): the position bar
+    draws a flat line from the moment Radio mode opens, never the shape of
+    the track highlighted or just stopped in the library. The library's play
+    count beside it goes too, since it follows the same highlight.
+42. **The flags ship as lossless WebP** (Oliver's ruling): the same pixels as
+    the PNG masters at the art size, in about three quarters of the bytes
+    (5,914 KB to 4,521 KB, measured). The masters in `assets/flags/` stay PNG.
 
 ## 10. Baseline
 
@@ -392,8 +417,7 @@ Measured with it: the service record and the server list each name one
 mirror, `de1`. The plan's other built-in mirrors, `nl1` and `at1`, no longer
 resolve, so `FALLBACK_MIRRORS` holds `de1` alone (Oliver's ruling). The
 service record was read on the main thread under a `QCoreApplication`; a
-lookup from a worker thread inside the application is not yet measured
-(Phase 5).
+lookup from a worker thread inside the running application is not measured.
 
 ## 12. Playing a station
 
@@ -611,10 +635,55 @@ whose file names live in `shared/resources.py`.
   is connected (item 10).
 - Verified by: `tests/ui/test_radio_stations.py::TestSpace`
 
-**FR-R48 Filter until Phase 5**
-- Requirement: While in Radio mode, the Filter button shall be shown disabled
-  and unpressed, the library's own filter kept for the return.
-- Verified by: `tests/ui/test_radio_mode.py::TestWhatIsShown::test_filter_stands_down_and_comes_back`
+**FR-R71 A discovery search running**
+- Requirement: If Radio mode is asked for while a discovery search runs, then
+  the window shall ask whether to stop it, No the default; on yes it shall
+  stop the search and enter Radio mode, else stay in Player mode with the
+  search running (item 34).
+- Verified by: `tests/ui/test_radio_mode.py::TestADiscoverySearchRunning`
+
+**FR-R72 Quitting with a radio errand in flight**
+- Requirement: If the application quits while a radio errand still runs,
+  then it shall leave without unwinding, reporting the exit code it meant.
+  Measured on 2026-12-02: unwinding over a station still connecting exited
+  with code 127; `os._exit` crashed in 15 of 30 such quits, `TerminateProcess`
+  in none of 30.
+- Verified by: `tests/ui/test_launch.py::TestHowTheProcessIsLeft`, `tests/ui/test_radio_stations.py::TestPlaying::test_a_station_connecting_is_an_errand_in_flight`, `tests/infrastructure/test_unwinding.py`
+
+**FR-R73 A station follows the output**
+- Requirement: When the device in use changes while a station is connected
+  (a device chosen, the chosen device returning, a new default followed),
+  the window shall connect the station again on that device, without
+  recording or counting a second play; a station stopped shall stay stopped
+  and a Stop during the move shall hold (item 36). The engine takes a device
+  only for the next stream it opens (`use_device` in
+  `infrastructure/audio.py`), which is why a move reconnects.
+- Verified by: `tests/application/test_radio_playing.py::TestReconnecting`, `tests/ui/test_radio_output.py`
+
+**FR-R75 Play or Stop from a station's menu**
+- Requirement: A station's right-click menu, in the grid, the favourites or
+  the recently played, shall lead with Stop while that station connects or
+  plays and with Play otherwise, each doing what the transport's button does
+  (item 39).
+- Verified by: `tests/ui/test_radio_sidebar.py::TestMenus`
+
+**FR-R74 The globe waits for a country**
+- Requirement: While no country has been chosen, the window shall show the
+  world button and View > Countries disabled (item 37).
+- Verified by: `tests/ui/test_radio_flag_clicks.py::TestTheGlobe`, `tests/ui/test_radio_mode.py::test_the_menu_offers_what_radio_mode_can_do`
+
+**FR-R76 Radio mode resets the waveform**
+- Requirement: While in Radio mode, the position bar shall draw no track's
+  shape and say no track's play count. Both change at once on entering; on
+  leaving, the library's are drawn again at once (item 41).
+- Verified by: `tests/ui/test_radio_shape.py`
+
+**FR-R77 The flags ship as lossless WebP**
+- Requirement: Every packaged build shall ship each flag as lossless WebP
+  holding exactly the pixels of its master scaled to the art size; the
+  application shall find a flag in that form first, else as its PNG master
+  (item 42).
+- Verified by: `tests/test_staging.py`, `tests/ui/test_flags.py`
 
 **FR-R49 The flags ship**
 - Requirement: Every packaged build shall carry `assets/flags/`, each picture
@@ -631,10 +700,12 @@ the logos. Every call that waits on the network runs through an
 `ErrandRunner` (`ui/errand_worker.py`), never on the interface thread.
 
 **FR-R50 A country's stations**
-- Requirement: When a flag is chosen, the window shall hide the flags and ask
-  the directory for that country's stations, most popular first, showing
-  each as its logo with its name beneath at the art size.
-- Verified by: `tests/ui/test_radio_stations.py::TestChoosingACountry`
+- Requirement: When a flag is chosen (a single click, a double click or
+  Enter), the window shall hide the flags and ask the directory for that
+  country's stations, most popular first, showing each as its logo with its
+  name beneath at the art size. A hovered flag or station tile shall wear the
+  ring (item 38).
+- Verified by: `tests/ui/test_radio_stations.py::TestChoosingACountry`, `tests/ui/test_radio_flag_clicks.py`
 
 **FR-R51 More as the grid is scrolled**
 - Requirement: When the station grid is scrolled to its end and the last page

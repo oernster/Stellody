@@ -42,8 +42,9 @@ installed Nuitka is at least `NUITKA_MINIMUM` and below `NUITKA_CEILING`
 `OTHER_PLATFORM_ASSETS` and writing each PNG larger than `icon_edge_px()` on
 its longer side at that size: the largest icon (`ICON_PX`) at
 `INTERFACE_SCALE` times `WINDOWS_MAX_DISPLAY_SCALE`. The flags in
-`assets/flags/` are copied too, held instead to `art_edge_px()`: the size album
-artwork is kept at (`THUMBNAIL_PX`). Those values are read from the source by
+`assets/flags/` are written too, held instead to `art_edge_px()` (the size
+album artwork is kept at, `THUMBNAIL_PX`) and saved as lossless WebP; the
+masters stay PNG and the application finds either. Those values are read from the source by
 `source_constant` rather than imported, so staging needs Pillow alone; that
 makes Pillow a build dependency on every platform.
 `exclusions()` in the same file adds `--noinclude-dlls` for each pattern in
@@ -64,7 +65,15 @@ directory bundle instead, quicker to inspect. `buildinstaller.py` stamps the
 site, stages the built application as a zipped payload, then compiles the
 setup program around it into `dist-installer\StellodySetup.exe`. The setup
 program carries only `SETUP_ASSETS`, the four pictures it draws, staged by the
-same `stage_assets`. Everything the setup program writes is per user.
+same `stage_assets`; it carries none of the application's libraries, since its
+build does not follow `SETUP_UNFOLLOWED`. Everything the setup program writes
+is per user.
+
+Both Windows builds pass `DECIDED_OPTIONS`, so Nuitka does not announce the
+choices it would otherwise make by default. Each build still warns that the
+distribution folder is missing expected Qt files: those are the
+files `UNUSED_QT_LIBRARIES` leaves out, named again by Nuitka's onefile step,
+so they are expected.
 
 **macOS**
 

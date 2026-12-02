@@ -30,7 +30,7 @@ from stellody.ui.toolbar import LibraryTray
 def tray(application: QApplication) -> Iterator[LibraryTray]:
     """A tray on its own in the dark appearance, laid out wide and active."""
     application.setStyleSheet(stylesheet(Mode.DARK))
-    made = LibraryTray(None, lambda: None, lambda: None, QMenu())
+    made = LibraryTray(None, lambda: None, QMenu())
     made.resize(WIDE_STRIP_PX, made.sizeHint().height())
     made.show()
     made.activateWindow()

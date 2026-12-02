@@ -2,7 +2,7 @@
 
 The rules the structure keeps and why it is shaped as it is. Requirements live
 in their specifications (`DISCOVERY.md`, `SHOPS.md`, `OUTPUTS.md`,
-`FORMATS.md`, `BACKUP.md`); product trade-offs live in
+`FORMATS.md`, `BACKUP.md`, `RADIO.md`); product trade-offs live in
 [`DECISIONS-TRADEOFFS.md`](DECISIONS-TRADEOFFS.md); each module's docstring
 holds its detail. A constant that governs behaviour is named here rather than
 quoted, so its value has one home.
@@ -46,9 +46,9 @@ damaged tag; it never repairs one.
 `fetching.py` (every catalogue request of a discovery run or an expansion),
 `radio_browser.py` (the radio directory and the DNS record naming its mirrors),
 `station_stream.py` (a station's stream) and `instance.py` (the second-launch
-channel: a named pipe or local socket file). The composition root builds four;
-until Radio mode is wired in, only `tools/radio_search.py` and
-`tools/radio_play.py` build the radio pair. `live_reader.py` buffers a station
+channel: a named pipe or local socket file). The composition root builds all
+six; `tools/radio_search.py` and `tools/radio_play.py` also build the radio
+pair, by hand and never from the suite. `live_reader.py` buffers a station
 on its own thread and holds no machinery: it is handed `station_stream.connect`.
 The catalogue clients `catalogue.py`,
 `catalogue_series.py` and `similarity.py` hold no socket; each is handed the
@@ -539,6 +539,39 @@ abandoned rather than waited for, except at quit (`_leave_for_good` in
 `stellody/ui/leaving.py`). Shops live in `shops.json`, settled shop by shop
 against the shipped list.
 
+## Radio mode
+
+[`RADIO.md`](RADIO.md) specifies the behaviour. The window holds the library
+and Radio mode's page as two pages of one stack (`stellody/ui/radio_mode.py`),
+so leaving the library touches nothing in it; the mode is never saved.
+
+- **Domain.** `radio.py` (the directory's records and queries),
+  `streaming.py` (playlists, titles, reconnecting), `radio_library.py`
+  (favourites, recent plays, health), `radio_filter.py` and
+  `radio_countries.py` (the flags' table).
+- **Application.** `RadioDirectory` (`radio_directory.py`) asks through the
+  ports in `radio_ports.py`; `RadioPlayer` (`radio_playing.py`) plays one
+  station at a time; `RadioLibrary` (`radio_library.py`) keeps what is
+  remembered; `RadioService` (`radio_service.py`) hands the window all three.
+- **Infrastructure.** `radio_browser.py` (the directory, held to its hosts),
+  `station_stream.py` (a station's stream and its logo), `live_reader.py` (the
+  buffer the engine's feeder drains through `WasapiPlayback.load_live`),
+  `logo_cache.py` and `radio_rows.py` (tables in the library database).
+- **UI.** `radio_mode.py`, `radio_stations.py`, `radio_favourites.py`,
+  `radio_filtering.py`, `flag_grid.py`, `station_grid.py`,
+  `station_sidebar.py`, `station_filter_dialog.py` and `guide_radio.py`.
+
+**A station plays through the library's own chain**, in shared mode only:
+the equalizer, the volume, the visualiser's meter and the chosen device. One
+chain plays one source, so switching mode stops the other's sound. The engine
+takes a device only for the next stream it opens, so a station follows a move
+of the output by connecting again (`RadioPlayer.reconnect`), uncounted.
+
+**Every wait on the network runs off the interface thread**, through an
+`ErrandRunner` (`stellody/ui/errand_worker.py`). A quit while one runs leaves
+without unwinding (`left_with` in `stellody/infrastructure/unwinding.py`),
+since a thread destroyed while running ends the process.
+
 ## The update check
 
 `stellody/application/updates.py` holds the comparison, platform choice and
@@ -770,11 +803,16 @@ invariants 1 and 2.
 the assets the application ships on every platform into `ASSET_STAGE_DIR`,
 without `OTHER_PLATFORM_ASSETS` and with no picture larger than
 `icon_edge_px()`, then each of `ART_SIZED_FOLDERS` (the flags) with no picture
-larger than `art_edge_px()` (`tests/test_staging.py`). The setup program
+larger than `art_edge_px()`, as lossless WebP holding the master's pixels
+exactly (`tests/test_staging.py`); `resources.find_flag` looks for that form
+before the PNG master. The setup program
 stages only its `SETUP_ASSETS` (in
 `buildinstaller.py`) through the same function. `exclusions()` beside it
 leaves `UNUSED_QT_LIBRARIES` and `UNUSED_MODULES` out of every Nuitka build.
-The masters in `assets/` are never touched.
+The masters in `assets/` are never touched. The setup program's build does not
+follow `SETUP_UNFOLLOWED`, the composition root, which `stellody/__init__.py`
+names inside `main()`; past it, nothing the setup program imports at any depth
+reaches a runtime library other than PySide6 (`tests/test_build_options.py`).
 
 ## The window
 

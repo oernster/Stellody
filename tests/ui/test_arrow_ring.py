@@ -62,7 +62,7 @@ def press(application: QApplication, key: Qt.Key) -> None:
 
 class TestSteppingTheRing:
     def test_right_moves_the_ring_on(self, application: QApplication, window) -> None:
-        first = window._tray.choose_button
+        first = window._tray.modes.radio_button
         first.setFocus(Qt.FocusReason.TabFocusReason)
         press(application, Qt.Key.Key_Right)
         assert application.focusWidget() is not first
@@ -79,7 +79,7 @@ class TestSteppingTheRing:
         """
 
         def walk(key: Qt.Key) -> list[int]:
-            window._tray.choose_button.setFocus(Qt.FocusReason.TabFocusReason)
+            window._tray.modes.radio_button.setFocus(Qt.FocusReason.TabFocusReason)
             seen: list[int] = []
             for _ in range(A_FULL_LAP):
                 press(application, key)
@@ -95,7 +95,7 @@ class TestSteppingTheRing:
     def test_left_steps_back_where_right_came_from(
         self, application: QApplication, window
     ) -> None:
-        start = window._tray.choose_button
+        start = window._tray.modes.radio_button
         start.setFocus(Qt.FocusReason.TabFocusReason)
         press(application, Qt.Key.Key_Right)
         assert application.focusWidget() is not start
@@ -106,7 +106,7 @@ class TestSteppingTheRing:
         self, application: QApplication, window
     ) -> None:
         """A dead end at either end would leave a stop unreachable."""
-        start = window._tray.choose_button
+        start = window._tray.modes.radio_button
         start.setFocus(Qt.FocusReason.TabFocusReason)
         for _ in range(A_FULL_LAP):
             press(application, Qt.Key.Key_Tab)

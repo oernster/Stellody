@@ -168,16 +168,41 @@ def test_the_donate_button_sits_outside_everything_else(window: MainWindow) -> N
     def across(widget) -> int:
         return widget.mapTo(tray, widget.rect().center()).x()
 
-    others = [
-        across(stop) for stop in tray.ring_stops() if stop is not tray.donate_button
-    ]
+    head = (tray.donate_button, tray.choose_button)
+    others = [across(stop) for stop in tray.ring_stops() if stop not in head]
     assert across(tray.donate_button) < min(others), "left of everything else"
     assert (
-        across(tray.donate_button) < across(tray.separator) < min(others)
-    ), "ruled off from what follows it"
+        across(tray.choose_button) < across(tray.separator) < min(others)
+    ), "ruled off with the folder button from what follows them"
     assert tray.donate_button in tray.ring_stops()
     assert tray.donate_button.isEnabled(), "unlike the repair control, this works"
     assert "opens your browser" in tray.donate_button.toolTip()
+
+
+def test_choosing_the_folder_sits_directly_right_of_donate(
+    window: MainWindow,
+) -> None:
+    """Done about once, so it gave the top tray's far left to the mode button
+    (RADIO.md item 40) and follows Donate on this strip, in drawing and ring.
+    """
+    window.show()
+    tray = window._bottom_tray
+    stops = tray.ring_stops()
+    assert stops.index(tray.choose_button) == stops.index(tray.donate_button) + 1
+    assert not hasattr(window._tray, "choose_button"), "one home, not two"
+    assert tray.choose_button.toolTip() == "Choose music folder"
+
+
+def test_pressing_the_folder_button_asks_to_choose_a_folder(
+    application: QApplication,
+) -> None:
+    asked: list[int] = []
+    tray = BottomTray(None, choose_folder=lambda: asked.append(1))
+    try:
+        tray.choose_button.click()
+        assert asked == [1]
+    finally:
+        tray.deleteLater()
 
 
 def test_pressing_donate_asks_the_desktop_for_that_one_address(

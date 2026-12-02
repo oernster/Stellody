@@ -20,8 +20,10 @@ from stellody.domain.playback import PlaybackState
 from stellody.domain.radio import Station
 from stellody.domain.radio_countries import flag_tiles
 from stellody.domain.streaming import StreamState
+from stellody.ui import dialogs
 from stellody.ui.covering import CoverSize
 from stellody.ui.mode_buttons import HIDE_FLAGS_TOOLTIP, SHOW_FLAGS_TOOLTIP
+from stellody.ui.radio_mode import STOP_DISCOVERY_QUESTION
 from stellody.ui.tray_parts import Rule
 
 PHRASE = "Holst"
@@ -67,7 +69,7 @@ def _player_only(window):
     """What RADIO.md items 8, 12, 20 and 21 hide, named apart from the code."""
     tray, strip = window._tray, window._bottom_tray
     return (
-        tray.choose_button,
+        strip.choose_button,
         tray.search_button,
         tray.previous_button,
         tray.next_button,
@@ -110,6 +112,58 @@ class TestEntering:
         assert modes.radio_button.isHidden()
         assert not modes.player_button.isHidden()
         assert not modes.world_button.isHidden()
+
+
+class _SearchRunning:
+    """A discovery runner with a search in flight, recording its stop."""
+
+    def __init__(self) -> None:
+        self.running = True
+        self.cancelled = 0
+
+    def cancel(self) -> None:
+        self.cancelled += 1
+        self.running = False
+
+    def wait(self) -> None:
+        """Nothing to wait for: no thread was started."""
+
+
+class TestADiscoverySearchRunning:
+    """Radio mode hides discovery's bars and stop, so it asks first (FR-R71)."""
+
+    def test_with_no_search_nothing_is_asked(self, made, monkeypatch) -> None:
+        window, _, _ = made
+
+        def never(*_asked) -> bool:
+            raise AssertionError("there was nothing to ask about")
+
+        monkeypatch.setattr(dialogs, "said_yes", never)
+        window.enter_radio()
+        assert window.radio_mode
+
+    def test_no_keeps_player_mode_and_the_search(self, made, monkeypatch) -> None:
+        window, _, _ = made
+        runner = _SearchRunning()
+        window._discovery_runner = runner
+        asked: list[str] = []
+        monkeypatch.setattr(
+            dialogs, "said_yes", lambda _parent, _title, text: asked.append(text)
+        )
+        window.enter_radio()
+        assert asked == [STOP_DISCOVERY_QUESTION]
+        assert not window.radio_mode
+        assert window._mode_area.currentWidget() is window._library_page
+        assert runner.cancelled == 0
+
+    def test_yes_stops_the_search_then_switches(self, made, monkeypatch) -> None:
+        window, _, _ = made
+        runner = _SearchRunning()
+        window._discovery_runner = runner
+        monkeypatch.setattr(dialogs, "said_yes", lambda *_asked: True)
+        window.enter_radio()
+        assert runner.cancelled == 1
+        assert window.radio_mode
 
 
 class TestLeaving:
@@ -182,7 +236,9 @@ def test_the_menu_offers_what_radio_mode_can_do(made) -> None:
     window.enter_radio()
     offered = entries(window)
     assert not HIDDEN_ENTRIES & set(offered)
-    assert offered["Player mode"] and offered["Countries"]
+    assert offered["Player mode"]
+    # Shown but disabled until a country has been chosen (FR-R74).
+    assert "Countries" in offered and not offered["Countries"]
     assert not any(offered[label] for label in LIBRARY_ENTRIES)
     window.leave_radio()
     offered = entries(window)

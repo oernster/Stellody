@@ -52,11 +52,6 @@ def _top_tray_html() -> str:
     return (
         "<h3>The tray along the top</h3>"
         + row(
-            resources.choose_folder_icon_path(),
-            "Choose music folder",
-            "point it at your music once; it remembers.",
-        )
-        + row(
             resources.filter_icon_path(),
             "Filter",
             "narrow the library to the genres you tick and the years you "
@@ -109,8 +104,13 @@ def _bottom_tray_html() -> str:
             resources.donate_icon_path(),
             "Donate",
             "hands an address to your web browser and nothing more. It sits "
-            "on its own at the left, ruled off, so it is not pressed by "
-            "accident.",
+            "at the far left, so it is not pressed by accident.",
+        )
+        + row(
+            resources.choose_folder_icon_path(),
+            "Choose music folder",
+            "point it at your music once; it remembers. It is ruled off with "
+            "Donate from the errands after it.",
         )
         + row(
             resources.rescan_icon_path(),

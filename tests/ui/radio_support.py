@@ -76,6 +76,21 @@ class StandInPlayer:
         # Set by a test that needs a station still connecting when it acts:
         # `play` waits here, on the errand's thread, until the test sets it.
         self.connecting: threading.Event | None = None
+        # The stations opened again where the output moved to (FR-R73).
+        self.moved: list[Station] = []
+
+    def reconnect(self) -> None:
+        """Open the station in hand again, as the real player does on a move.
+
+        Like the real one it looks for a connection on entry, then connects
+        and plays, so a stop landing while it connects is undone unless held.
+        """
+        if self.state is StreamState.STOPPED or self.station is None:
+            return
+        if self.connecting is not None:
+            self.connecting.wait(CONNECT_WAIT_S)
+        self.moved.append(self.station)
+        self.state = StreamState.LIVE
 
     def play(self, chosen: Station) -> None:
         if self.connecting is not None:

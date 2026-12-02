@@ -72,8 +72,12 @@ class Rating:
         return True
 
     def follow_plays(self) -> None:
-        """Show the play count of what is highlighted, else of what is loaded."""
-        shown = self._shown()
+        """Show the play count of what is highlighted, else of what is loaded.
+
+        Nothing throughout Radio mode, where the library is out of sight
+        (FR-R76).
+        """
+        shown = None if self.radio_mode else self._shown()
         if shown is None:
             self._position_bar.show_plays(None)
             return

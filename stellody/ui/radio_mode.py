@@ -28,12 +28,19 @@ from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QHBoxLayout, QMenu, QStackedWidget, QWidget
 
 from stellody.application.radio_service import RadioService
+from stellody.ui import dialogs
 from stellody.ui.flag_grid import FlagGrid
 from stellody.ui.menus import menu_action
 from stellody.ui.mode_buttons import (
     COUNTRIES_LABEL,
     PLAYER_MODE_LABEL,
     RADIO_MODE_LABEL,
+)
+
+# Radio mode hides discovery's bars and its stop, so a run is not left going
+# out of sight: it is stopped first, if the listener agrees (item 34).
+STOP_DISCOVERY_QUESTION = (
+    "A discovery search is still running. Stop it and switch to Radio mode?"
 )
 
 
@@ -116,7 +123,13 @@ class RadioMode:
 
     @Slot()
     def enter_radio(self) -> None:
-        """Stop the library, put the flags up and wear Radio mode's tray."""
+        """Stop the library, put the flags up and wear Radio mode's tray.
+
+        A discovery search still running is stopped first if the listener
+        says so; otherwise Player mode stays, the search with it (FR-R71).
+        """
+        if not self._discovery_let_go():
+            return
         self.stop_playback()
         self._left_behind = LeftBehind(searching=self._tray.searching)
         self._in_radio = True
@@ -125,6 +138,22 @@ class RadioMode:
         self.show_flags(True)
         self.show_sidebar()
         self._show_transport()
+        # A flat line and no play count at once rather than at the next poll
+        # (FR-R76): the library's highlight is still there, out of sight.
+        self.follow_shape()
+        self.follow_plays()
+
+    def _discovery_let_go(self) -> bool:
+        """Whether no discovery search stands in the way, asking if one does.
+
+        No is the default, since a stop throws the run's answer away.
+        """
+        if not self._discovery_runner.running:
+            return True
+        if not dialogs.said_yes(self, RADIO_MODE_LABEL, STOP_DISCOVERY_QUESTION):
+            return False
+        self.stop_discovery()
+        return True
 
     @Slot()
     def leave_radio(self) -> None:
@@ -134,6 +163,8 @@ class RadioMode:
         self._mode_area.setCurrentWidget(self._library_page)
         self._show_furniture()
         self._show_transport()
+        self.follow_shape()
+        self.follow_plays()
 
     @Slot()
     def toggle_flags(self) -> None:
@@ -141,12 +172,20 @@ class RadioMode:
         self.show_flags(not self.showing_flags)
 
     def show_flags(self, showing: bool) -> None:
-        """Put the flags up or take them down; say so on the button and menu."""
+        """Put the flags up or take them down; say so on the button and menu.
+
+        The globe and its menu entry stay disabled until a country has been
+        chosen: before then, putting the flags away would show nothing
+        (item 37, FR-R74).
+        """
         self._radio_area.setCurrentWidget(
             self._flags if showing else self._stations_page
         )
         self._tray.modes.show_flags(showing)
         self._countries_action.setChecked(showing)
+        chosen = self._country is not None
+        self._tray.modes.world_button.setEnabled(chosen)
+        self._countries_action.setEnabled(chosen)
 
     def stop_station(self) -> None:
         """Disconnect the station in hand; hold one still connecting (FR-R57).
@@ -199,7 +238,7 @@ class RadioMode:
         """Every widget Radio mode hides, the rules left with nothing included."""
         tray, strip = self._tray, self._bottom_tray
         return (
-            tray.choose_button,
+            strip.choose_button,
             tray.search_button,
             tray.previous_button,
             tray.next_button,

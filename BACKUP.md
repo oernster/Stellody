@@ -8,7 +8,8 @@ listener chooses, then restoring it. EARS form; each names its test.
 ### 1.1 Purpose
 
 The database holds what a rescan cannot recover (edits, overrides, ratings,
-listening, settings, taste profiles); beside it sit costly JSON files. A
+listening, settings, taste profiles, Radio mode's favourites and recent
+plays); beside it sit costly JSON files. A
 backup keeps them wherever the listener likes; a restore puts them back.
 
 ### 1.2 Scope
@@ -19,7 +20,8 @@ backup before every restore; a restart to take the restore up; reporting a
 missing music folder afterwards.
 
 **Out:** scheduled backups; pruning old ones; the music; the `artwork` and
-`shapes` caches (rebuilt by measuring); the logs; partial restore or merging
+`shapes` caches (rebuilt by measuring); the `radio-logos` cache (fetched
+again); the logs; partial restore or merging
 (FR-B25); encryption; cloud sync; rewriting the restored music folder
 (FR-B32); backups with newer schemas (FR-B29).
 
@@ -283,7 +285,7 @@ All Must (Appendix B).
 
 **FR-B32 A missing music folder is said after the restart**
 - Requirement: When Stellody starts after a restore whose music folder does not
-  exist, it shall name the folder as missing and offer File > Choose music
+  exist, it shall name the folder as missing and offer to choose a music
   folder (Oliver's ruling).
 - Verified by: `tests/ui/test_after_restore.py::test_a_missing_folder_is_named`
 
@@ -321,7 +323,7 @@ All Must (Appendix B).
 
 | File | Owner | Holds |
 |---|---|---|
-| `library.sqlite3` | `store.py` | The library and all its edits, listening and settings |
+| `library.sqlite3` | `store.py` | The library and all its edits, listening and settings; Radio mode's favourites, recent plays and station records |
 | `catalogue-memory.json` | `catalogue_memory.py` | Catalogue answers |
 | `catalogue-memory.record` | `catalogue_memory.py` | Answers since the last write |
 | `discovered.json` | `discovery_file.py` | The last discovery answer |

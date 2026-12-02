@@ -28,9 +28,10 @@ moving thing rather than a feature anybody looks AT.
 
 The donate button sits outside them at the head of the row, the first thing on
 the strip: it belongs to nothing on screen, so it sits where nothing else is
-reached by accident. A hairline rules it off from the two beside it, which is
-how the tray above separates discovery from the controls that act on the
-application.
+reached by accident. Choosing the music folder follows it, moved down from the
+tray above because it is done about once (RADIO.md item 40). A hairline rules
+the two off from the errands beside them, which is how the tray above
+separates discovery from the controls that act on the application.
 
 Every picture here names what a press would DO rather than what the switch is
 currently holding, which is the rule the mute switch has always followed. A
@@ -106,6 +107,7 @@ REPAIR_TOOLTIP = "Repair the library (your music files are never changed)"
 # Said in the tooltip because pressing it leaves the application, which a
 # picture of a beer and a coffee does not on its own tell anybody.
 DONATE_TOOLTIP = "Buy the author a drink (opens your browser)"
+CHOOSE_TOOLTIP = "Choose music folder"
 
 
 def _small_button(
@@ -124,6 +126,7 @@ class BottomTray(QWidget):
         toggle_shuffle: Callable[[], None] = lambda: None,
         toggle_repeat: Callable[[], None] = lambda: None,
         open_donation: Callable[[], None] = lambda: None,
+        choose_folder: Callable[[], None] = lambda: None,
         rescan: Callable[[], None] = lambda: None,
         repair_library: Callable[[], None] = lambda: None,
         toggle_view: Callable[[], None] = lambda: None,
@@ -152,6 +155,14 @@ class BottomTray(QWidget):
         self.repeat_button = self.switches.repeat_button
         self.donate_button = _small_button(
             self, resources.donate_icon_path(), DONATE_TOOLTIP, open_donation
+        )
+        # Moved down from the far left of the tray above, which it gave to
+        # the mode button (RADIO.md item 40): a folder is chosen about once.
+        self.choose_button = _small_button(
+            self,
+            resources.choose_folder_icon_path(),
+            CHOOSE_TOOLTIP,
+            choose_folder,
         )
         self.separator = separator(self, BOTTOM_SEPARATOR_HEIGHT_PX)
         self.rescan_button = _small_button(
@@ -220,6 +231,7 @@ class BottomTray(QWidget):
             group(
                 TRAY_GAP_PX,
                 self.donate_button,
+                self.choose_button,
                 self.separator,
                 *self.library_stops(),
                 self.showing_separator,
@@ -247,6 +259,7 @@ class BottomTray(QWidget):
         """
         return (
             self.donate_button,
+            self.choose_button,
             *self.library_stops(),
             *self.showing.stops(),
             self.visualisation_button,

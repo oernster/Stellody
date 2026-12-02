@@ -26,8 +26,11 @@ def radio_html() -> str:
         + row(
             resources.radio_mode_icon_path(),
             spoken(RADIO_MODE_LABEL),
-            f"{RADIO_TOOLTIP.lower()}. It sits beside Choose music folder; "
-            "pressing it stops what is playing and puts the countries up. The "
+            f"{RADIO_TOOLTIP.lower()}. It sits at the far left of the "
+            "tray along the top; pressing it stops what is playing and puts "
+            "the countries up. A "
+            "discovery search still running is stopped first, once you say "
+            "so; say no and you stay where you are, still searching. The "
             "tray keeps only what the radio can use: there is no search, "
             "shuffle, repeat, exclusive output, previous or next, since a "
             "station is live. Play and Stop are the whole of the transport.",
@@ -45,21 +48,21 @@ def radio_html() -> str:
             "shows a flag for each country, each named beneath, at the art "
             "size chosen on the strip along the foot; the world tile comes "
             "first. It wears the cross while the flags are up, since a press "
-            "then puts them away. The same entries are under View on the menu "
-            "bar.",
+            "then puts them away; it waits until you have chosen a country. "
+            "The same entries are under View on the menu bar.",
         )
-        + "<p>Choose a flag to see that country's stations, the most popular "
+        + "<p>Click a flag to see that country's stations, the most popular "
         "first; more arrive as you scroll down. A station shows its logo once "
         "it has been fetched and its initials until then. Press Enter or "
         "double click one to play it; Play starts the one highlighted. Space "
         "plays the station in hand and stops it while it plays. The foot of "
         "the window names the station with what it says is playing.</p>"
         "<p>The sidebar at the left holds your favourites, with the stations "
-        "you played most recently beneath them. Right click a station to add "
-        "it to your favourites or drag it onto them, where it stays at the "
-        "place you dropped it; drag a favourite to move it. Right click a "
-        "favourite to rename it or remove it. A station in the sidebar plays "
-        "the same way as one in the grid.</p>"
+        "you played most recently beneath them. Right click a station to play "
+        "or stop it and to add it to your favourites; drag it onto them "
+        "instead and it stays at the place you dropped it; drag a favourite "
+        "to move it. Right click a favourite to rename it or remove it. A "
+        "station in the sidebar plays the same way as one in the grid.</p>"
         "<p>In Radio mode Filter narrows the stations rather than the library: "
         "choose a language, a genre, a codec or a lowest bitrate and every "
         "country you choose shows only the stations that match, until you "

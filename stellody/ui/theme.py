@@ -10,6 +10,13 @@ from __future__ import annotations
 
 from stellody.ui.expanding import HEADING_PAD_PX
 from stellody.ui.palette import Mode, Palette, palette_for
+from stellody.ui.theme_metrics import (
+    FOCUS_WIDTH_PX,
+    HAIRLINE_PX,
+    LABEL_PAD_PX,
+    RADIUS_PX,
+)
+from stellody.ui.theme_panels import panel_rules
 
 __all__ = [
     "FOCUS_WIDTH_PX",
@@ -23,7 +30,6 @@ __all__ = [
     "stylesheet",
 ]
 
-FOCUS_WIDTH_PX = 2
 LICENCE_FONT_PX = 13
 # A dialog's own heading, drawn inside it rather than in the title bar a
 # maximised window can push off the top of a screen. Larger than the search
@@ -33,22 +39,7 @@ DIALOG_TITLE_FONT_PX = 24
 # The search box sits among the tray's buttons, so it is sized against them
 # rather than against a dialog's default field.
 SEARCH_FONT_PX = 20
-RADIUS_PX = 4
-# A label that carries its own fill needs its text held off the edge of it,
-# else the first letter sits against the corner. Every widget here is painted
-# by the blanket QWidget rule, so a label reads as a filled rectangle whether
-# or not anybody meant it to; where that rectangle is deliberate, it is given
-# this breathing room and the house radius rather than left as a hard box.
-LABEL_PAD_PX = 8
 ROW_HEIGHT_PX = 24
-HAIRLINE_PX = 1
-# The progress bar is as tall as a tray button, so the house radius on a shape
-# that size reads as a square with the corners filed. Three times it, so the bar
-# reads as a rounded track rather than as a block. The fill sits inside the
-# groove's own border, so it is rounded one pixel tighter and the two curves
-# stay concentric instead of the fill's corner poking through.
-PROGRESS_RADIUS_PX = RADIUS_PX * 3
-PROGRESS_FILL_RADIUS_PX = PROGRESS_RADIUS_PX - HAIRLINE_PX
 # Halving, for centring one thing in another. Its one home: the trays, the
 # stars and the volume slider all divide by it, so it is said once here.
 HALF = 2
@@ -185,6 +176,16 @@ def stylesheet(mode: Mode) -> str:
         background-color: {colour.selection};
         color: {colour.on_selection};
     }}
+    /* Radio mode's flags and stations wear the ring a hovered control wears,
+       on a transparent border of the same width so nothing shifts as the
+       pointer moves (Oliver's ruling, RADIO.md item 38). */
+    QListView#FlagGrid::item, QListView#StationGrid::item {{
+        border: {FOCUS_WIDTH_PX}px solid transparent;
+        border-radius: {RADIUS_PX}px;
+    }}
+    QListView#FlagGrid::item:hover, QListView#StationGrid::item:hover {{
+        border: {FOCUS_WIDTH_PX}px solid {colour.ring};
+    }}
     QHeaderView::section {{
         background-color: {colour.surface_alt};
         color: {colour.text_muted};
@@ -270,49 +271,6 @@ def stylesheet(mode: Mode) -> str:
     QPushButton#TrayButton:disabled {{
         border: {FOCUS_WIDTH_PX}px solid {colour.danger};
     }}
-    QStatusBar {{
-        background-color: {colour.surface};
-        border-top: 1px solid {colour.border};
-        color: {colour.text_muted};
-    }}
-    /* The writing crosses both halves of the bar, so one colour has to
-       carry against the groove AND against the fill. The accent as a fill
-       left it at 1.3 to 1, which is not writing at all. */
-    QProgressBar {{
-        background-color: {colour.progress_groove};
-        border: 1px solid {colour.border};
-        border-radius: {PROGRESS_RADIUS_PX}px;
-        text-align: center;
-        color: {colour.on_progress};
-    }}
-    /* The filled part carries its own outline. The fill is dark enough for
-       the writing to read over it, which leaves it close to a groove that is
-       nearly black, so the line is what says where the fill ends. */
-    /* The bar draws its own writing, in two places, so the colour reaches it
-       as a property rather than as `color`. The one home for the value is
-       still the palette. */
-    QProgressBar#DiscoveryBar {{
-        qproperty-writingColour: {colour.on_progress};
-    }}
-    QProgressBar::chunk {{
-        background-color: {colour.progress_fill};
-        border: {HAIRLINE_PX}px solid {colour.progress_edge};
-        border-radius: {PROGRESS_FILL_RADIUS_PX}px;
-    }}
-    QScrollBar:vertical, QScrollBar:horizontal {{
-        background-color: {colour.window};
-        border: 0px;
-    }}
-    QScrollBar::handle:vertical, QScrollBar::handle:horizontal {{
-        background-color: {colour.border};
-        border-radius: {RADIUS_PX}px;
-        min-height: 28px;
-        min-width: 28px;
-    }}
-    QScrollBar::add-line, QScrollBar::sub-line {{
-        height: 0px;
-        width: 0px;
-    }}
     QFrame#TraySeparator {{
         color: {colour.border};
         background-color: transparent;
@@ -351,29 +309,4 @@ def stylesheet(mode: Mode) -> str:
         height: {SLIDER_HANDLE_PX}px;
         margin: 0px {SLIDER_HANDLE_OVERHANG_PX}px;
     }}
-    QLabel#AlbumTitle, QLabel#AlbumArtist, QLabel#AlbumRatingCaption {{
-        padding-left: {LABEL_PAD_PX}px;
-        padding-right: {LABEL_PAD_PX}px;
-    }}
-    /* The title and the artist are two labels reading as one block, so the
-       radius goes on the outside of the pair: the top corners on the upper
-       one, the bottom corners on the lower. Rounding each of them in full
-       would pinch the join between them into an hourglass. */
-    QLabel#AlbumTitle {{
-        border-top-left-radius: {RADIUS_PX}px;
-        border-top-right-radius: {RADIUS_PX}px;
-    }}
-    QLabel#AlbumArtist {{
-        border-bottom-left-radius: {RADIUS_PX}px;
-        border-bottom-right-radius: {RADIUS_PX}px;
-    }}
-    QLabel#AlbumRatingCaption {{
-        border-radius: {RADIUS_PX}px;
-    }}
-    QLabel[role="muted"] {{
-        color: {colour.text_muted};
-    }}
-    QLabel[role="warning"] {{
-        color: {colour.warning};
-    }}
-    """
+    """ + panel_rules(colour)

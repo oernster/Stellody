@@ -283,6 +283,9 @@ h1 .accent { color: var(--accent); }
 }
 @media (min-width: 1020px) {
   .features-grid { grid-template-columns: repeat(3, 1fr); }
+  /* Two or four cards read as pairs rather than leaving a lone card on a
+     row or an empty column beside them. */
+  .features-grid.pairs { grid-template-columns: repeat(2, 1fr); }
 }
 /* A last card left alone on its row spans it, reading as a closing note
    rather than a leftover; the same reasoning as .feat-wide below. */

@@ -182,6 +182,17 @@ class TestPlaying:
         assert radio.player.plays == [station(1)]
         assert radio.player.state is StreamState.STOPPED
 
+    def test_a_station_connecting_is_an_errand_in_flight(self, made) -> None:
+        """What the way out reads to decide how to leave (`left_with`)."""
+        window, radio = made
+        assert not window.radio_errands_in_flight
+        radio.player.connecting = threading.Event()
+        window.play_station(station(1))
+        assert window.radio_errands_in_flight
+        radio.player.connecting.set()
+        settled(window)
+        assert not window.radio_errands_in_flight
+
     def test_leaving_while_connecting_holds(self, made) -> None:
         window, radio = made
         radio.player.connecting = threading.Event()

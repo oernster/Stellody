@@ -22,7 +22,6 @@ def tray(application: QApplication):
     presses: list[int] = []
     made = LibraryTray(
         parent,
-        choose_folder=lambda: None,
         toggle_theme=lambda: None,
         help_menu=QMenu(),
         toggle_search=lambda: presses.append(1),
@@ -81,15 +80,14 @@ class TestRing:
         assert stops.index(tray.search_box) == stops.index(tray.search_button) + 1
 
     def test_search_follows_the_filter_beside_it(self, tray) -> None:
-        """Filter came between search and the folder button it used to follow.
+        """The mode buttons lead the tray and Filter follows them.
 
-        Its place is settled: a filter is a question about the library, as
-        choosing a folder is, while search is a button and a box that nothing
-        may come between. The mode buttons take the place right of the folder
-        button (RADIO.md section 9, item 19), so Filter follows them.
+        Search is a button and a box that nothing may come between, so Filter
+        goes before it. The mode buttons hold the far left (RADIO.md section
+        9, items 19 and 40): the folder button went down to the bottom strip.
         """
         stops = tray.ring_stops()
         last_mode = tray.modes.stops()[-1]
-        assert stops.index(tray.modes.stops()[0]) == stops.index(tray.choose_button) + 1
+        assert stops.index(tray.modes.stops()[0]) == 0
         assert stops.index(tray.filter_button) == stops.index(last_mode) + 1
         assert stops.index(tray.search_button) == stops.index(tray.filter_button) + 1

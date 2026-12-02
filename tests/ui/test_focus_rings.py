@@ -36,15 +36,15 @@ CONTAINER_SELECTORS = (
 ITEM_VIEWS = ("QTreeView", "QListView", "QTableView", "QListWidget", "QTreeWidget")
 # The one sanctioned zero-size stop: the neutral start the main window opens on.
 NEUTRAL_START = "NeutralStart"
-# The enabled stops on the top tray, ahead of the library: choose, radio,
-# filter, search, discover, theme and help. The four transport buttons sit
+# The enabled stops on the top tray, ahead of the library: radio, filter,
+# search, discover, theme and help. The four transport buttons sit
 # between search and discover and are disabled with nothing playing, so they
 # are not stops at all. The search box is not one either while it is closed,
-# since Qt skips a hidden stop; opening it adds an eighth. Radio mode's way
+# since Qt skips a hidden stop; opening it adds a seventh. Radio mode's way
 # back and the world are hidden in Player mode, so neither is a stop here.
-# What the library is drawn as and the sound controls used to be counted
-# here; both sit on the bottom strip.
-TOP_TRAY_STOPS = 7
+# Choosing the folder, what the library is drawn as and the sound controls
+# used to be counted here; all three sit on the bottom strip.
+TOP_TRAY_STOPS = 6
 
 
 @pytest.fixture
@@ -167,7 +167,6 @@ def test_the_ring_follows_reading_order(application: QApplication, window) -> No
     # as now sits on the bottom strip after the errands rather than in the tray
     # above, so the ring reaches it there.
     assert tips == [
-        "Choose music folder",
         "Listen to internet radio",
         "Filter the library",
         "Search the library",
@@ -175,6 +174,7 @@ def test_the_ring_follows_reading_order(application: QApplication, window) -> No
         "Switch to the light appearance",
         "Help",
         "Buy the author a drink (opens your browser)",
+        "Choose music folder",
         "Rescan the library",
         "Switch to album art",
         "Choose how the visualiser draws",

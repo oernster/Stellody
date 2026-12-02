@@ -31,6 +31,10 @@ ADD_FAVOURITE = "Add to favourites"
 REMOVE_FAVOURITE = "Remove from favourites"
 RENAME = "Rename"
 REMOVE = "Remove"
+# Every station's menu leads with what a press of Play or Stop would do to it
+# (Oliver's ruling, RADIO.md item 39).
+PLAY_STATION = "Play"
+STOP_STATION = "Stop"
 
 # A line of a station's right-click menu: its words and what it does.
 MenuLine = tuple[str, Callable[[], None]]
@@ -101,17 +105,29 @@ class RadioFavourites:
     def _menu_lines(
         self, view: QAbstractItemView, station: Station
     ) -> tuple[MenuLine, ...]:
-        """A favourite renames and removes; any other is kept or let go (FR-R60)."""
+        """Play or Stop first (FR-R75); then a favourite renames and removes,
+        any other is kept or let go (FR-R60)."""
         uuid = station.uuid
         favourites = self._sidebar.favourites
+        first = (self._play_or_stop(station),)
         if view is favourites:
-            return (
+            return first + (
                 (RENAME, lambda: favourites.rename(uuid)),
                 (REMOVE, lambda: self._forget(uuid)),
             )
         if self._radio.library.is_favourite(uuid):
-            return ((REMOVE_FAVOURITE, lambda: self._forget(uuid)),)
-        return ((ADD_FAVOURITE, lambda: self._keep(station)),)
+            return first + ((REMOVE_FAVOURITE, lambda: self._forget(uuid)),)
+        return first + ((ADD_FAVOURITE, lambda: self._keep(station)),)
+
+    def _play_or_stop(self, station: Station) -> MenuLine:
+        """Stop for the station connecting or playing; Play for any other."""
+        held = self._connecting
+        if held is None and self.radio_live():
+            held = self._radio.player.station
+        in_play = held is not None and held.uuid == station.uuid
+        if in_play:
+            return (STOP_STATION, self.stop_playback)
+        return (PLAY_STATION, lambda: self.play_station(station))
 
     def _keep(self, station: Station) -> None:
         """Keep a station as a favourite, last in order."""

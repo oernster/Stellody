@@ -16,7 +16,6 @@ def build_top_tray(window) -> LibraryTray:
     """The tray along the top, every button reaching the window's handler."""
     return LibraryTray(
         window,
-        choose_folder=window.choose_folder,
         toggle_theme=window.toggle_theme,
         help_menu=window._help_menu,
         open_filter=window.open_filter,
@@ -41,6 +40,7 @@ def build_bottom_tray(window) -> BottomTray:
         toggle_shuffle=window.toggle_shuffle,
         toggle_repeat=window.toggle_repeat,
         open_donation=window.open_donation,
+        choose_folder=window.choose_folder,
         rescan=window.rescan,
         repair_library=window.repair_library,
         toggle_view=window.toggle_view,

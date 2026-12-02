@@ -326,12 +326,21 @@ class _Straggler:
     """A window with a cover lookup still inside its own network read."""
 
     lookups_in_flight = 1
+    radio_errands_in_flight = False
+
+
+class _RadioStraggler:
+    """A window with a station still connecting on its errand's thread."""
+
+    lookups_in_flight = 0
+    radio_errands_in_flight = True
 
 
 class _Settled:
     """A window with nothing outstanding at all."""
 
     lookups_in_flight = 0
+    radio_errands_in_flight = False
 
 
 class TestHowTheProcessIsLeft:
@@ -354,4 +363,13 @@ class TestHowTheProcessIsLeft:
         left: list[int] = []
         monkeypatch.setattr(unwinding, "leave_at_once", left.append)
         unwinding.left_with(3, _Straggler())
+        assert left == [3], "it left with the code it meant"
+
+    def test_a_radio_errand_still_running_leaves_without_unwinding(
+        self, monkeypatch
+    ) -> None:
+        """Measured on 2026-12-02: exit code 127 where nought was meant."""
+        left: list[int] = []
+        monkeypatch.setattr(unwinding, "leave_at_once", left.append)
+        unwinding.left_with(3, _RadioStraggler())
         assert left == [3], "it left with the code it meant"

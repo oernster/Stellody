@@ -43,6 +43,9 @@ class RadioStations:
         self._stations = StationGrid(self._station_pictures, self)
         self._stations.activated.connect(self._station_chosen)
         self._stations.reached_end.connect(self._more_stations)
+        # A single click chooses a flag, as one opens a sleeve; Enter and a
+        # double click arrive as `activated` (FR-R50).
+        self._flags.clicked.connect(self._country_chosen)
         self._flags.activated.connect(self._country_chosen)
         self._searching = ErrandRunner(self)
         self._fetching_logo = ErrandRunner(self)
@@ -59,7 +62,12 @@ class RadioStations:
 
     @Slot(QModelIndex)
     def _country_chosen(self, where: QModelIndex) -> None:
-        """Put the flags away and ask for that country's stations."""
+        """Put the flags away and ask for that country's stations.
+
+        A style that also activates on a single click sends one press twice;
+        the second asks nothing, since a search in flight for the same
+        country answers it (`_ask_for`).
+        """
         country = self._flags.country_at(where)
         if country is not None:
             self.show_country(country)
@@ -195,6 +203,33 @@ class RadioStations:
             self.begin_play_record(station)
         self._show_transport()
 
+    def follow_output(self) -> None:
+        """Take the station playing to where the output now is (FR-R73).
+
+        Asked wherever the library's track would be reopened in place: a
+        device chosen, the chosen one back, a new default followed. One still
+        connecting opens there anyway; one stopped stays stopped. The move is
+        connecting again, so the foot says so meanwhile and a Stop holds.
+        """
+        if self._radio is None or self._starting.running:
+            return
+        player = self._radio.player
+        if player.status().state is StreamState.STOPPED:
+            return
+        self._connecting = player.station
+        self._stop_asked = False
+        self._starting.start(
+            player.reconnect, self._station_moved, self._station_refused
+        )
+        self._show_transport()
+
+    def _station_moved(self, _report: object) -> None:
+        """The same listen on another device; nothing more to record."""
+        self._connecting = None
+        if self._stop_asked:
+            self._radio.player.stop()
+        self._show_transport()
+
     def _station_refused(self, error: Exception) -> None:
         """Say why the station did not start (FR-R56)."""
         self._connecting = None
@@ -221,6 +256,22 @@ class RadioStations:
         if self._radio is None:
             return None
         return self._radio.player.station
+
+    @property
+    def radio_errands_in_flight(self) -> bool:
+        """Whether any radio errand is still running on its own thread.
+
+        Read on the way out, as `lookups_in_flight` is: a station connecting
+        or a directory request cannot be stopped part way; a running thread
+        destroyed under it ends the process (`unwinding.left_with`).
+        """
+        runners = (
+            self._searching,
+            self._fetching_logo,
+            self._starting,
+            self._fetching_choices,
+        )
+        return any(runner.running for runner in runners)
 
     def radio_live(self) -> bool:
         """Whether a station is connecting, playing or trying to reconnect."""

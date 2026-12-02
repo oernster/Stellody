@@ -210,3 +210,27 @@ def test_a_stream_that_has_ended_is_reported_failed(failure: str, said: str) -> 
     status = radio.status()
     assert status.state is StreamState.FAILED
     assert status.reason == said
+
+
+class TestReconnecting:
+    """A station moved to another device is opened again there (FR-R73)."""
+
+    def test_it_opens_the_station_again_without_counting_it(self) -> None:
+        counted: list[str] = []
+        opener = FakeOpener(FakeLive())
+        playback = FakePlayback()
+        radio = RadioPlayer(playback, opener, count_play=counted.append)
+        radio.play(STATION)
+        report = radio.reconnect()
+        assert report is not None and report.mode is OutputMode.SHARED
+        assert opener.addresses == [STATION.stream_url, STATION.stream_url]
+        assert playback.plays == 2
+        assert counted == [UUID], "one listen is one play"
+
+    def test_with_nothing_connected_it_does_nothing(self) -> None:
+        radio, _live, playback = player()
+        assert radio.reconnect() is None
+        radio.play(STATION)
+        radio.stop()
+        assert radio.reconnect() is None
+        assert playback.plays == 1

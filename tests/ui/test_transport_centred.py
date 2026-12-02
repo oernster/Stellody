@@ -30,7 +30,7 @@ NARROWING_PX = (2400, WIDE_STRIP_PX, 1600, 1400)
 @pytest.fixture
 def tray(application: QApplication) -> Iterator[LibraryTray]:
     """A tray on its own, shown so its layout runs."""
-    made = LibraryTray(None, lambda: None, lambda: None, QMenu())
+    made = LibraryTray(None, lambda: None, QMenu())
     made.show()
     yield made
     made.deleteLater()

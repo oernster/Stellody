@@ -17,7 +17,6 @@ def make_tray(parent: QWidget, **wiring) -> LibraryTray:
     """A tray with nothing behind any of its buttons."""
     return LibraryTray(
         parent,
-        choose_folder=lambda: None,
         toggle_theme=lambda: None,
         help_menu=QMenu(),
         **wiring,

@@ -37,6 +37,12 @@ In: a bottom-strip button opening a vertical device list; the same list in the
 Sound menu; a "System default" entry; live updates; the choice remembered;
 handling a chosen device missing, leaving or returning.
 
+Radio mode: a station plays on the device in use, in shared mode always; the
+exclusive switch and its Sound menu entry are hidden there (`RADIO.md`
+FR-R41), so the device button is followed by the equalizer. A station moves
+wherever a track in hand would be reopened, by connecting again (`RADIO.md`
+FR-R73).
+
 Out: input devices; changing the system default; several devices at once; a
 device per track, album or genre; device format, volume or enhancements; ASIO
 or other driver models; renaming devices.

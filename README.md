@@ -1,6 +1,7 @@
 # <img width="128" height="128" alt="application-icon" src="https://github.com/user-attachments/assets/856669d1-6207-4f38-8ed6-816c6b05a40f" /> Stellody
 
-**A free music player for the collection already on your computer.**
+**A free music player for the collection already on your computer, with
+internet radio from around the world beside it.**
 
 No account, no subscription, no adverts and nothing about you sent anywhere.
 Point it at your music folder and it does the rest. It never changes a single
@@ -32,9 +33,10 @@ story.
 Somebody with music files on their own computer, ripped or bought over the
 years, who wants them played well and left exactly as they are.
 
-Not for anybody after a streaming service or a tag editor: it does not stream,
-copy CDs, sync to a phone or rewrite your files. It can point your browser at a
-shop selling what you are missing; it sells nothing itself.
+Not for anybody after a streaming service or a tag editor: it plays no
+subscription catalogue, copies no CDs, syncs to no phone and never rewrites
+your files. Its one stream is public internet radio. It can point your browser
+at a shop selling what you are missing; it sells nothing itself.
 
 ## What you get
 
@@ -53,6 +55,12 @@ shop selling what you are missing; it sells nothing itself.
   remembered ([OUTPUTS.md](OUTPUTS.md)); a warning when Windows' own Volume
   mixer holds Stellody silent; a visualiser in ten styles; the
   waveform of each song to click along.
+- **Radio mode** ([page](https://stellody.co.uk/radio.html),
+  [RADIO.md](RADIO.md)): stations from the Radio Browser directory, chosen
+  by country flag; favourites kept in a sidebar, reordered by dragging and
+  renamed in place, with the stations played most recently beneath; a filter
+  by language, genre, codec and lowest bitrate. Stations play through the
+  same equalizer, volume, visualiser and output device as the library.
 - **Discovery** ([page](https://stellody.co.uk/discovery.html),
   [DISCOVERY.md](DISCOVERY.md)): tick genres and Stellody asks two public music
   catalogues what those artists made that you do not hold, plus who sounds like
@@ -73,7 +81,7 @@ own size.
 
 ## Your privacy
 
-Your music plays with the internet switched off. Five things reach outside your
+Your music plays with the internet switched off. Six things reach outside your
 computer, each only as described:
 
 - **Album art**, when you ask: MusicBrainz is sent that album's artist and
@@ -84,11 +92,19 @@ computer, each only as described:
 - **Discovery**, when you ask: artist names from the ticked genres, plus a few
   titles in the cases [DISCOVERY.md](DISCOVERY.md) sets out. Never your library
   as a whole.
+- **Radio mode**, only while you use it: the Radio Browser directory is sent
+  the country, the filter and the page you asked for. Playing a station tells
+  the directory that station's identity, which adds one to its public count of
+  plays. The station itself is sent the request for its stream; its logo is
+  fetched from the address the directory gives. Nothing names you, your
+  library or your machine; what a station's own server records of a visit is
+  its own affair, as with any website.
 - **Shops** and **the donation button** hand your browser an address; Stellody
   itself connects to neither.
 
 Stellody keeps `stellody-diary.log` (what it did: starts, quits, discovery
-requests, playback dropouts and Qt's warnings) and `stellody-startup.log` (why it could not start) beside its database in its
+requests, playback dropouts, station logos that could not be fetched and Qt's
+warnings) and `stellody-startup.log` (why it could not start) beside its database in its
 data directory: `%LOCALAPPDATA%\Stellody` on Windows,
 `~/Library/Application Support/Stellody` on macOS, `~/.local/share/stellody` on
 Linux or `~/.var/app/uk.codecrafter.Stellody/data/stellody` under Flatpak.

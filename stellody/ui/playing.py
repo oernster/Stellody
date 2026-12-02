@@ -179,6 +179,10 @@ class Playing:
         )
         if follow():
             self.statusBar().showMessage(OUTPUT_MOVED_MESSAGE, STATUS_TIMEOUT_MS)
+        # A station playing on the default goes where the default went, as
+        # the track in hand would (`RADIO.md` FR-R73).
+        if not left and self._transport.output_choice.follows_default:
+            self.follow_output()
         self._show_transport()
 
     @Slot()

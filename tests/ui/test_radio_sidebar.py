@@ -19,12 +19,15 @@ from radio_support import StandInRadio, settled, station
 from recording_player import RecordingPlayer
 from tray_support import RememberingStore, build
 
+from stellody.domain.streaming import StreamState
 from stellody.shared import resources
 from stellody.ui.radio_favourites import (
     ADD_FAVOURITE,
+    PLAY_STATION,
     REMOVE,
     REMOVE_FAVOURITE,
     RENAME,
+    STOP_STATION,
 )
 from stellody.ui.station_model import STATION_MIME
 
@@ -157,7 +160,7 @@ class TestMenus:
         choose_line(window, grid, 1, ADD_FAVOURITE)
         assert [f.station for f in radio.library.favourites()] == [TALK]
         assert names(window._sidebar.favourites) == ["Station 2"]
-        assert menu_words(window, grid, 1) == [REMOVE_FAVOURITE]
+        assert menu_words(window, grid, 1) == [PLAY_STATION, REMOVE_FAVOURITE]
         window._station_menu.hide()
         choose_line(window, grid, 1, REMOVE_FAVOURITE)
         assert radio.library.favourites() == ()
@@ -174,10 +177,25 @@ class TestMenus:
         window, radio = made
         keep(window, radio, JAZZ, TALK)
         favourites = window._sidebar.favourites
-        assert menu_words(window, favourites, 0) == [RENAME, REMOVE]
+        assert menu_words(window, favourites, 0) == [PLAY_STATION, RENAME, REMOVE]
         window._station_menu.hide()
         choose_line(window, favourites, 0, REMOVE)
         assert [f.station for f in radio.library.favourites()] == [TALK]
+
+    def test_play_starts_the_station_then_stop_stops_it(self, made) -> None:
+        """FR-R75: the first line is what Play or Stop would do to it."""
+        window, radio = made
+        in_grid(window, JAZZ, TALK)
+        grid = window._stations
+        choose_line(window, grid, 1, PLAY_STATION)
+        settled(window)
+        assert radio.player.plays == [TALK]
+        window._station_menu.hide()
+        assert menu_words(window, grid, 1)[0] == STOP_STATION
+        assert menu_words(window, grid, 0)[0] == PLAY_STATION
+        window._station_menu.hide()
+        choose_line(window, grid, 1, STOP_STATION)
+        assert radio.player.state is StreamState.STOPPED
 
     def test_nothing_is_offered_off_the_stations(self, made) -> None:
         window, radio = made

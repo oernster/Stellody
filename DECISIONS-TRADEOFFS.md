@@ -4,7 +4,8 @@ The deliberate choices Stellody rests on: what was chosen, what was given up
 for it and why, as the product makes them today. The detail lives in
 [ARCHITECTURE.md](ARCHITECTURE.md) and the specifications
 ([DISCOVERY.md](DISCOVERY.md), [SHOPS.md](SHOPS.md), [FORMATS.md](FORMATS.md),
-[OUTPUTS.md](OUTPUTS.md), [BACKUP.md](BACKUP.md)); [PLAN.md](PLAN.md) holds
+[OUTPUTS.md](OUTPUTS.md), [BACKUP.md](BACKUP.md), [RADIO.md](RADIO.md));
+[PLAN.md](PLAN.md) holds
 what is deliberately not planned.
 
 ## The product as a whole
@@ -30,17 +31,18 @@ docs is one a test holds; keeping the specifications true is work.
 
 ### What Stellody deliberately is not
 
-It plays and organises music the listener already owns; it does not stream,
-rip, sync to devices or write tags. The surface stays small enough to hold to
-a high bar.
+It plays and organises music the listener already owns, with public internet
+radio beside it; it offers no subscription catalogue and does not rip, sync to
+devices or write tags. The surface stays small enough to hold to a high bar.
 
 ## Privacy and the network
 
 ### Only a named few modules may reach the network
 
-Cover search, the update check, the discovery catalogues and the pipe handing
-a second launch to the first are the only code able to open a connection; a
-structural test holds the list. Shops and donations are handed to the browser.
+Cover search, the update check, the discovery catalogues, the radio
+directory, a station's stream and the pipe handing a second launch to the
+first are the only code able to open a connection; a structural test holds
+the list. Shops and donations are handed to the browser.
 Every new way out has to be argued for.
 
 ### Nothing names the listener; no credential compiled in
@@ -227,6 +229,55 @@ Loudness rather than peaks, at a resolution stated in time, measured once per
 file and given up on when the listener moves away. The faster reduction was
 kept only once it matched the slow answer exactly. A whole-album file still
 takes seconds.
+
+## Radio mode
+
+### A second mode, not a second program
+
+Radio is a mode of the same window rather than a separate application or a
+panel beside the library. The library waits untouched behind it and comes
+back exactly as left; switching stops the other mode's sound. The window
+always opens in Player mode. One window to learn; the two cannot play at
+once.
+
+### One open directory, asked politely
+
+Stations come from the Radio Browser directory, which needs no key or
+account, rather than a commercial aggregator. Its mirrors are found from its
+own records with a built-in fallback, a repeated search is answered from
+memory and nothing is asked on a timer. A station played is counted with the
+directory (Oliver's ruling): its identity goes, nothing about the listener.
+The directory's data is only as good as its volunteers keep it.
+
+### The library's own sound chain, shared and live
+
+A station plays through the same equalizer, volume, visualiser and output
+device as a track, in shared mode only: a broadcast is lossy, so exclusive
+output has nothing to keep untouched. There is no pause; Play always joins the
+broadcast live. A dropped stream reconnects by itself for a while, then gives
+up and says so.
+
+### Countries by flag; filters that do not stick
+
+A country is chosen from a grid of flags rather than a list or a search box; the directory's most popular stations come first, more arriving as the
+grid is scrolled. A filter by language, genre, codec and lowest bitrate lasts
+until cleared and is never saved, so a later visit is never silently narrowed.
+The genre list is the directory's own tags, words that are not genres
+included.
+
+### Favourites kept with the library
+
+Favourites, recent plays and station records are tables in the library
+database rather than a file of their own, so a backup carries them. A
+favourite keeps everything needed to play it with the directory unreachable;
+logos are fetched again rather than backed up.
+
+### Never left running out of sight
+
+Radio mode hides discovery's controls, so a running discovery search is
+stopped first, once the listener agrees (Oliver's ruling). A quit while a
+station is still connecting leaves at once rather than waiting out its
+timeout.
 
 ## Discovery
 

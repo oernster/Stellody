@@ -1,8 +1,9 @@
 """The three tray buttons that move between Player mode and Radio mode.
 
-The way in and the way back share one place, directly right of Choose music
-folder (Oliver's ruling, RADIO.md section 9 item 19): the radio in Player
-mode, the application's own mark in Radio mode. The world button sits
+The way in and the way back share one place, the far left of the top tray,
+so the modes toggle without the pointer moving (Oliver's ruling, RADIO.md
+section 9 item 19): the radio in Player mode, the application's own mark in
+Radio mode. The world button sits
 directly right of that place and is there in Radio mode only.
 
 Every picture names what a press would DO, as every switch in the application

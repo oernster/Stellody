@@ -80,6 +80,22 @@ class RadioPlayer:
 
     def play(self, station: Station) -> OutputReport:
         """Connect to `station` and play it live; StationUnavailableError if not."""
+        return self._start(station, counted=True)
+
+    def reconnect(self) -> OutputReport | None:
+        """Open the station playing again, where the output now is (FR-R73).
+
+        The engine takes a new device only for the next stream it opens, so a
+        station already playing moves by connecting again. It is the same
+        listen, so the directory is not told of a second play. None when no
+        station is connected.
+        """
+        if self._live is None or self._station is None:
+            return None
+        return self._start(self._station, counted=False)
+
+    def _start(self, station: Station, counted: bool) -> OutputReport:
+        """Connect and play; count the play with the directory where asked."""
         self.stop()
         self._station = station
         live = self._opener.open(station.stream_url)
@@ -106,7 +122,7 @@ class RadioPlayer:
             raise
         self._live = live
         self._playback.play()
-        if is_station_uuid(station.uuid):
+        if counted and is_station_uuid(station.uuid):
             self._count_play(station.uuid)
         return report
 

@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>What's new in Stellody: release history</title>
-  <meta name="description" content="Stellody's release history: a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
+  <meta name="description" content="Stellody's release history: internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
   <link rel="canonical" href="https://stellody.co.uk/whats-new.html">
   <meta name="theme-color" content="#0d1220">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Stellody">
   <meta property="og:url" content="https://stellody.co.uk/whats-new.html">
   <meta property="og:title" content="What's new in Stellody: release history">
-  <meta property="og:description" content="Stellody's release history: a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
+  <meta property="og:description" content="Stellody's release history: internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
   <meta property="og:image" content="https://stellody.co.uk/stellody-512.png">
   <meta property="og:image:alt" content="Stellody app icon">
   <meta property="og:locale" content="en_GB">
@@ -21,7 +21,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "What's new in Stellody: release history",
-    "description": "Stellody's release history: a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.",
+    "description": "Stellody's release history: internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.",
     "url": "https://stellody.co.uk/whats-new.html",
     "primaryImageOfPage": "https://stellody.co.uk/stellody-512.png",
     "isPartOf": {"@type": "WebSite", "@id": "https://stellody.co.uk/#site",
@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=d6d982d64b">
+  <link rel="stylesheet" href="styles.css?v=8cd5ec520a">
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
 <script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -61,18 +61,33 @@
   <div class="section-label">Changelog</div>
   <h2 class="section-title">What's new.</h2>
   <p style="max-width:70ch;">
-    Recent releases have turned on discovery: finding the records you are missing by year, by
-    compilation series and by DJ mix, keeping a selection you like as a taste profile and filtering an
-    answer the same way the library is filtered. Alongside it came a backup of everything Stellody
-    knows about your library, a choice of output device and exclusive output for bit perfect playback.
-    The newest releases bring cover art searches back to life, say when Windows is holding Stellody
-    silent and cut the download to less than half its size.
+    The newest release gives Stellody a second mode: internet radio from around the world, chosen by
+    country flag, with favourites, recent plays and a filter, played through the same sound chain as
+    your own music. The releases before it turned on discovery (finding the records you are missing by
+    year, by compilation series and by DJ mix), then added a backup of everything Stellody knows, a
+    choice of output device, exclusive output for bit perfect playback and a download less than half
+    its old size.
   </p>
 
   <div class="changelog-grid">
 
     <div class="cl-entry">
-      <div class="ver-tag">v<!--VERSION-->1.20.0<!--/VERSION--></div>
+      <div class="ver-tag">v<!--VERSION-->2.0.0<!--/VERSION--></div>
+      <h3>Radio mode: the world's radio beside your music</h3>
+      <ul>
+        <li>A new button at the top left turns Stellody into a radio. Its stations come from Radio Browser, a free public directory; there is nothing to subscribe to or sign in to</li>
+        <li>Choose one of seventeen countries by its flag (or every country at once); its stations arrive a hundred at a time, the most popular first, each with its logo</li>
+        <li>Favourites sit in a sidebar: add one from a right click or by dragging, put them in your own order and rename them. The fifty stations you played most recently sit beneath</li>
+        <li>Filter narrows the stations by language, genre, codec and lowest bitrate until you clear it</li>
+        <li>Stations play through the same equalizer, volume, visualiser and output device as your music. Play joins a broadcast live; a dropped stream reconnects by itself</li>
+        <li>One press takes you back to your library exactly as you left it. Stellody always opens in Player mode; a discovery search still running is stopped first only if you say so</li>
+        <li>Choose music folder has moved to the strip along the foot, beside Donate: it is used about once, so the top left now belongs to the button that switches modes</li>
+        <li>Playing a station adds one to its public count of plays in the directory; nothing about you is sent</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v1.20.0</div>
       <h3>A much smaller download</h3>
       <ul>
         <li>On Windows the setup program is now about 107 MB rather than about 247 MB; Stellody itself takes about 56 MB instead of about 123 MB. The macOS and Linux builds shrink the same way</li>
@@ -632,8 +647,8 @@
       </nav>
     </div>
     <div class="footer-bottom">
-      <p>A free, quiet music player for the collection you already own. No cloud, no account.
-      Version <!--VERSION-->1.20.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
+      <p>A free, quiet music player for the collection you already own, with the world's radio beside it. No cloud, no account.
+      Version <!--VERSION-->2.0.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
       A commercial licence for my own code is also available, separately from the open-source licences: see <a href="https://ernster.dev/commercial-licensing.html">commercial licensing</a>.
       &copy; Oliver Ernster</p>
     </div>

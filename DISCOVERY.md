@@ -1,7 +1,7 @@
 # Discovering music the library does not hold
 
-The specification for the first stage of discovery. It is built; one diagnostic
-in section 6 is not yet met. Where this document and the code disagree, the
+The specification for the first stage of discovery. It is built; one test
+named in section 6 is not yet written. Where this document and the code disagree, the
 document is amended; every requirement names the test that holds it.
 
 ## 1. Introduction
@@ -55,7 +55,7 @@ the labs similar-artists endpoint.
 
 **Perspective.** A client of the application layer like every other dialog.
 Neither catalogue client holds a socket: both ask through
-`infrastructure/fetching.py`, one of the four modules Invariant 12 of
+`infrastructure/fetching.py`, one of the modules Invariant 12 of
 `ARCHITECTURE.md` permits.
 
 **User.** One class: a listener with a tagged library on their own machine.
@@ -97,7 +97,10 @@ tick nor an untagged sweep under select-all is wanted (Oliver's ruling).
   right and the FR-D43 button between the two. The File menu carries
   `Discover new music...`, calling what the button calls (stopping a run during
   one, FR-D23), enabled exactly when the button is, read each time it opens.
-- Verified by: `tests/ui/test_discovery_button.py::test_discovery_sits_left_of_the_appearance_toggle`, `tests/ui/test_menu_mirrors.py::test_an_entry_is_offered_exactly_where_its_button_is`
+  Radio mode hides the button, the bars, the FR-D43 button, the rule beside
+  them and both File menu entries; a run still going is stopped first, once
+  the listener agrees (`RADIO.md` FR-R71).
+- Verified by: `tests/ui/test_discovery_button.py::test_discovery_sits_left_of_the_appearance_toggle`, `tests/ui/test_menu_mirrors.py::test_an_entry_is_offered_exactly_where_its_button_is`, `tests/ui/test_radio_mode.py::TestWhatIsShown::test_radio_mode_hides_what_it_cannot_use`
 
 **FR-D02 The ring follows the button**
 - Requirement: The discovery button shall sit in the keyboard ring at its visual
@@ -312,8 +315,8 @@ tick nor an untagged sweep under select-all is wanted (Oliver's ruling).
 - Verified by: `tests/ui/test_shortfall.py::TestTheSentence`, `tests/ui/test_discovery_wiring.py::test_a_run_names_all_three_kinds_of_silence`, `tests/ui/test_discovery_wiring.py::test_only_the_groups_that_happened_are_named`, `tests/ui/test_discovery_wiring.py::test_finding_nothing_still_says_what_went_unanswered`, `tests/ui/test_discovery_wiring.py::test_a_stopped_run_counts_nothing`, `tests/ui/test_a_carried_answer_is_not_a_shortfall.py::test_an_artist_carried_over_is_not_called_unanswered`
 
 **FR-D43 The names themselves are one press away**
-- Requirement: A picture button shall always sit immediately right of the
-  discovery button, inside the rule before the appearance toggle. While nothing
+- Requirement: In Player mode a picture button shall always sit immediately
+  right of the discovery button, inside the rule before the appearance toggle. While nothing
   is owed it is disabled (with the disabled red ring), skipped by the keyboard
   ring, its tooltip `NOTHING_UNANSWERED_TIP`. When a run ends owing FR-D42's
   message it is enabled, the keyboard reaching it straight after the discovery

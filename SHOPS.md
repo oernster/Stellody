@@ -67,7 +67,8 @@ Nothing here is ever a track.
 
 An addition to the results dialog of FR-D28 to FR-D34, a small application
 service and `shops.json` in Stellody's own directory. Opening a browser is not
-a connection this application makes, so invariant 12's four modules stay four.
+a connection this application makes, so the shops add no module to invariant
+12's list.
 
 ### 2.2 User classes
 

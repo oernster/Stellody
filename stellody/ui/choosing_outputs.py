@@ -108,11 +108,20 @@ class ChoosingOutputs:
             self._say_about_output(
                 words.format(name=self._transport.output_choice.name)
             )
+        if changes == [OutputChange.RETURNED]:
+            self.follow_output()
         self.show_outputs()
 
     def choose_output(self, choice: OutputChoice) -> None:
-        """Send the music there, show it and remember it. FR-O07, FR-O09."""
+        """Send the music there, show it and remember it. FR-O07, FR-O09.
+
+        A station playing goes too, once the device in use has changed
+        (`RADIO.md` FR-R73).
+        """
+        before = self._transport.device_in_use
         self._drive(lambda: self._transport.choose_output(choice))
+        if self._transport.device_in_use != before:
+            self.follow_output()
         self._settings.set_setting(SETTING_OUTPUT_DEVICE, choice.identity)
         self._settings.set_setting(SETTING_OUTPUT_DEVICE_NAME, choice.name)
         self.show_outputs()

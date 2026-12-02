@@ -2,8 +2,8 @@
 
 How to run Stellody's checks and read what they say. What the tests assert
 lives beside the rules they hold: `ARCHITECTURE.md` links each invariant to its
-test; `DISCOVERY.md`, `SHOPS.md`, `FORMATS.md`, `OUTPUTS.md` and `BACKUP.md`
-name the test behind each requirement.
+test; `DISCOVERY.md`, `SHOPS.md`, `FORMATS.md`, `OUTPUTS.md`, `BACKUP.md`
+and `RADIO.md` name the test behind each requirement.
 
 ## The gate
 
@@ -16,7 +16,7 @@ Every step runs with `venv\Scripts\python.exe` under
 `QT_QPA_PLATFORM=offscreen`, so no window appears; the first failure stops the
 run.
 
-A full run takes about ten minutes. A run quiet for several minutes is not
+A full run takes about twelve minutes. A run quiet for several minutes is not
 stuck; add `-v` to a pytest run by hand to watch it move.
 
 ## Reading a result
