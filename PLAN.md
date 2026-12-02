@@ -11,7 +11,16 @@ code wins.
 
 ## Open work
 
-None. A milestone arrives here when one is decided on.
+### Radio mode
+
+Internet radio from the Radio Browser directory beside the library, played
+through the same equalizer, volume, visualiser and output device. `RADIO.md`
+holds the codebase notes and the rulings; the specification joins them as it
+lands.
+
+Done means: from a clean install on each platform, a listener enters Radio
+mode, plays a station heard through the chosen device with the equalizer
+applied, then returns to the library with its view and place as they were.
 
 ## Not planned
 
@@ -21,8 +30,9 @@ None. A milestone arrives here when one is decided on.
 - **Monkey's Audio, Musepack, DSD, TAK, CAF, `.m4b` and `.tta`.** Reported via
   `UNPLAYABLE_SUFFIXES` rather than played; `FORMATS.md` section 1.4 gives each
   reason.
-- **Streaming, ripping, device syncing and tag writing.** Non-goals; tag
-  writing is excluded by invariant 1.
+- **Streaming services, ripping, device syncing and tag writing.** Non-goals;
+  tag writing is excluded by invariant 1. Internet radio is the exception,
+  under Open work (Oliver's ruling).
 - **Fetching a music video for a track from an outside service** (Oliver's
   ruling). C-07 in `DISCOVERY.md` forbids a compiled-in credential; the obvious
   service's terms forbid re-presenting its streams; sources that permit
