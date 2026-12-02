@@ -56,29 +56,35 @@ VISUALISATIONS_ICON = "visualisations.png"
 RADIO_MODE_ICON = "radio-mode.png"
 PLAYER_MODE_ICON = "application-icon.png"
 # The flags sit in a folder of their own, the every-country tile among them.
+# Each is named by its stem: the masters in `assets/` are PNG, while a build
+# ships them as lossless WebP, the same pixels in about three quarters of the
+# bytes (RADIO.md item 42). The shipped form is looked for first.
 FLAGS_DIR = "flags"
-WORLD_FLAG = "world.png"
+SHIPPED_FLAG_SUFFIX = ".webp"
+MASTER_FLAG_SUFFIX = ".png"
+FLAG_SUFFIXES = (SHIPPED_FLAG_SUFFIX, MASTER_FLAG_SUFFIX)
+WORLD_FLAG = "world"
 # Which picture is which country, by the code the directory files a station's
 # country under (`domain/radio_countries.py`). Named as the files are, two of
 # them misspelt; the names a listener reads come from the domain's table.
 FLAG_FILES = {
-    "AU": "australia.png",
-    "CA": "canada.png",
-    "DE": "germany.png",
-    "IN": "india.png",
-    "IE": "ireland.png",
-    "JM": "jamaica.png",
-    "MY": "malaysia.png",
-    "NL": "netherlands.png",
-    "NZ": "new-zealand.png",
-    "NG": "nigeria.png",
-    "PH": "phillipines.png",
-    "SG": "singapore.png",
-    "ZA": "south-africe.png",
-    "SE": "sweden.png",
-    "AE": "united-arab-emirates.png",
-    "GB": "united-kingdom.png",
-    "US": "united-states.png",
+    "AU": "australia",
+    "CA": "canada",
+    "DE": "germany",
+    "IN": "india",
+    "IE": "ireland",
+    "JM": "jamaica",
+    "MY": "malaysia",
+    "NL": "netherlands",
+    "NZ": "new-zealand",
+    "NG": "nigeria",
+    "PH": "phillipines",
+    "SG": "singapore",
+    "ZA": "south-africe",
+    "SE": "sweden",
+    "AE": "united-arab-emirates",
+    "GB": "united-kingdom",
+    "US": "united-states",
 }
 
 
@@ -282,9 +288,18 @@ def player_mode_icon_path() -> pathlib.Path | None:
     return find_asset(PLAYER_MODE_ICON)
 
 
+def find_flag(stem: str) -> pathlib.Path | None:
+    """The flag with this stem, shipped or master; None when neither is found."""
+    for suffix in FLAG_SUFFIXES:
+        found = find_asset(f"{FLAGS_DIR}/{stem}{suffix}")
+        if found is not None:
+            return found
+    return None
+
+
 def world_icon_path() -> pathlib.Path | None:
     """The artwork for showing the countries; also the every-country tile."""
-    return find_asset(f"{FLAGS_DIR}/{WORLD_FLAG}")
+    return find_flag(WORLD_FLAG)
 
 
 def flag_path(code: str) -> pathlib.Path | None:
@@ -294,10 +309,10 @@ def flag_path(code: str) -> pathlib.Path | None:
     """
     if not code:
         return world_icon_path()
-    name = FLAG_FILES.get(code)
-    if name is None:
+    stem = FLAG_FILES.get(code)
+    if stem is None:
         return None
-    return find_asset(f"{FLAGS_DIR}/{name}")
+    return find_flag(stem)
 
 
 def model_licence_path() -> pathlib.Path | None:

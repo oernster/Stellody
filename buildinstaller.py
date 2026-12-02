@@ -21,7 +21,13 @@ import stamp_version
 
 # The Nuitka minimum is stated once, beside the application build, so the two
 # executables cannot come to be compiled against different releases.
-from buildexe import PAYLOAD_DIR, exclusions, require_nuitka, stage_assets
+from buildexe import (
+    DECIDED_OPTIONS,
+    PAYLOAD_DIR,
+    exclusions,
+    require_nuitka,
+    stage_assets,
+)
 from stellody.shared import resources
 
 # The copyright notice comes from the package rather than being written
@@ -50,6 +56,14 @@ SETUP_ASSETS = (
     resources.DARK_MODE_ICON,
 )
 SETUP_ASSET_STAGE_DIR = PAYLOAD_DIR / "setup-assets-stage"
+# The application, which the setup program unpacks and never runs in its own
+# process. Every `from stellody...` import runs the package's `__init__`,
+# which names the composition root inside `main()`; Nuitka follows an import
+# wherever it is written, so it compiled the whole application, PyAV's FFmpeg,
+# numpy and the audio libraries included, into the setup program as well as
+# into the payload it carries. Cut here, nothing the setup program reaches
+# names them (`tests/test_build_options.py`).
+SETUP_UNFOLLOWED = ("stellody.composition",)
 STAGE_DIR = ROOT / "installer" / "stage"
 ARCHIVE = STAGE_DIR / "payload.zip"
 MANIFEST = STAGE_DIR / "manifest.json"
@@ -135,6 +149,8 @@ def command(version: str) -> list[str]:
         f"--file-description={APP_DISPLAY_NAME} Setup",
         f"--copyright={COPYRIGHT_NOTICE}",
         f"--include-data-dir={STAGE_DIR}=payload",
+        *DECIDED_OPTIONS,
+        *(f"--nofollow-import-to={module}" for module in SETUP_UNFOLLOWED),
     ]
     parts.extend(exclusions())
     if ASSETS_DIR.is_dir():

@@ -27,7 +27,7 @@ import stamp_version
 # The copyright notice comes from the package rather than being written
 # here as well: the exe's file properties and the About box have to say
 # the same thing, so they read the same constant.
-from stellody.shared.resources import FLAGS_DIR
+from stellody.shared.resources import FLAGS_DIR, SHIPPED_FLAG_SUFFIX
 from stellody.shared.version import COPYRIGHT_NOTICE
 
 ROOT = pathlib.Path(__file__).resolve().parent
@@ -56,7 +56,8 @@ ASSET_DESTINATION = "assets"
 # when it became Radio mode's way back (RADIO.md section 9, item 9).
 OTHER_PLATFORM_ASSETS = frozenset({"stellody.icns", "stellody_icon_1024.png"})
 # Folders of pictures drawn at the art size rather than at the icon size, so
-# each is held to the size album artwork is kept at (RADIO.md FR-R49).
+# each is held to the size album artwork is kept at (RADIO.md FR-R49) and
+# shipped as lossless WebP (FR-R77).
 ART_SIZED_FOLDERS = (FLAGS_DIR,)
 INFRASTRUCTURE_DIR = ROOT / "stellody" / "infrastructure"
 # Windows' display scaling stops at 500%. With the interface scale and the
@@ -65,6 +66,12 @@ INFRASTRUCTURE_DIR = ROOT / "stellody" / "infrastructure"
 # about 65 MB of resolution no screen could show.
 WINDOWS_MAX_DISPLAY_SCALE = 5
 PICTURE_SUFFIX = ".png"
+# Pillow's name for the format; for lossless WebP its quality is the effort
+# spent compressing, never what is kept, so the most is asked for.
+WEBP_FORMAT = "WEBP"
+WEBP_EFFORT_MAX = 100
+# Pillow's default method is kept: its slowest took 3.84 s a flag against
+# 0.41 s for a file 1.6% smaller, measured on the world flag.
 
 # Loose files shipped at the bundle root.
 DATA_FILES: tuple[pathlib.Path, ...] = (
@@ -97,6 +104,29 @@ UNUSED_QT_LIBRARIES = (
     "*qt6svg*",
     "*QtPdf*",
     "*QtSvg*",
+)
+# Nuitka 4.2.2 still names every file these patterns leave out in its onefile
+# step ("Distribution folder is missing expected file"): an ignored DLL keeps
+# the tags it was found with and the expected list is read from those tags.
+# The files are absent because they were left out, so those warnings are
+# expected. `--noinclude-qt-plugins` cannot replace the patterns: it drops a
+# whole family (`imageformats`, `platforms`) and each family has members the
+# application loads.
+
+# Choices Nuitka otherwise announces it is making by default, stated so that
+# a build's output carries only what needs reading. Each is what the default
+# already chose, read from Nuitka's own source.
+DECIDED_OPTIONS = (
+    # PyAV ships compiled extension modules beside their sources; the compiled
+    # ones are what the default used, with one notice per module.
+    "--no-prefer-source-code",
+    # Nuitka is held below NUITKA_CEILING on purpose, so the check reporting a
+    # newer release says nothing new; it also costs a request every build.
+    "--update-check=never",
+    # What "auto" does once Visual Studio's redistributable runtime is found.
+    # "yes" stops the build where it is not, rather than quietly shipping an
+    # executable that needs the runtime installed separately.
+    "--include-windows-runtime-dlls=yes",
 )
 # numpy subpackages nothing reaches: a plain `import numpy` loads none of them
 # and neither Stellody nor its audio libraries name them (soundfile's
@@ -231,19 +261,55 @@ def art_edge_px() -> int:
     return source_constant(INFRASTRUCTURE_DIR / "artwork.py", "THUMBNAIL_PX")
 
 
-def _stage_one(source: pathlib.Path, destination: pathlib.Path, edge: int) -> None:
-    """Copy one asset; a picture larger than `edge` is written at that size."""
+def fitted(source: pathlib.Path, edge: int):
+    """The picture at `source`, no larger than `edge` on its longer side."""
     from PIL import Image
 
+    with Image.open(source) as picture:
+        picture.load()
+        if max(picture.size) > edge:
+            picture.thumbnail((edge, edge), Image.Resampling.LANCZOS)
+        return picture
+
+
+def _stage_one(source: pathlib.Path, destination: pathlib.Path, edge: int) -> None:
+    """Copy one asset; a picture larger than `edge` is written at that size."""
     if source.suffix.lower() != PICTURE_SUFFIX:
         shutil.copy2(source, destination)
         return
+    picture = fitted(source, edge)
+    if picture.size == _size_of(source):
+        shutil.copy2(source, destination)
+        return
+    picture.save(destination, optimize=True)
+
+
+def _size_of(source: pathlib.Path) -> tuple[int, int]:
+    """A picture's width and height, read from its header."""
+    from PIL import Image
+
     with Image.open(source) as picture:
-        if max(picture.size) <= edge:
-            shutil.copy2(source, destination)
-            return
-        picture.thumbnail((edge, edge), Image.Resampling.LANCZOS)
-        picture.save(destination, optimize=True)
+        return picture.size
+
+
+def _stage_art(source: pathlib.Path, folder: pathlib.Path, edge: int) -> None:
+    """Write one art-sized picture at `edge` as lossless WebP (RADIO.md item 42).
+
+    These are shaded artwork of some sixty thousand colours, which PNG cannot
+    pack any tighter; lossless WebP holds the same pixels in about three
+    quarters of the bytes, read by the Qt plugin already shipped for WebP
+    sleeves. `exact` keeps the colour under fully transparent pixels too,
+    which lossless WebP otherwise rewrites (unseen, yet no longer the same
+    bytes), for about a kilobyte a flag.
+    """
+    destination = folder / f"{source.stem}{SHIPPED_FLAG_SUFFIX}"
+    fitted(source, edge).save(
+        destination,
+        format=WEBP_FORMAT,
+        lossless=True,
+        exact=True,
+        quality=WEBP_EFFORT_MAX,
+    )
 
 
 def stage_assets(
@@ -254,8 +320,8 @@ def stage_assets(
     Every asset but `OTHER_PLATFORM_ASSETS`, else only `names`. A picture
     larger than `icon_edge_px` on its longer side is written at that size,
     keeping its shape; the masters in `assets/` are never touched. With no
-    `names`, each of `ART_SIZED_FOLDERS` is copied too, its pictures held to
-    `art_edge_px` instead.
+    `names`, each of `ART_SIZED_FOLDERS` is written too, its pictures held to
+    `art_edge_px` instead and saved as lossless WebP.
     """
     require("PIL", "Pillow")
     edge = icon_edge_px()
@@ -275,7 +341,7 @@ def stage_assets(
         (target / folder).mkdir()
         for source in sorted((ASSETS_DIR / folder).iterdir()):
             if source.is_file():
-                _stage_one(source, target / folder / source.name, art_edge)
+                _stage_art(source, target / folder, art_edge)
     return target
 
 
@@ -328,6 +394,7 @@ def command(version: str, onefile: bool) -> list[str]:
         # what it was. The name goes here; the tagline belongs on the site.
         f"--file-description={APP_DISPLAY_NAME}",
         f"--copyright={COPYRIGHT_NOTICE}",
+        *DECIDED_OPTIONS,
     ]
     if ICON_FILE.exists():
         parts.append(f"--windows-icon-from-ico={ICON_FILE}")
