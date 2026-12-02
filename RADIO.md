@@ -231,6 +231,13 @@ Each item is settled unless it says it is open.
 15. **Coverage:** the plan asks for 85% on radio code outside the interface;
     the existing gate already holds domain and application at 100% branch,
     which radio code there inherits.
+16. **Switching mode stops the other mode's audio** (Oliver's ruling): one
+    audio chain plays one source at a time.
+17. **Stellody always opens in Player mode** (Oliver's ruling); the mode is
+    not saved between runs.
+18. **No sidebar and no chips in Radio mode** (Oliver's ruling): the flag grid
+    chooses a country; its stations fill the main area as Player mode's grid
+    does.
 
 ## 10. Baseline
 
