@@ -23,8 +23,10 @@ MIRROR_SERVICE = "_api._tcp.radio-browser.info"
 MIRROR_FAMILY = "api.radio-browser.info"
 # The name that answers with the list of mirrors when the record does not.
 ALL_MIRRORS_HOST = f"all.{MIRROR_FAMILY}"
-# The mirrors the directory itself names when neither list can be read.
-FALLBACK_MIRRORS = tuple(f"{name}.{MIRROR_FAMILY}" for name in ("de1", "nl1", "at1"))
+# The mirrors the directory itself names when neither list can be read: the
+# one that answers, since the others once named no longer resolve (Oliver's
+# ruling, RADIO.md section 11).
+FALLBACK_MIRRORS = (f"de1.{MIRROR_FAMILY}",)
 
 SERVERS_PATH = "/json/servers"
 SEARCH_PATH = "/json/stations/search"

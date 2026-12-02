@@ -327,7 +327,7 @@ The directory never asks on a timer; it asks only when called.
 the suite; `--check-fallbacks` asks each of `FALLBACK_MIRRORS` in turn.
 
 Measured with it: the service record and the server list each name one
-mirror, `de1`. Of `FALLBACK_MIRRORS`, only `de1` answers; `nl1` and `at1` no
-longer resolve. The service record was read on the main thread under a
+mirror, `de1`. The plan's other built-in mirrors, `nl1` and `at1`, no longer
+resolve, so `FALLBACK_MIRRORS` holds `de1` alone (Oliver's ruling). The service record was read on the main thread under a
 `QCoreApplication`; a lookup from a worker thread inside the application is
 not yet measured (Phase 5).
