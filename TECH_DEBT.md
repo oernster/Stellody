@@ -7,9 +7,11 @@ item is deleted. The invariants are in `ARCHITECTURE.md`.
 ## 1. The listener's own data shares a file with the scan cache
 
 Ratings and play counts (the `listening` table in `infrastructure/store.py`),
-accepted corrections (`infrastructure/override_rows.py`) and album edits
-(`infrastructure/album_edit_rows.py`) live in `library.sqlite3` beside the scan
-index a rescan rebuilds. A file too damaged to open is set aside whole by
+accepted corrections (`infrastructure/override_rows.py`), album edits
+(`infrastructure/album_edit_rows.py`) and Radio mode's favourites and recent
+plays (`infrastructure/radio_rows.py`) live in the library database
+(`DATABASE_NAME` in `infrastructure/paths.py`) beside the scan index a rescan
+rebuilds. A file too damaged to open is set aside whole by
 `infrastructure/opening.py`, so nothing is lost; the application then starts
 without that data until a backup is restored.
 
@@ -43,10 +45,12 @@ the walk no longer finds fails the suite.
 **Quitting during a cover lookup can leave without unwinding.** A search inside
 a network read gives up within one read slice (`SLICE_S` in
 `infrastructure/cover_search.py`), which the quit wait (`WAIT_MS` in
-`ui/cover_worker.py`) outlasts, so `leave_at_once` in
-`infrastructure/unwinding.py` should never be reached. It stays for a socket
-that never comes back, where Qt would otherwise abort over a running thread.
-The store is closed and the claim released before it is reached.
+`ui/cover_worker.py`) outlasts, so a cover lookup should never reach
+`leave_at_once` in `infrastructure/unwinding.py`. It stays for a socket that
+never comes back, where Qt would otherwise abort over a running thread; a
+radio errand still running at quit reaches it by design (Radio mode in
+`ARCHITECTURE.md`). The store is closed and the claim released before it is
+reached.
 
 **`installer/` imports `stellody.shared`, `stellody.ui` and
 `stellody.infrastructure`.** The setup program is a client of the application;

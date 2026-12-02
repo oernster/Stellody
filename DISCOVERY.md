@@ -809,8 +809,8 @@ asks: genres, Include boxes and years (Oliver's ruling).
   no room), one row per profile in case-blind alphabetical order: delete on the
   left, then the name. The list keeps its own width, its right edge on the
   dialog's, held on screen. A second press puts it down.
-- Rationale: A menu row holding two buttons was measured to let neither take the
-  keyboard (`ui/taste_list.py`).
+- Rationale: In a menu row holding two buttons focus enters neither, so neither
+  can be reached from the keyboard (`ui/taste_list.py`).
 - Verified by: `tests/domain/test_taste.py`, `tests/ui/test_taste_profiles.py`,
   `tests/ui/test_taste_list_lifted.py`,
   `tests/ui/test_taste_list_scrolling.py::TestTheBar::test_a_list_too_long_for_the_room_scrolls_and_stays_on_screen`

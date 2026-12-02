@@ -14,7 +14,7 @@ item in section 9 is changed only once Oliver has ruled on it.
 | Audio | soundfile (libsndfile) and PyAV (FFmpeg) to decode; sounddevice (PortAudio) to play; numpy between them |
 | Tags | mutagen |
 | Storage | SQLite through `sqlite3`; JSON files for discovery and shops |
-| Network | `PySide6.QtNetwork` (`fetching.py`, `cover_search.py`, the DNS record in `radio_browser.py`), `urllib` (`update_source.py`, `radio_browser.py`, `station_stream.py`) |
+| Network | `PySide6.QtNetwork` (`fetching.py`, the DNS record in `radio_browser.py`), `urllib` (`cover_search.py`, `update_source.py`, `radio_browser.py`, `station_stream.py`) |
 | Tests | pytest, pytest-cov, pytest-qt; no mocking library, Qt never mocked (`TESTING.md`) |
 | Style | black (88, py313), flake8 (`setup.cfg`), ruff; all three run as assertions too (invariant 9) |
 | Gate | `gate.ps1`: black, flake8, ruff, then `pytest tests`, every step on `venv\Scripts\python.exe` |
@@ -73,8 +73,8 @@ way to open the session; nothing bypasses the chain.
 
 ## 3. Can the decoder take network streams?
 
-Measured on the venv (PyAV 18.1.0, libavformat 62.12) against a loopback HTTP
-server on 127.0.0.1, so no internet was involved. Each case is reproducible by
+Measured on the venv's PyAV against a loopback HTTP server on 127.0.0.1, so
+no internet was involved. Each case is reproducible by
 serving the named shape from `http.server` and opening it with `av.open`.
 
 | Case | Result |
@@ -122,14 +122,15 @@ equalizer (`ui/sound_controls.py`), a rule, shuffle and repeat.
 large, extra large, stored by name under `SETTING_COVER_SIZE`.
 
 **Menus** (`ui/menus.py`, `ui/menu_mirrors.py`): File, Edit, View, Sound,
-Control, Help. View holds Light and Dark appearance, Album art and List, Album
-art size, Visualiser style, Go to playing album, Sort Z to A, Expand all and
-Collapse all. Every picture button bar the volume slider and donate is mirrored
+Control, Help. View holds the mode entries (FR-R43), Light and Dark
+appearance, Album art and List, Album art size, Visualiser style, Go to playing
+album, Sort Z to A, Expand all and Collapse all. Every picture button bar the volume slider and donate is mirrored
 on the menu bar (Oliver's ruling); `tests/ui/test_menu_sweep.py` asserts it.
 
-**Keys in use:** Ctrl+J (Go to playing album) is the only window shortcut.
-Space chooses a row exactly as Enter does (`ui/activating.py`) and presses a
-menu item (`ui/menu_bar.py`). Ctrl+1, Ctrl+2 and Ctrl+D are unused. There is no
+**Keys in use:** Ctrl+J (Go to playing album) is the only menu shortcut;
+Escape shrinks a picture filling the window (`ui/picturing.py`). In Player
+mode Space chooses a row exactly as Enter does (`ui/activating.py`; Radio
+mode, item 10) and presses a menu item (`ui/menu_bar.py`). Ctrl+1, Ctrl+2 and Ctrl+D are unused. There is no
 search shortcut and no stop shortcut.
 
 **Now playing:** `ui/now_playing.py` writes the label along the foot;
@@ -158,8 +159,8 @@ it. Radio fallback tiles take their colours from these tokens.
 ## 7. The guide
 
 `ui/guide.py` builds one page from sections (`_top_tray_html`,
-`_bottom_tray_html` and others); `guide_discovery.py` and `guide_backups.py`
-hold whole topics. `tests/ui/test_guide.py` sweeps every icon getter, so a new
+`_bottom_tray_html` and others); `guide_radio.py`, `guide_discovery.py` and
+`guide_backups.py` hold whole topics. `tests/ui/test_guide.py` sweeps every icon getter, so a new
 button with no guide entry fails the suite.
 
 ## 8. The website
@@ -194,13 +195,14 @@ Each item is settled unless it says it is open.
    and one fixed contact address; the plan's user agent fits that shape.
 7. **Radio data is tables in the library database** (Oliver's ruling), added
    by a numbered step in `database_schema.py`; no separate `radio.db`.
-8. **No exclusive output in Radio mode** (Oliver's ruling): its button, its
-   Sound menu entry and its guide text are hidden there. Player mode keeps
+8. **No exclusive output in Radio mode** (Oliver's ruling): its button and its
+   Sound menu entry are hidden there; the guide's Radio mode section says it
+   is absent. Player mode keeps
    exclusive output as it is (`follow_song` in `ui/switches.py`).
 9. **The way back to Player mode is `assets/application-icon.png`** (Oliver's
-   ruling), a tray button rather than the title bar's icon. No getter names
-   that file yet; `application_icon_path` resolves `stellody.ico` for the
-   taskbar. It shows in Radio mode only (Oliver's ruling).
+   ruling), a tray button rather than the title bar's icon, resolved by
+   `player_mode_icon_path`; `application_icon_path` resolves `stellody.ico`
+   for the taskbar. It shows in Radio mode only (Oliver's ruling).
 10. **Space does not choose a row in Radio mode** (Oliver's ruling); in Player
    mode it chooses one exactly as Enter does (`ui/activating.py`). In Radio
    mode Space plays the station in hand and stops it while it plays
@@ -268,8 +270,8 @@ Each item is settled unless it says it is open.
 29. **The sidebar holds two sections** (Oliver's ruling): Favourites above,
     Recently played beneath, at most `RECENT_LIMIT` of them.
 30. **Filter's genres are the directory's most used tags** (Oliver's ruling),
-    biggest first, as the directory has them: measured on 2026-12-02, they
-    mix genres with places and words such as "music", which are left in.
+    biggest first, as the directory has them: they mix genres with places and
+    words such as "music", which are left in.
 31. **A filter asks for one genre at most** (Oliver's ruling).
 32. **The minimum bitrate is chosen from steps** (Oliver's ruling): any, 64,
     128, 192, 256 or 320 kbps (`BITRATE_STEPS`).
@@ -303,9 +305,9 @@ Each item is settled unless it says it is open.
 
 ## 10. Baseline
 
-`gate.ps1` is green before any radio code: black, flake8 and ruff clean, the
-whole suite passing with one test skipped, domain and application at 100%
-branch coverage. Every later phase is held to that.
+Every phase is held to `gate.ps1` green (section 1): black, flake8 and ruff
+clean, the whole suite passing, domain and application at 100% branch
+coverage.
 
 ## 11. The directory client
 
@@ -378,9 +380,9 @@ satisfies. Constants named here live in `domain/radio.py` unless said.
 **FR-R12 Facets**
 - Requirement: When the countries, languages, tags or codecs are asked, the
   directory shall request that list once per `FACET_KEEP_S`, biggest first by
-  station count and at most `FACET_LIMIT` long. Measured on 2026-12-02: asked
-  plainly, the tag list came back alphabetical and cut off at "air", without
-  "pop", "rock" or "jazz".
+  station count and at most `FACET_LIMIT` long. Asked plainly, the tag list
+  comes back alphabetical and cut off at "air", without "pop", "rock" or
+  "jazz".
 - Verified by: `tests/domain/test_radio.py::TestFacets`, `tests/application/test_radio_directory.py::TestFacets`
 
 **FR-R13 Counting a play**
@@ -390,6 +392,7 @@ satisfies. Constants named here live in `domain/radio.py` unless said.
 - Verified by: `tests/application/test_radio_directory.py::TestCountingAndVoting`
 
 **FR-R14 Voting**
+- Not offered by the window: nothing outside the directory calls it.
 - Requirement: When a vote is cast, the directory shall answer with whether
   the directory accepted it and the directory's own message.
 - Verified by: `tests/domain/test_radio.py::TestVoting`, `tests/application/test_radio_directory.py::TestCountingAndVoting`
@@ -406,16 +409,16 @@ satisfies. Constants named here live in `domain/radio.py` unless said.
 - Verified by: `tests/infrastructure/test_radio_browser.py::TestWhereItMayGo`
 
 **NFR-R-PRIV-001 What a request carries.** Only what the listener asked: the
-search terms, the facet kind or a station's identity, plus the user agent.
-Nothing about the library or the machine.
+search terms, the facet kind or a station's identity, plus the user agent and
+an `Accept` header naming JSON. Nothing about the library or the machine.
 
 The directory never asks on a timer; it asks only when called.
 `tools/radio_search.py` asks the live directory by hand and is never run by
 the suite; `--check-fallbacks` asks each of `FALLBACK_MIRRORS` in turn.
 
-Measured with it: the service record and the server list each name one
-mirror, `de1`. The plan's other built-in mirrors, `nl1` and `at1`, no longer
-resolve, so `FALLBACK_MIRRORS` holds `de1` alone (Oliver's ruling). The
+The service record and the server list each name one mirror, `de1`; the
+plan's other built-in mirrors, `nl1` and `at1`, do not resolve, so
+`FALLBACK_MIRRORS` holds `de1` alone (Oliver's ruling). The
 service record was read on the main thread under a `QCoreApplication`; a
 lookup from a worker thread inside the running application is not measured.
 
@@ -423,7 +426,7 @@ lookup from a worker thread inside the running application is not measured.
 
 Requirements for playing a station's stream through the existing chain. The
 use case is `RadioPlayer` (`application/radio_playing.py`); the stream is
-opened by `infrastructure/station_stream.py` (invariant 12's sixth module),
+opened by `infrastructure/station_stream.py` (one of invariant 12's six),
 buffered by `infrastructure/live_reader.py` and fed by the engine's own feeder
 (`WasapiPlayback.load_live`). Constants named here live in
 `domain/streaming.py` unless said.
@@ -501,14 +504,12 @@ user agent and `Icy-MetaData: 1`. Nothing else.
 
 **Only the station's own thread closes its stream.** `LiveReader.close` asks
 the stream to end (`interrupt`); freeing the decoder from another thread mid
-decode ended the process with exit code 3, measured on a real station. Held by
+decode ends the process with exit code 3. Held by
 `tests/infrastructure/test_live_reader.py::TestStopping::test_closing_ends_the_connection_and_the_thread`.
 
-**Measured on a real device** with `tools/radio_play.py`: an MP3 and an AAC
-station each started in under `STARTUP_TIMEOUT_S` by a wide margin (about a
-quarter of a second), stayed live, reported their titles and moved the meter.
-Whether the equalizer and volume changes are heard is for a listener
-(`--eq-test`, `--volume-test`); HLS has been decoded only on loopback.
+**By hand on a real device:** `tools/radio_play.py` plays a live station
+through the chain; whether the equalizer and volume changes are heard is for a
+listener (`--eq-test`, `--volume-test`). HLS is decoded only on loopback.
 
 **Known limit.** A Shoutcast server answering with an `ICY 200 OK` status line
 rather than HTTP is refused by Python's HTTP client; how many stations do so
@@ -540,18 +541,22 @@ over the `RadioStore` port; rules live in `domain/radio_library.py`.
 - Verified by: `tests/application/test_keeping_stations.py::TestHistory`
 
 **FR-R33 The listener's own stations**
+- Not offered by the window: nothing outside `RadioLibrary` calls it.
 - Requirement: When the listener adds a station by address, the radio library
   shall keep it under an identity outside the directory's form, so it is never
   counted, voted for or sent to the directory.
 - Verified by: `tests/application/test_keeping_stations.py::TestCustomStations`
 
 **FR-R34 A station that keeps failing**
+- Not offered by the window: no play reports a failure or start to
+  `RadioLibrary`, so nothing is ever marked.
 - Requirement: If a station fails `OFFLINE_AFTER_FAILURES` plays in a row, then
   the radio library shall mark it as possibly offline without hiding it; a
   play that starts shall clear the count.
 - Verified by: `tests/domain/test_radio_library.py::TestHealth`, `tests/application/test_keeping_stations.py::TestHealth`
 
 **FR-R35 M3U export and import**
+- Not offered by the window: nothing outside `RadioLibrary` calls it.
 - Requirement: When favourites are exported, the radio library shall write an
   extended M3U, one `#EXTINF:-1,<name>` line and one address per station. When
   one is imported, it shall match each entry to a known station by address
@@ -645,9 +650,8 @@ whose file names live in `shared/resources.py`.
 **FR-R72 Quitting with a radio errand in flight**
 - Requirement: If the application quits while a radio errand still runs,
   then it shall leave without unwinding, reporting the exit code it meant.
-  Measured on 2026-12-02: unwinding over a station still connecting exited
-  with code 127; `os._exit` crashed in 15 of 30 such quits, `TerminateProcess`
-  in none of 30.
+  Unwinding over a station still connecting exited with code 127; `os._exit`
+  crashed in 15 of 30 such quits, `TerminateProcess` in none of 30.
 - Verified by: `tests/ui/test_launch.py::TestHowTheProcessIsLeft`, `tests/ui/test_radio_stations.py::TestPlaying::test_a_station_connecting_is_an_errand_in_flight`, `tests/infrastructure/test_unwinding.py`
 
 **FR-R73 A station follows the output**

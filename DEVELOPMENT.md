@@ -64,7 +64,7 @@ application with Nuitka into one file using every core; `--standalone` gives a
 directory bundle instead, quicker to inspect. `buildinstaller.py` stamps the
 site, stages the built application as a zipped payload, then compiles the
 setup program around it into `dist-installer\StellodySetup.exe`. The setup
-program carries only `SETUP_ASSETS`, the four pictures it draws, staged by the
+program carries only `SETUP_ASSETS`, the pictures it draws, staged by the
 same `stage_assets`; it carries none of the application's libraries, since its
 build does not follow `SETUP_UNFOLLOWED`. Everything the setup program writes
 is per user.
@@ -99,8 +99,8 @@ notarizing for local testing only.
 ```
 
 The build fetches wheels and source archives first. It stages the assets in a
-throwaway environment holding Pillow alone (`.flatpak-stage-venv`, at the
-version `requirements-dev.txt` names), then builds offline, compiling
+throwaway environment holding Pillow alone (`.flatpak-stage-venv`, installed
+from the Pillow line in `requirements-dev.txt`), then builds offline, compiling
 PortAudio and the Kerberos client library into the bundle since the runtime
 carries neither. The staged folder ships as the application's assets; the
 launcher icons are installed from `assets/`. It produces `stellody.flatpak`.

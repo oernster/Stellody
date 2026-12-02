@@ -147,11 +147,12 @@ the streams cannot drift. It crosses the boundary as `domain/picture.py`
 (packed RGB); `application/pictures.py` holds one open for the track in hand;
 `ui/picturing.py` shows it in the library's own area.
 
-**Deferred imports:** PyAV only inside `open_source` and `VideoReader` (it
-loads a large FFmpeg build); `output.py` reaches `wasapi`, `coreaudio` and
-`session_volume`,
-`output_list.py` reaches `endpoints`; `stellody/__init__.py` defers the
-composition root into `main`.
+**Deferred imports:** `open_source` and `VideoReader` import PyAV only when
+asked; `station_stream.py` imports it at module level and the composition
+root imports that module, so PyAV loads at launch all the same. `output.py` reaches
+`wasapi`, `coreaudio` and `session_volume` when asked; `output_list.py`
+reaches `endpoints`; `stellody/__init__.py` defers the composition root into
+`main`.
 
 ## Grouping: folders group, tags name and join
 
@@ -465,8 +466,8 @@ while a stream is open. The switch and the sliders are two settings.
 
 ## The visualiser
 
-**It shows what the equalizer shapes:** two bars to each ISO octave band
-`equalising.py` defines. `domain/spectrum.py` holds band edges and meaning;
+**It shows what the equalizer shapes:** `BARS_PER_FILTER` bars to each ISO
+octave band `equalising.py` defines. `domain/spectrum.py` holds band edges and meaning;
 `infrastructure/analysing.py` runs the transform.
 
 **It runs after the write**, so it can never delay a block or alter a sample
@@ -557,9 +558,11 @@ so leaving the library touches nothing in it; the mode is never saved.
   `station_stream.py` (a station's stream and its logo), `live_reader.py` (the
   buffer the engine's feeder drains through `WasapiPlayback.load_live`),
   `logo_cache.py` and `radio_rows.py` (tables in the library database).
-- **UI.** `radio_mode.py`, `radio_stations.py`, `radio_favourites.py`,
-  `radio_filtering.py`, `flag_grid.py`, `station_grid.py`,
-  `station_sidebar.py`, `station_filter_dialog.py` and `guide_radio.py`.
+- **UI.** `radio_mode.py`, `mode_buttons.py`, `radio_stations.py`,
+  `radio_favourites.py`, `radio_filtering.py`, `radio_words.py`,
+  `flag_grid.py` and `station_grid.py` (both over `tile_grid.py`),
+  `station_model.py`, `station_tiles.py`, `station_sidebar.py`,
+  `station_filter_dialog.py` and `guide_radio.py`.
 
 **A station plays through the library's own chain**, in shared mode only:
 the equalizer, the volume, the visualiser's meter and the chosen device. One
@@ -723,8 +726,9 @@ numbered, a missing choice last.
 `IMMDeviceEnumerator::EnumAudioEndpoints` over COM through ctypes and
 `infrastructure/output_list.py` matches by position among namesakes;
 `opener_position` refuses a shared name when the lists disagree. Elsewhere the
-list is Qt's. On Linux `open_named` opens PortAudio's `pulse` device with
-`PULSE_SINK` set for that open (`infrastructure/pulsesink.py`,
+list is Qt's. On Linux `open_named` (`infrastructure/output_list.py`) opens
+PortAudio's `pulse` device with `PULSE_SINK` set for that open by
+`chosen_sink` (`infrastructure/pulsesink.py`,
 `tests/infrastructure/test_pulsesink.py`), falling back to names.
 
 **What a choice does is the transport's.** `OutputChoosing` in
@@ -784,35 +788,22 @@ failure.
 
 ## Shipping to three platforms
 
-**Each platform builds on itself.** `buildexe.py` with `buildinstaller.py`
-(Windows), `builddmg.py` (macOS, notarized and stapled by default),
-`build_flatpak.sh` (Linux), with `clean_flatpak.sh` touching application data
-only under `--purge-data`. Output paths are independent; the staged assets
-folder is the one place three builds write alike.
+How each platform builds and what every build ships are under Building in
+[`DEVELOPMENT.md`](DEVELOPMENT.md#building). The rules the structure keeps:
 
-`generate_icons.py` writes the icon set into `assets/` and copies the site's
-icons into `docs/`. `stamp_version.py` writes the version from `VERSION` into
-`docs/` and gives each local stylesheet or script link a `?v=` content hash.
-
-Nuitka compiles on Windows and macOS, both naming `av.utils` explicitly.
-PortAudio is built from source in the Flatpak. The Flatpak is granted the home
-directory, `/media` and `/run/media` read only, putting the sandbox behind
-invariants 1 and 2.
-
-**What ships is trimmed in one place.** `stage_assets` in `buildexe.py` writes
-the assets the application ships on every platform into `ASSET_STAGE_DIR`,
-without `OTHER_PLATFORM_ASSETS` and with no picture larger than
-`icon_edge_px()`, then each of `ART_SIZED_FOLDERS` (the flags) with no picture
-larger than `art_edge_px()`, as lossless WebP holding the master's pixels
-exactly (`tests/test_staging.py`); `resources.find_flag` looks for that form
-before the PNG master. The setup program
-stages only its `SETUP_ASSETS` (in
-`buildinstaller.py`) through the same function. `exclusions()` beside it
-leaves `UNUSED_QT_LIBRARIES` and `UNUSED_MODULES` out of every Nuitka build.
-The masters in `assets/` are never touched. The setup program's build does not
-follow `SETUP_UNFOLLOWED`, the composition root, which `stellody/__init__.py`
-names inside `main()`; past it, nothing the setup program imports at any depth
-reaches a runtime library other than PySide6 (`tests/test_build_options.py`).
+- **What ships is trimmed in one place; the masters are never touched.**
+  `stage_assets` in `buildexe.py` writes into `ASSET_STAGE_DIR`, the one
+  folder the three platforms' builds write alike. A flag is written as
+  lossless WebP holding its master's pixels exactly (`tests/test_staging.py`);
+  `resources.find_flag` looks for that form before the PNG master.
+- **The setup program carries none of the application.** Its build does not
+  follow `SETUP_UNFOLLOWED`, the composition root, which `stellody/__init__.py`
+  names inside `main()`; past it, nothing the setup program imports at any
+  depth reaches a runtime library other than PySide6
+  (`tests/test_build_options.py`).
+- **The Flatpak's grants are read only.** It is granted the home
+  directory, `/media` and `/run/media` read only, putting the sandbox behind
+  invariants 1 and 2.
 
 ## The window
 
@@ -880,7 +871,9 @@ of the main window's item views that holds the focus (`holds_the_focus` in
 `stellody/ui/ring.py`) with a current row, it sends Return. Enter is `activate`
 in `stellody/ui/playing.py` for the list and pane; `open_album_at` in
 `stellody/ui/album_opening.py` for the grid (`tests/ui/test_space_chooses.py`).
-In Radio mode it chooses nothing (`quiet`, RADIO.md FR-R47).
+In Radio mode the window spends Space first (`space_in_radio` in
+`stellody/ui/radio_stations.py`), playing or stopping the station in hand
+rather than choosing a row (RADIO.md FR-R47).
 `RingedMenuBar` in `stellody/ui/menu_bar.py` turns Space on a menu item into
 Return (`tests/ui/test_menu_ring.py`).
 

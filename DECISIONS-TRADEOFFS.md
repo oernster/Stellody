@@ -14,8 +14,8 @@ what is deliberately not planned.
 
 Everything Stellody knows is kept on the computer it runs on, for one person,
 rather than in a server, an account or anything synchronised. There is nothing
-to sign in to and it works offline; the library notes reach another machine
-only in a backup.
+to sign in to and the library plays offline; only Radio mode needs the
+internet. The library notes reach another machine only in a backup.
 
 ### Python and PySide6
 
@@ -243,7 +243,8 @@ once.
 ### One open directory, asked politely
 
 Stations come from the Radio Browser directory, which needs no key or
-account, rather than a commercial aggregator. Its mirrors are found from its
+account, rather than a list Stellody would curate or a commercial aggregator.
+One mirror is asked at a time; its mirrors are found from its
 own records with a built-in fallback, a repeated search is answered from
 memory and nothing is asked on a timer. A station played is counted with the
 directory (Oliver's ruling): its identity goes, nothing about the listener.
@@ -259,8 +260,9 @@ up and says so.
 
 ### Countries by flag; filters that do not stick
 
-A country is chosen from a grid of flags rather than a list or a search box; the directory's most popular stations come first, more arriving as the
-grid is scrolled. A filter by language, genre, codec and lowest bitrate lasts
+A country is chosen from a grid of flags rather than a list, a search box or a
+country filter (Oliver's ruling); the directory's most popular stations come
+first, more arriving as the grid is scrolled. A filter by language, genre, codec and lowest bitrate lasts
 until cleared and is never saved, so a later visit is never silently narrowed.
 The genre list is the directory's own tags, words that are not genres
 included.
@@ -456,7 +458,10 @@ Apple account.
 ### Ship what a screen can show, nothing the program never loads
 
 Pictures ship scaled to the most pixels any screen can draw them rather than
-as the full masters. Every package leaves out the other platforms' icons; the
+as the full masters. The flags are drawn no larger than a sleeve, so they ship
+at the size album art is kept at; they ship as lossless WebP rather than PNG,
+the same pixels in about three quarters of the bytes (Oliver's ruling). Every
+package leaves out the other platforms' icons; the
 compiled ones also leave out the Qt plugins and libraries Stellody never
 loads. The download is less than half the size of shipping everything. The
 cost is a build step plus a rule: a new picture format or a larger icon has to
@@ -467,7 +472,10 @@ be reflected in the build.
 Windows installs into the user's folders without administrator rights; the
 Flatpak may read the home folder but not write it. One bespoke program
 installs, updates, repairs and removes, never opening the library database.
-It is Stellody's own to maintain.
+It is compiled without the application it carries, which it unpacks and never
+runs, so the download holds one copy of the application rather than two; a
+check of every import it reaches keeps it that way. It is Stellody's own to
+maintain.
 
 ### Two licences plus a commercial one
 

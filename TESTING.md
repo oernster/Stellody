@@ -16,7 +16,7 @@ Every step runs with `venv\Scripts\python.exe` under
 `QT_QPA_PLATFORM=offscreen`, so no window appears; the first failure stops the
 run.
 
-A full run takes about twelve minutes. A run quiet for several minutes is not
+A full run takes about fourteen minutes. A run quiet for several minutes is not
 stuck; add `-v` to a pytest run by hand to watch it move.
 
 ## Reading a result
@@ -28,8 +28,8 @@ the same.
 
 ## Coverage
 
-100% branch coverage over `stellody.domain` and `stellody.application`, set in
-`pyproject.toml` (`--cov-fail-under=100`). Those are the layers reachable with
+Full branch coverage over `stellody.domain` and `stellody.application`, set by
+`--cov-fail-under` in `pyproject.toml`. Those are the layers reachable with
 no filesystem, no clock and no audio device, so every branch can be held
 cheaply. Infrastructure and the interface are tested against real files, a real
 loopback server and a real `QApplication` but are not gated: a floor over code

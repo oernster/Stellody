@@ -104,8 +104,8 @@
       <div class="feat">
         <h3>Your library survives a mistake</h3>
         <p>An unplugged drive or a half finished scan never makes Stellody forget your albums; missing
-        files are flagged, not thrown away. Back up library on the File menu keeps everything it knows
-        in one zip.</p>
+        files are flagged, not thrown away. Back up library on the File menu keeps everything a rescan
+        cannot recover in one zip.</p>
       </div>
     </div>
   </section>
@@ -185,8 +185,9 @@
         <p>Only while you use Radio mode. The Radio Browser directory is sent the country, the filter
         and the page of stations you asked for. Playing a station tells the directory that station's
         identity, which adds one to its public count of plays; that is how it knows what is popular.</p>
-        <p>The station is sent the request for its stream, naming Stellody; its logo is fetched
-        from the address the directory gives. Nothing names you, your library or your machine; like any
+        <p>The station is sent the request for its stream, with a user agent naming Stellody, its
+        version and the project's contact address (the directory is sent the same); its logo is
+        fetched from the address the directory gives. Nothing names you, your library or your machine; like any
         website, a station's server sees that somebody visited.</p>
       </div>
       <div class="feat">
