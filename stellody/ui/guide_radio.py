@@ -48,4 +48,10 @@ def radio_html() -> str:
             "then puts them away. The same entries are under View on the menu "
             "bar.",
         )
+        + "<p>Choose a flag to see that country's stations, the most popular "
+        "first; more arrive as you scroll down. A station shows its logo once "
+        "it has been fetched and its initials until then. Press Enter or "
+        "double click one to play it; Play starts the one highlighted. Space "
+        "plays the station in hand and stops it while it plays. The foot of "
+        "the window names the station with what it says is playing.</p>"
     )

@@ -2,7 +2,9 @@
 
 from __future__ import annotations
 
+import gc
 import sqlite3
+import warnings
 from contextlib import closing
 
 import pytest
@@ -10,7 +12,7 @@ import pytest
 from stellody.domain.radio import Station
 from stellody.domain.radio_library import Favourite, Played, StationHealth
 from stellody.infrastructure import database_schema
-from stellody.infrastructure.radio_rows import SqliteRadioStore
+from stellody.infrastructure.radio_rows import LogoRecordsOnDemand, SqliteRadioStore
 from stellody.infrastructure.store import SqliteLibraryStore
 
 STATION = Station(
@@ -109,3 +111,20 @@ def test_a_logo_record_is_kept(store) -> None:
     assert store.logo(STATION.uuid) is None
     store.set_logo(STATION.uuid, STATION.favicon, "/x/logo.png", 4.0, "held")
     assert store.logo(STATION.uuid) == ("/x/logo.png", "held")
+
+
+def test_records_on_demand_keep_a_logo_and_hold_nothing_open(tmp_path) -> None:
+    """Each call opens and closes its own connection, so none is left open.
+
+    Recorded here rather than by a warnings filter: an unclosed connection
+    warns as it is collected, which a filter turning warnings into errors
+    does not fail a test on (measured with a planted leak).
+    """
+    with warnings.catch_warnings(record=True) as caught:
+        warnings.simplefilter("always", ResourceWarning)
+        records = LogoRecordsOnDemand(str(tmp_path / "library.sqlite3"))
+        assert records.logo(STATION.uuid) is None
+        records.set_logo(STATION.uuid, STATION.favicon, "/x/logo.png", 4.0, "held")
+        assert records.logo(STATION.uuid) == ("/x/logo.png", "held")
+        gc.collect()
+    assert not [w for w in caught if issubclass(w.category, ResourceWarning)]

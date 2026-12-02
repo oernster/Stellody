@@ -12,10 +12,10 @@ import pytest
 from menu_support import entries
 from PySide6.QtCore import QModelIndex
 from PySide6.QtWidgets import QApplication
+from radio_support import StandInRadio
 from recording_player import RecordingPlayer
 from tray_support import RememberingStore, build, laid_out
 
-from stellody.application.radio_playing import RadioStatus
 from stellody.domain.playback import PlaybackState
 from stellody.domain.radio import Station
 from stellody.domain.radio_countries import flag_tiles
@@ -50,29 +50,16 @@ HIDDEN_ENTRIES = {
 LIBRARY_ENTRIES = ("Sort Z to A", "Expand all", "Collapse all")
 
 
-class StandInRadio:
-    """A radio player that records its stops rather than connecting."""
-
-    def __init__(self, station=None, state=StreamState.STOPPED) -> None:
-        self.station = station
-        self.state = state
-        self.stops = 0
-
-    def stop(self) -> None:
-        self.stops += 1
-        self.state = StreamState.STOPPED
-
-    def status(self) -> RadioStatus:
-        return RadioStatus(station=self.station, state=self.state)
-
-
 @pytest.fixture
 def made(application: QApplication):
-    """A window over one album with a stand-in radio, closed afterwards."""
+    """A window over one album with a stand-in radio, closed afterwards.
+
+    The third value is the radio's player, which is what these tests watch.
+    """
     player = RecordingPlayer()
     radio = StandInRadio()
     window = build(RememberingStore(), player, radio=radio)
-    yield window, player, radio
+    yield window, player, radio.player
     window.close()
 
 
@@ -291,15 +278,3 @@ class TestTransport:
         window.leave_radio()
         assert not window.radio_mode
         window.close()
-
-
-def test_space_chooses_nothing_in_radio_mode(made) -> None:
-    """Refused because of the mode: with the mode's answer ignored, it chooses."""
-    window, _, _ = made
-    window.show()
-    window.enter_radio()
-    window._flags.setCurrentIndex(window._flags.model().index(0, 0))
-    window._flags.setFocus()
-    assert window._space.choose(window._flags) is False
-    window._space._quiet = lambda: False
-    assert window._space.choose(window._flags) is True

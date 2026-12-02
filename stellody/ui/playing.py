@@ -133,6 +133,9 @@ class Playing:
         stop rather than to go somewhere else. The press after it starts what
         was picked.
         """
+        if self.radio_mode:
+            self.press_radio_play()
+            return
         chosen = self._model.track_at(self.highlighted())
         elsewhere = chosen is not None and chosen is not self._transport.current
         if self._transport.current is None or (

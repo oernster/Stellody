@@ -22,7 +22,7 @@ from stellody.application.listening import ListeningLog
 from stellody.application.loading import LoadLibrary
 from stellody.application.pictures import Pictures
 from stellody.application.ports import SettingsStore
-from stellody.application.radio_playing import RadioPlayer
+from stellody.application.radio_service import RadioService
 from stellody.application.repairs import Repairs
 from stellody.application.shapes import TrackShapes
 from stellody.application.shopping import Shopping
@@ -54,6 +54,7 @@ from stellody.ui.placing import KeepingPlace
 from stellody.ui.playing import TRANSPORT_POLL_MS, Playing
 from stellody.ui.position_bar import PositionBar
 from stellody.ui.radio_mode import RadioMode
+from stellody.ui.radio_stations import RadioStations
 from stellody.ui.rating import Rating
 from stellody.ui.scanning import Scanning
 from stellody.ui.searching import Searching
@@ -119,6 +120,7 @@ class MainWindow(
     Viewing,
     OpeningAlbums,
     RadioMode,
+    RadioStations,
     Picturing,
     KeepingPlace,
     QMainWindow,
@@ -154,7 +156,7 @@ class MainWindow(
         # reach into infrastructure to ask one: `infrastructure/output.py`
         # answers it and the composition root carries the answer in.
         exclusive_refusal: str = "",
-        radio: RadioPlayer | None = None,
+        radio: RadioService | None = None,
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)

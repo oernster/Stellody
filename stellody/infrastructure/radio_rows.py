@@ -14,6 +14,7 @@ write ahead logging lets it and the window's store share it.
 
 from __future__ import annotations
 
+import contextlib
 import sqlite3
 
 from stellody.domain.radio import TAG_SEPARATOR, Station
@@ -279,3 +280,29 @@ class SqliteRadioStore:
                 "VALUES (?, ?, ?, ?, ?)",
                 (uuid, source_url, local_path, at, status),
             )
+
+
+class LogoRecordsOnDemand:
+    """The logo cache's records, each read or write on a connection of its own.
+
+    Logos are fetched off the interface thread by errands that come and go, so
+    a connection held for the cache would outlive every one of them and be
+    closed by nothing: measured as an unclosed database for each window built.
+    Opening one per call costs a schema check against a database already open
+    elsewhere, which is nothing beside the fetch it records.
+    """
+
+    def __init__(self, database: str) -> None:
+        self._database = database
+
+    def logo(self, uuid: str) -> tuple[str, str] | None:
+        """The logo kept for a station, as (local path, status); None if never."""
+        with contextlib.closing(SqliteRadioStore(self._database)) as store:
+            return store.logo(uuid)
+
+    def set_logo(
+        self, uuid: str, source_url: str, local_path: str, at: float, status: str
+    ) -> None:
+        """Record what fetching a station's logo came to."""
+        with contextlib.closing(SqliteRadioStore(self._database)) as store:
+            store.set_logo(uuid, source_url, local_path, at, status)

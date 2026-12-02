@@ -204,18 +204,18 @@ Each item is settled unless it says it is open.
    that file yet; `application_icon_path` resolves `stellody.ico` for the
    taskbar. It shows in Radio mode only (Oliver's ruling).
 10. **Space does not choose a row in Radio mode** (Oliver's ruling); in Player
-   mode it chooses one exactly as Enter does (`ui/activating.py`). Open
-   (Phase 5): whether Space plays and pauses there, as the plan proposes.
+   mode it chooses one exactly as Enter does (`ui/activating.py`). In Radio
+   mode Space plays the station in hand and stops it while it plays
+   (Oliver's ruling).
 11. **Station logos take Player mode's art sizes** (Oliver's ruling): the same
     `CoverSize` choices on the same cycling button.
 12. **Hidden in Radio mode** (Oliver's ruling): Search, Rescan, Repair and the
     List/Album art toggle; the discovery group in the top tray (its bars,
     Discover and Unanswered artists). **Shown:** the visualiser style button.
-13. **Filter stays in Radio mode; what it narrows is undefined** (Oliver's
-    ruling). Country is not among them: the flags choose it (item 14). Open
-    (Phase 5): a candidate is the plan's other station filters (language,
-    genre, codec, minimum bitrate) behind this button instead of a row above
-    the grid; it is settled with the radio view, not assumed.
+13. **Filter stays in Radio mode and narrows the stations** (Oliver's
+    ruling) by language, genre, codec and minimum bitrate, behind the Filter
+    button rather than a row above the grid. Country is not among them: the
+    flags choose it (item 14).
 14. **Countries by flag** (Oliver's ruling, Phases 4 and 5). In Radio mode
     a button showing `assets/flags/world.png` sits in the top tray directly
     right of the application icon button. Pressing it shows the flags in
@@ -235,9 +235,11 @@ Each item is settled unless it says it is open.
     audio chain plays one source at a time.
 17. **Stellody always opens in Player mode** (Oliver's ruling); the mode is
     not saved between runs.
-18. **No sidebar and no chips in Radio mode** (Oliver's ruling): the flag grid
-    chooses a country; its stations fill the main area as Player mode's grid
-    does.
+18. **Favourites and recently played sit in a sidebar; there are no chips**
+    (Oliver's ruling). The flag grid chooses a country; its stations fill the
+    main area as Player mode's grid does. Favourites follow Safari's model
+    (Oliver's ruling): each shown as its logo and name; reordered by dragging;
+    renamed and removed from a right-click menu.
 19. **The radio-mode button and the way back share one place** (Oliver's
     ruling): directly right of Choose music folder, `radio-mode.png` in
     Player mode and `application-icon.png` in Radio mode; the world button
@@ -251,6 +253,13 @@ Each item is settled unless it says it is open.
 23. **The flags ship at the size album artwork is kept at** (Oliver's
     ruling): `THUMBNAIL_PX` in `infrastructure/artwork.py`, read by
     `art_edge_px()`.
+24. **Phase 5 is stations, now playing, the sidebar and the filter**
+    (Oliver's ruling), built in that order: a country's stations, played
+    through the chain with what they send named along the foot; then the
+    favourites and recent sidebar; then Filter.
+25. **A country's stations arrive as the grid is scrolled** (Oliver's
+    ruling): `PAGE_SIZE` at a time, the next page asked for at the end of the
+    grid.
 
 ## 10. Baseline
 
@@ -579,8 +588,10 @@ whose file names live in `shared/resources.py`.
 - Verified by: `tests/ui/test_radio_mode.py::TestTransport`
 
 **FR-R47 Space in Radio mode**
-- Requirement: While in Radio mode, Space shall not choose a row.
-- Verified by: `tests/ui/test_radio_mode.py::test_space_chooses_nothing_in_radio_mode`
+- Requirement: While in Radio mode, Space over one of the window's views shall
+  not choose a row; it shall play the station in hand, else stop it while it
+  is connected (item 10).
+- Verified by: `tests/ui/test_radio_stations.py::TestSpace`
 
 **FR-R48 Filter until Phase 5**
 - Requirement: While in Radio mode, the Filter button shall be shown disabled
@@ -591,3 +602,61 @@ whose file names live in `shared/resources.py`.
 - Requirement: Every packaged build shall carry `assets/flags/`, each picture
   scaled to the size album artwork is kept at (Oliver's ruling, item 23).
 - Verified by: `tests/test_staging.py`
+
+## 15. A country's stations
+
+Requirements for Phase 5's first step (item 24): choosing a country, its
+stations, playing one and naming it along the foot. The window's half is
+`RadioStations` (`ui/radio_stations.py`) over `RadioService`
+(`application/radio_service.py`), which holds the player, the directory and
+the logos. Every call that waits on the network runs through an
+`ErrandRunner` (`ui/errand_worker.py`), never on the interface thread.
+
+**FR-R50 A country's stations**
+- Requirement: When a flag is chosen, the window shall hide the flags and ask
+  the directory for that country's stations, most popular first, showing
+  each as its logo with its name beneath at the art size.
+- Verified by: `tests/ui/test_radio_stations.py::TestChoosingACountry`
+
+**FR-R51 More as the grid is scrolled**
+- Requirement: When the station grid is scrolled to its end and the last page
+  held `PAGE_SIZE` stations, the window shall ask for the next page and add
+  it (item 25).
+- Verified by: `tests/ui/test_radio_stations.py::TestPaging`
+
+**FR-R52 The country chosen last**
+- Requirement: If a country is chosen while another's search is in flight,
+  then the window shall show only the stations of the country chosen last.
+- Verified by: `tests/ui/test_radio_stations.py::TestChoosingACountry::test_the_country_chosen_last_wins`
+
+**FR-R53 Nothing found**
+- Requirement: If the directory cannot be reached or holds no stations for
+  the country, then the window shall say so along the foot.
+- Verified by: `tests/ui/test_radio_stations.py::TestChoosingACountry`
+
+**FR-R54 Logos as they arrive**
+- Requirement: While a station's logo is not held, the window shall draw its
+  fallback tile (FR-R37), then the logo once it is; fallback tiles follow the
+  appearance.
+- Verified by: `tests/ui/test_radio_stations.py::TestLogos`
+
+**FR-R55 Playing a station**
+- Requirement: When a station is chosen (or Play is pressed with one in hand)
+  the window shall start it off the interface thread, naming it as connecting
+  along the foot until it plays.
+- Verified by: `tests/ui/test_radio_stations.py::TestPlaying`
+
+**FR-R56 A station that will not start**
+- Requirement: If a station cannot be started, then the window shall say so
+  along the foot with the reason it gave.
+- Verified by: `tests/ui/test_radio_stations.py::TestPlaying::test_a_refusal_is_said`
+
+**FR-R57 Stopped while connecting**
+- Requirement: If Stop is pressed (or Player mode entered) while a station is
+  connecting, then the station shall not be heard once it connects.
+- Verified by: `tests/ui/test_radio_stations.py::TestPlaying::test_a_stop_while_connecting_holds`
+
+**FR-R58 Named along the foot**
+- Requirement: While a station plays, the foot shall name it, with what it
+  says is playing when it says; it shall say when the station is reconnecting.
+- Verified by: `tests/ui/test_radio_words.py`

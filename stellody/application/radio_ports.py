@@ -14,6 +14,7 @@ holds no framework.
 
 from __future__ import annotations
 
+import pathlib
 from typing import Protocol
 
 from stellody.domain.playback import OutputReport, OutputRequest, PlaybackError
@@ -97,6 +98,13 @@ class RadioStore(Protocol):
 
     def set_health(self, uuid: str, health: StationHealth) -> None:
         """Keep how the station's recent plays went."""
+
+
+class StationLogos(Protocol):
+    """Each station's logo as a file on disk (RADIO.md FR-R36)."""
+
+    def logo(self, station: Station) -> pathlib.Path | None:
+        """The station's logo file; None where there is none to show."""
 
 
 class StationUnavailableError(PlaybackError):

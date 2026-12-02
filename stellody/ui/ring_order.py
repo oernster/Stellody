@@ -43,6 +43,7 @@ def ring_stops(window) -> tuple[QWidget, ...]:
         *window._album_pane.columns,
         # Radio mode's area takes the library's place, so it is read there.
         window._flags,
+        window._stations,
         window._position_bar.slider,
         *window._bottom_tray.ring_stops(),
     )
@@ -62,4 +63,4 @@ def wire_the_arrows(window) -> tuple[ArrowRing, SpaceChooses]:
     puts a dialog under the arrow rule without it being told. Space answers
     only the window's own views, since a dialog's list spends Space on a tick.
     """
-    return ArrowRing(window), SpaceChooses(window, quiet=lambda: window.radio_mode)
+    return ArrowRing(window), SpaceChooses(window, instead=window.space_in_radio)

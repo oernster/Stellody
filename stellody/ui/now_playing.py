@@ -123,7 +123,10 @@ class NowPlaying:
         # The album goes with it, because the mark is held by handle rather
         # than by the track object: see `playing_mark.py`.
         self._mark.show(self._transport.album, in_hand)
-        self._now_playing.setText(now_playing_line(in_hand))
+        # In Radio mode the library has nothing in hand; the station is named.
+        self._now_playing.setText(
+            self.station_words() if self.radio_mode else now_playing_line(in_hand)
+        )
         self.go_to_playing_action.setEnabled(in_hand is not None)
 
     @Slot()

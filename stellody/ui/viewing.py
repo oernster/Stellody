@@ -188,8 +188,8 @@ class Viewing:
         # A row of sleeves at the new size leaves the pane a different amount.
         self._covers_page.fit_pane()
         self.show_cover_size(size)
-        # Radio mode's flags are drawn at the same size (FR-R45).
-        self.show_flag_size(size)
+        # Radio mode's flags and stations are drawn at the same size (FR-R45).
+        self.show_radio_size(size)
         self._bottom_tray.set_next_cover_size(next_cover_size(size))
         self._settings.set_setting(SETTING_COVER_SIZE, size.name)
 
@@ -250,6 +250,7 @@ class Viewing:
         """Draw the sleeves in the appearance the window is wearing."""
         self._tiles.show_appearance(mode)
         self._album_pane.show_appearance(mode)
+        self.show_station_appearance(mode)
         self._grid.viewport().update()
 
     def _ring_open(self, row: int) -> None:

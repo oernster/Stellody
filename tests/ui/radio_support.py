@@ -1,0 +1,108 @@
+"""A radio that records rather than connects, for the window's radio tests.
+
+Shared by the tests for switching mode and for a country's stations, so both
+drive the window against the same stand-ins: a player that never opens a
+stream, a directory answering pages it was handed and logos it was told of.
+"""
+
+from __future__ import annotations
+
+import pathlib
+import threading
+
+from PySide6.QtWidgets import QApplication
+
+from stellody.application.radio_playing import RadioStatus
+from stellody.application.radio_ports import StationUnavailableError
+from stellody.domain.radio import PAGE_SIZE, Station, StationQuery
+from stellody.domain.streaming import NowPlaying, StreamState
+
+# More rounds than any test chains errands: a search, then a logo per station.
+SETTLE_ROUNDS = 400
+# The longest a held connection waits for its test, so a test that forgets to
+# let go fails in seconds rather than hanging the suite.
+CONNECT_WAIT_S = 5
+
+
+def settled(window) -> None:
+    """Let every radio errand end and its answer reach the window.
+
+    An answer can start the next errand (a page, then its logos one by one),
+    so the three runners are waited on until none is running.
+    """
+    runners = (window._searching, window._fetching_logo, window._starting)
+    for _round in range(SETTLE_ROUNDS):
+        for runner in runners:
+            runner.wait()
+        QApplication.processEvents()
+        if not any(runner.running for runner in runners):
+            return
+    raise AssertionError("the radio errands never settled")
+
+
+def station(number: int, code: str = "GB") -> Station:
+    """One ordinary station of a country, named and addressed by number."""
+    return Station(
+        uuid=f"00000000-0000-0000-0000-{number:012d}",
+        name=f"Station {number}",
+        url=f"http://station.example/{number}",
+        countrycode=code,
+    )
+
+
+def full_page(code: str, first: int = 0) -> tuple[Station, ...]:
+    """A page holding as many stations as a page can."""
+    return tuple(station(first + number, code) for number in range(PAGE_SIZE))
+
+
+class StandInPlayer:
+    """A radio player that records its plays and stops."""
+
+    def __init__(self) -> None:
+        self.station: Station | None = None
+        self.state = StreamState.STOPPED
+        self.now_playing: NowPlaying | None = None
+        self.plays: list[Station] = []
+        self.stops = 0
+        self.refusal = ""
+        # Set by a test that needs a station still connecting when it acts:
+        # `play` waits here, on the errand's thread, until the test sets it.
+        self.connecting: threading.Event | None = None
+
+    def play(self, chosen: Station) -> None:
+        if self.connecting is not None:
+            self.connecting.wait(CONNECT_WAIT_S)
+        self.plays.append(chosen)
+        self.station = chosen
+        if self.refusal:
+            raise StationUnavailableError(self.refusal)
+        self.state = StreamState.LIVE
+
+    def stop(self) -> None:
+        self.stops += 1
+        self.state = StreamState.STOPPED
+
+    def status(self) -> RadioStatus:
+        return RadioStatus(
+            station=self.station, state=self.state, now_playing=self.now_playing
+        )
+
+
+class StandInRadio:
+    """The radio service, answering from pages and logos it was handed."""
+
+    def __init__(self) -> None:
+        self.player = StandInPlayer()
+        self.pages: dict[tuple[str, int], tuple[Station, ...]] = {}
+        self.asked: list[StationQuery] = []
+        self.logos: dict[str, pathlib.Path] = {}
+        self.unreachable = ""
+
+    def stations(self, query: StationQuery) -> tuple[Station, ...]:
+        self.asked.append(query)
+        if self.unreachable:
+            raise OSError(self.unreachable)
+        return self.pages.get((query.countrycode, query.offset), ())
+
+    def logo(self, chosen: Station) -> pathlib.Path | None:
+        return self.logos.get(chosen.uuid)

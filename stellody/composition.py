@@ -24,7 +24,9 @@ from stellody.application.expanding import Expansion
 from stellody.application.listening import ListeningLog
 from stellody.application.loading import LoadLibrary
 from stellody.application.pictures import Pictures
+from stellody.application.radio_directory import RadioDirectory
 from stellody.application.radio_playing import RadioPlayer
+from stellody.application.radio_service import RadioService
 from stellody.application.repairs import Repairs
 from stellody.application.scan import ScanLibrary
 from stellody.application.shapes import TrackShapes
@@ -56,20 +58,28 @@ from stellody.infrastructure.dropouts import DropoutWatch
 from stellody.infrastructure.fetching import Fetcher
 from stellody.infrastructure.held_memory import FileCatalogueMemory, warm_memory
 from stellody.infrastructure.live_reader import LiveStations
+from stellody.infrastructure.logo_cache import LOGO_CAP_BYTES, LogoCache
 from stellody.infrastructure.opening import open_store
 from stellody.infrastructure.output_devices import OutputDevices
 from stellody.infrastructure.paths import (
     art_cache_dir,
     data_location,
     database_path,
+    radio_logo_dir,
     shape_cache_dir,
 )
 from stellody.infrastructure.probe import AudioProbe
+from stellody.infrastructure.radio_browser import (
+    QtMirrorRecords,
+    RadioBrowserTransport,
+    shuffled,
+)
+from stellody.infrastructure.radio_rows import LogoRecordsOnDemand
 from stellody.infrastructure.resting import resting
 from stellody.infrastructure.shop_file import FileShopBook, FileShopList
 from stellody.infrastructure.similarity import ListenBrainz
 from stellody.infrastructure.startup_log import clear, report_failure
-from stellody.infrastructure.station_stream import connect
+from stellody.infrastructure.station_stream import connect, fetch_logo
 from stellody.infrastructure.store import SqliteLibraryStore
 from stellody.infrastructure.textfile import SidecarTextReader
 from stellody.infrastructure.unwinding import left_with
@@ -106,6 +116,25 @@ def scan_session(database: str):
         return scanner, store
 
     return open_session
+
+
+def radio_service(engine: WasapiPlayback, database: str) -> RadioService:
+    """Radio mode's player, directory and logos over the library's engine.
+
+    The logos' records open a connection for each call, since they are
+    fetched by errands off the interface thread that come and go (RADIO.md 15).
+    """
+    directory = RadioDirectory(
+        RadioBrowserTransport(), QtMirrorRecords(), time.monotonic, shuffled
+    )
+    logos = LogoCache(
+        lambda address: fetch_logo(address, LOGO_CAP_BYTES),
+        LogoRecordsOnDemand(database),
+        radio_logo_dir(),
+        time.time,
+    )
+    player = RadioPlayer(engine, LiveStations(connect), directory.count_play)
+    return RadioService(player=player, directory=directory, logos=logos)
 
 
 def build_window(
@@ -158,7 +187,7 @@ def build_window(
         loader=LoadLibrary(store),
         # FR-O21: what the system's own mixer does to the music.
         transport=Transport(engine, system_volume=output.system_volume),
-        radio=RadioPlayer(engine, LiveStations(connect)),
+        radio=radio_service(engine, store.database),
         settings=store,
         # The platform question is asked HERE, where infrastructure may be
         # reached; the answer then travels as a value the window can show.

@@ -14,8 +14,8 @@ What Radio mode hides is named once, in `_player_only` and
 come to disagree about whether they are there (FR-R41). Each is shown again
 on the way back, except the search box, which comes back only if it was open.
 
-Radio mode's area holds the flags; from Phase 5 it holds a country's stations
-too. Until then the stations' page stands empty.
+Radio mode's area holds the flags and a country's stations, one at a time;
+the stations are `radio_stations.py`'s.
 """
 
 from __future__ import annotations
@@ -26,9 +26,7 @@ from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QAction
 from PySide6.QtWidgets import QMenu, QStackedWidget, QWidget
 
-from stellody.application.radio_playing import RadioPlayer
-from stellody.domain.streaming import StreamState
-from stellody.ui.covering import CoverSize
+from stellody.application.radio_service import RadioService
 from stellody.ui.flag_grid import FlagGrid
 from stellody.ui.menus import menu_action
 from stellody.ui.mode_buttons import (
@@ -58,18 +56,17 @@ def _stack(parent: QWidget, *pages: QWidget) -> QStackedWidget:
 class RadioMode:
     """The window's half of moving between the library and the radio."""
 
-    def start_radio_mode(self, library: QWidget, radio: RadioPlayer | None) -> QWidget:
+    def start_radio_mode(self, library: QWidget, radio: RadioService | None) -> QWidget:
         """Put the library beside Radio mode's area; give back the holder.
 
-        A window given no radio player still switches mode; it simply has no
-        station to stop, which is what every test about something else wants.
+        A window given no radio still switches mode; it simply has no station
+        to find or stop, which is what every test about something else wants.
         """
         self._radio = radio
         self._in_radio = False
         self._left_behind = LeftBehind()
         self._flags = FlagGrid(self)
-        self._stations_page = QWidget(self)
-        self._stations_page.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        self._stations_page = self.start_radio_stations()
         self._radio_area = _stack(self, self._stations_page, self._flags)
         self._library_page = library
         self._mode_area = _stack(self, library, self._radio_area)
@@ -135,14 +132,11 @@ class RadioMode:
         self._tray.modes.show_flags(showing)
         self._countries_action.setChecked(showing)
 
-    def show_flag_size(self, size: CoverSize) -> None:
-        """Draw the flags at the art size the strip offers (FR-R45)."""
-        self._flags.show_size(int(size))
-
     def stop_station(self) -> None:
-        """Disconnect the station in hand, where there is a radio to ask."""
+        """Disconnect the station in hand; hold one still connecting (FR-R57)."""
+        self.hold_station()
         if self._radio is not None:
-            self._radio.stop()
+            self._radio.player.stop()
 
     def offer_transport(self, loaded: bool, playing: bool, can_start: bool) -> None:
         """Offer what the mode in force can do: the library's, else the radio's.
@@ -153,17 +147,11 @@ class RadioMode:
         if not self._in_radio:
             self._tray.set_transport_enabled(loaded, playing, can_start)
             return
-        live = self._station_live()
-        held = self._radio is not None and self._radio.station is not None
+        live = self.radio_live()
+        held = self.station_in_hand() is not None
         self._tray.set_transport_enabled(
             loaded=False, playing=live, can_start=held and not live
         )
-
-    def _station_live(self) -> bool:
-        """Whether a station is connected or trying to be."""
-        if self._radio is None:
-            return False
-        return self._radio.status().state is not StreamState.STOPPED
 
     def _show_furniture(self) -> None:
         """Show what the mode in force offers; hide what it does not."""

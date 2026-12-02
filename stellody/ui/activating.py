@@ -38,12 +38,13 @@ class SpaceChooses(QObject):
     def __init__(
         self,
         parent: QObject | None = None,
-        quiet: Callable[[], bool] = lambda: False,
+        instead: Callable[[], bool] = lambda: False,
     ) -> None:
         super().__init__(parent)
-        # Asked on every press: while it answers True, Space chooses nothing.
-        # Radio mode is the case (Oliver's ruling, RADIO.md item 10).
-        self._quiet = quiet
+        # Asked first on every press over a view: True when the window spent
+        # Space itself, so no row is chosen. Radio mode is the case, where it
+        # plays or stops the station in hand (Oliver's ruling, RADIO.md 10).
+        self._instead = instead
         application = QApplication.instance()
         if application is not None:
             application.installEventFilter(self)
@@ -74,12 +75,14 @@ class SpaceChooses(QObject):
         an Enter does not, so answering there broke ticking from the keyboard
         (FR-S15). Reproduced on 2026-09-16; no dialog opens a row on Enter.
         """
-        if not isinstance(view, QAbstractItemView) or self._quiet():
+        if not isinstance(view, QAbstractItemView):
             return False
         if view.window() is not self.parent():
             return False
         if not holds_the_focus(view):
             return False
+        if self._instead():
+            return True
         if not view.currentIndex().isValid():
             return False
         for kind in (QEvent.Type.KeyPress, QEvent.Type.KeyRelease):
