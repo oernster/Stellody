@@ -21,6 +21,8 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 
+from stellody.domain.radio import MIRROR_FAMILY
+
 SECURE_SCHEME = "https"
 # The scheme a service may name its own addresses with, never one to go to.
 PLAIN_SCHEME = "http"
@@ -73,3 +75,6 @@ COVER_REACH = Reach(
     hosts=frozenset({MUSICBRAINZ_HOST, COVER_ART_HOST}),
     families=frozenset({ARCHIVE_HOST}),
 )
+# The radio directory's mirrors, each a host under one family; the family's
+# name lives with the directory's other rules in `domain/radio.py`.
+RADIO_DIRECTORY_REACH = Reach(hosts=frozenset(), families=frozenset({MIRROR_FAMILY}))

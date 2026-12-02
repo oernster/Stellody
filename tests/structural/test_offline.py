@@ -1,13 +1,14 @@
 """The second safety invariant: Stellody opens no connection behind your back.
 
 A local-first player that quietly talks to the internet is not local-first,
-whatever its README says. Exactly four modules may hold the machinery to open a
+whatever its README says. Exactly five modules may hold the machinery to open a
 connection and each is named here with what it is for: cover art when a
 listener asks for a picture, the update check asking GitHub whether a newer
 Stellody has been published, the fetching module a discovery run asks two
-catalogues through, then the channel a second launch speaks to the copy already
-running over, which never leaves the machine. Nothing on the scan path, the
-draw path or the playback path may hold that machinery.
+catalogues through, the radio directory a listener searches for stations, then
+the channel a second launch speaks to the copy already running over, which
+never leaves the machine. Nothing on the scan path or the draw path may hold
+that machinery; nor may the playback path.
 
 Each addition is a change worth reading as such. The update check was added
 deliberately, with the count in this file being what had to be edited to allow
@@ -36,6 +37,7 @@ from __future__ import annotations
 
 import ast
 
+import pytest
 from conftest import REPO_ROOT, package_modules, parsed, relative
 
 # The modules permitted to open a connection, each with what it is for. The
@@ -55,6 +57,12 @@ NETWORK_PERMITTED = frozenset(
         # compilations are included, held compilation titles with their series
         # stems; plus the application's own user agent. Nothing about the machine.
         "stellody/infrastructure/fetching.py",
+        # The Radio Browser directory, asked when a listener searches for
+        # stations, lists what a search can be narrowed by, starts a station
+        # or votes for one (Oliver's ruling, RADIO.md section 9). It sends the
+        # search terms or a station's identity plus the user agent; it reads
+        # the DNS record naming the directory's mirrors.
+        "stellody/infrastructure/radio_browser.py",
         # The channel a second launch tells the running copy to show itself
         # over. A named pipe on Windows, a socket file the system owns
         # elsewhere: it is addressed by name rather than by host and reaches
@@ -155,14 +163,18 @@ def test_the_permitted_module_is_one_that_exists() -> None:
     )
 
 
-def test_the_search_is_reached_only_through_its_port() -> None:
+@pytest.mark.parametrize(
+    "client",
+    ["stellody.infrastructure.cover_search", "stellody.infrastructure.radio_browser"],
+)
+def test_the_search_is_reached_only_through_its_port(client: str) -> None:
     """Nothing imports the client directly except the composition root.
 
     The port is what everything else holds, so a module cannot come to depend
-    on the archive being MusicBrainz; nor can a test come to depend on a
-    connection: standing in front of a Protocol needs no network at all.
+    on the archive being MusicBrainz or on the directory being Radio Browser;
+    nor can a test come to depend on a connection: standing in front of a
+    Protocol needs no network at all.
     """
-    client = "stellody.infrastructure.cover_search"
     allowed = {"stellody/composition.py"}
     offenders = []
     for path in package_modules():
@@ -172,7 +184,11 @@ def test_the_search_is_reached_only_through_its_port() -> None:
         for node in ast.walk(parsed(path)):
             module = getattr(node, "module", None)
             names = [alias.name for alias in getattr(node, "names", [])]
-            if module == client or client in names:
+            # `from stellody.infrastructure import cover_search` names the
+            # client across both halves, so they are rejoined, as
+            # `_network_imports` does; matching either half alone let it by.
+            joined = [f"{module}.{name}" for name in names] if module else []
+            if module == client or client in names or client in joined:
                 offenders.append(where)
                 break
     assert not offenders, f"these reach past the port to the client: {offenders}"

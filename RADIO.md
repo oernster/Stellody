@@ -186,30 +186,34 @@ Each item is settled unless it says it is open.
    from the directory, a favourite or a station the listener added is opened.
 4. **PyAV joins the offline guard** (Oliver's ruling): `NETWORK_LIBRARIES` in
    `tests/structural/test_offline.py` omits `av`, while `av.open(url)` was
-   measured reaching a server. Phase 1 adds it, so a URL reaches PyAV only in
-   the stream reader.
+   measured reaching a server. Added in Phase 2 with the stream reader, so a
+   URL reaches PyAV only there; Phase 1 opens nothing through PyAV.
 5. **Invariant 17** builds the discovery user agent from the name, the version
    and one fixed contact address; the plan's user agent fits that shape.
 6. **A separate `radio.db`** needs a writer in invariant 2's list and a place
    in backups; the alternative is new tables in the library database through
-   `database_schema.py` (Phase 3).
+   `database_schema.py`. Open (Phase 3).
 7. **No exclusive output in Radio mode** (Oliver's ruling): its button, its
    Sound menu entry and its guide text are hidden there. Player mode keeps
    exclusive output as it is (`follow_song` in `ui/switches.py`).
 8. **The way back to Player mode is `assets/application-icon.png`** (Oliver's
    ruling), a tray button rather than the title bar's icon. No getter names
    that file yet; `application_icon_path` resolves `stellody.ico` for the
-   taskbar. Open: whether the button also shows in Player mode, where it has
-   nothing to do (Phase 4).
-9. **Space chooses a row** rather than playing or pausing. Open (Phase 5).
+   taskbar. It shows in Radio mode only (Oliver's ruling).
+9. **Space does not choose a row in Radio mode** (Oliver's ruling); in Player
+   mode it chooses one exactly as Enter does (`ui/activating.py`). Open
+   (Phase 5): whether Space plays and pauses there, as the plan proposes.
 10. **Station logos take Player mode's art sizes** (Oliver's ruling): the same
     `CoverSize` choices on the same cycling button.
 11. **Hidden in Radio mode** (Oliver's ruling): Search, Rescan, Repair and the
-    List/Album art toggle. **Shown:** the visualiser style button. Open
-    (Phase 4): the Filter button, which here opens the genre dialog rather
-    than a box; the discovery group in the top tray, which the plan proposes
-    hiding.
-12. **Coverage:** the plan asks for 85% on radio code outside the interface;
+    List/Album art toggle; the discovery group in the top tray (its bars,
+    Discover and Unanswered artists). **Shown:** the visualiser style button.
+12. **Filter stays in Radio mode; what it narrows is undefined** (Oliver's
+    ruling). Open (Phase 5): a candidate is the plan's station filters
+    (country, language, genre, codec, minimum bitrate) behind this button
+    instead of a row above the grid; it is settled with the radio view, not
+    assumed.
+13. **Coverage:** the plan asks for 85% on radio code outside the interface;
     the existing gate already holds domain and application at 100% branch,
     which radio code there inherits.
 
@@ -218,3 +222,112 @@ Each item is settled unless it says it is open.
 `gate.ps1` is green before any radio code: black, flake8 and ruff clean, the
 whole suite passing with one test skipped, domain and application at 100%
 branch coverage. Every later phase is held to that.
+
+## 11. The directory client
+
+Requirements for asking the Radio Browser directory. EARS form; each names its
+test. The directory is `RadioDirectory` (`application/radio_directory.py`); it
+asks through the `DirectoryTransport` and `MirrorRecords` ports
+(`application/radio_ports.py`), which `infrastructure/radio_browser.py`
+satisfies. Constants named here live in `domain/radio.py` unless said.
+
+**FR-R1 Mirrors from the service record**
+- Requirement: When the directory needs a server and holds no current list,
+  the directory shall ask the `MIRROR_SERVICE` record and keep each target
+  inside `MIRROR_FAMILY`.
+- Verified by: `tests/application/test_radio_directory.py::TestFindingMirrors::test_the_service_record_names_the_mirrors`
+
+**FR-R2 The server list when the record fails**
+- Requirement: If the service record answers no target inside
+  `MIRROR_FAMILY`, then the directory shall read the mirrors from
+  `SERVERS_PATH` on `ALL_MIRRORS_HOST`.
+- Verified by: `tests/application/test_radio_directory.py::TestFindingMirrors::test_a_silent_record_falls_back_to_the_server_list`
+
+**FR-R3 The built-in mirrors when both fail**
+- Requirement: If neither the record nor the server list names a mirror, then
+  the directory shall use `FALLBACK_MIRRORS`.
+- Verified by: `tests/application/test_radio_directory.py::TestFindingMirrors::test_both_failing_falls_back_to_the_built_in_mirrors`
+
+**FR-R4 Mirrors in a random order**
+- Requirement: The directory shall try the mirrors in the order its injected
+  shuffle gives them.
+- Verified by: `tests/application/test_radio_directory.py::TestFindingMirrors::test_the_mirrors_are_tried_in_the_shuffled_order`
+
+**FR-R5 Failing over**
+- Requirement: If a request to a mirror fails, then the directory shall ask
+  the next mirror; it shall keep asking the mirror that answered.
+- Verified by: `tests/application/test_radio_directory.py::TestFailingOver`
+
+**FR-R6 No mirror answering**
+- Requirement: If every mirror fails a request, then the directory shall raise
+  `DirectoryUnreachableError` and find the mirrors again at the next request.
+- Verified by: `tests/application/test_radio_directory.py::TestFailingOver::test_every_mirror_failing_is_unreachable`, `tests/application/test_radio_directory.py::TestFailingOver::test_every_mirror_failing_sends_the_next_ask_to_find_them_again`
+
+**FR-R7 The mirror list is kept for a day**
+- Requirement: The directory shall keep a mirror list for `MIRROR_LIST_KEEP_S`
+  from when it was found, then find it again.
+- Verified by: `tests/application/test_radio_directory.py::TestFindingMirrors::test_the_list_is_found_again_after_a_day`
+
+**FR-R8 Who is asking**
+- Requirement: The transport shall send `USER_AGENT` from
+  `infrastructure/courtesy.py` with every request; no other user agent.
+- Verified by: `tests/infrastructure/test_radio_browser.py::test_every_request_names_stellody`, `tests/structural/test_user_agent.py::test_the_radio_client_sends_that_agent_and_no_other`
+
+**FR-R9 Searching**
+- Requirement: When a search is asked, the directory shall request
+  `SEARCH_PATH` with the query's name, country code, language, tags, codec,
+  minimum bitrate, order, direction, `PAGE_SIZE` and offset, hiding broken
+  stations unless the query says otherwise.
+- Verified by: `tests/domain/test_radio.py::TestTheQuery`, `tests/application/test_radio_directory.py::TestSearching`
+
+**FR-R10 Reading a station**
+- Requirement: The directory shall take a station's stream address from
+  `url_resolved`, else `url`; it shall drop an entry with no uuid, no name or
+  no http or https address.
+- Verified by: `tests/domain/test_radio.py::TestReadingAStation`
+
+**FR-R11 A search answered once in ten minutes**
+- Requirement: While an identical search was answered within
+  `SEARCH_KEEP_S`, the directory shall answer it from memory.
+- Verified by: `tests/application/test_radio_directory.py::TestSearching::test_a_repeated_search_is_answered_from_memory`
+
+**FR-R12 Facets**
+- Requirement: When the countries, languages, tags or codecs are asked, the
+  directory shall request that list once per `FACET_KEEP_S`.
+- Verified by: `tests/domain/test_radio.py::TestFacets`, `tests/application/test_radio_directory.py::TestFacets`
+
+**FR-R13 Counting a play**
+- Requirement: When a play is counted, the directory shall request
+  `CLICK_PATH` for that station once; if no mirror answers, then it shall
+  report False rather than raise.
+- Verified by: `tests/application/test_radio_directory.py::TestCountingAndVoting`
+
+**FR-R14 Voting**
+- Requirement: When a vote is cast, the directory shall answer with whether
+  the directory accepted it and the directory's own message.
+- Verified by: `tests/domain/test_radio.py::TestVoting`, `tests/application/test_radio_directory.py::TestCountingAndVoting`
+
+**FR-R15 A station identity is checked first**
+- Requirement: If a station identity is not in UUID form, then the directory
+  shall refuse it before any request.
+- Verified by: `tests/application/test_radio_directory.py::TestCountingAndVoting::test_a_malformed_identity_is_refused_unasked`
+
+**FR-R16 Where the client may go**
+- Requirement: The transport shall request only https addresses inside
+  `MIRROR_FAMILY`; it shall refuse any other address and any redirect leaving
+  it.
+- Verified by: `tests/infrastructure/test_radio_browser.py::TestWhereItMayGo`
+
+**NFR-R-PRIV-001 What a request carries.** Only what the listener asked: the
+search terms, the facet kind or a station's identity, plus the user agent.
+Nothing about the library or the machine.
+
+The directory never asks on a timer; it asks only when called.
+`tools/radio_search.py` asks the live directory by hand and is never run by
+the suite; `--check-fallbacks` asks each of `FALLBACK_MIRRORS` in turn.
+
+Measured with it: the service record and the server list each name one
+mirror, `de1`. Of `FALLBACK_MIRRORS`, only `de1` answers; `nl1` and `at1` no
+longer resolve. The service record was read on the main thread under a
+`QCoreApplication`; a lookup from a worker thread inside the application is
+not yet measured (Phase 5).

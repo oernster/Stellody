@@ -47,7 +47,7 @@ CREDITS = (
 # 2026-09-07: core data is CC0, while supplementary data, which is what the
 # genres asked for here are, is CC BY-NC-SA 3.0 and asks for credit by name.
 # That is the whole reason this section exists rather than a line in the list
-# above. No licence is stated for the other two: their pages do not give one
+# above. No licence is stated for the others: their pages do not give one
 # plainly, so nothing is claimed. A licence invented for a credits box is
 # worse than no licence at all.
 SOURCES = (
@@ -65,6 +65,11 @@ SOURCES = (
         "Cover Art Archive",
         "a MusicBrainz and Internet Archive project",
         "album artwork, where you ask for it",
+    ),
+    (
+        "Radio Browser",
+        "a community directory of internet radio stations",
+        "which stations there are and where each one streams from",
     ),
 )
 

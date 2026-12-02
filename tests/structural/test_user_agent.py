@@ -15,6 +15,7 @@ from conftest import PACKAGE_ROOT, parsed
 
 COURTESY = PACKAGE_ROOT / "infrastructure" / "courtesy.py"
 FETCHING = PACKAGE_ROOT / "infrastructure" / "fetching.py"
+RADIO_CLIENT = PACKAGE_ROOT / "infrastructure" / "radio_browser.py"
 VERSION_MODULE = "stellody.shared.version"
 COURTESY_MODULE = "stellody.infrastructure.courtesy"
 # Everything the agent may be made of: the application's name, its version and
@@ -85,4 +86,23 @@ def test_the_fetcher_sends_that_agent_and_no_other() -> None:
     ]
     assert len(agents) == 1
     assert _names_in(agents[0].args[1]) == {"USER_AGENT"}
+    assert "USER_AGENT" in _imported_from(tree, COURTESY_MODULE)
+
+
+def test_the_radio_client_sends_that_agent_and_no_other() -> None:
+    """FR-R8: one agent header in the radio client, set from the one constant.
+
+    The client builds a urllib request, so the header is a key in the
+    headers it is handed rather than a call; the rule is the fetcher's.
+    """
+    tree = parsed(RADIO_CLIENT)
+    agents = [
+        value
+        for node in ast.walk(tree)
+        if isinstance(node, ast.Dict)
+        for key, value in zip(node.keys, node.values)
+        if isinstance(key, ast.Constant) and key.value == AGENT_HEADER.decode()
+    ]
+    assert len(agents) == 1
+    assert _names_in(agents[0]) == {"USER_AGENT"}
     assert "USER_AGENT" in _imported_from(tree, COURTESY_MODULE)

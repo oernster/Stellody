@@ -9,6 +9,7 @@ import pytest
 from PySide6.QtWidgets import QApplication, QTextBrowser
 
 from stellody.infrastructure import catalogue, cover_search, similarity
+from stellody.infrastructure.reach import RADIO_DIRECTORY_REACH
 from stellody.shared import version
 from stellody.shared.version import (
     APP_AUTHOR,
@@ -151,6 +152,9 @@ def test_about_credits_every_service_the_application_asks_anything_of() -> None:
         for name, url in vars(module).items()
         if name.endswith("_URL") and isinstance(url, str)
     }
+    # The radio directory names no fixed address, only the family its
+    # mirrors belong to; that family is what it reaches.
+    hosts |= RADIO_DIRECTORY_REACH.families
     assert hosts, "the clients name no hosts, so this test would prove nothing"
     body = about_html()
     named = " ".join(name for name, _terms, _purpose in SOURCES)
@@ -158,7 +162,7 @@ def test_about_credits_every_service_the_application_asks_anything_of() -> None:
         # musicbrainz.org and labs.api.listenbrainz.org both reduce to the
         # project's own name, which is what a person is owed rather than a
         # domain: coverartarchive.org is the Cover Art Archive.
-        project = host.split(".")[-2]
+        project = host.split(".")[-2].replace("-", "")
         assert project.lower() in named.lower().replace(" ", ""), host
     for name, terms, purpose in SOURCES:
         assert name in body
