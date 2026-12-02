@@ -41,7 +41,9 @@ def ring_stops(window) -> tuple[QWidget, ...]:
         window._grid,
         window._album_pane.album_stars,
         *window._album_pane.columns,
-        # Radio mode's area takes the library's place, so it is read there.
+        # Radio mode's area takes the library's place, so it is read there:
+        # the sidebar at its left first, then the flags or the stations.
+        *window._sidebar.lists(),
         window._flags,
         window._stations,
         window._position_bar.slider,

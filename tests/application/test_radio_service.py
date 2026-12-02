@@ -31,12 +31,12 @@ class HeldLogos:
 
 def test_stations_are_the_directorys_answer() -> None:
     directory = AskedDirectory()
-    service = RadioService(player=None, directory=directory, logos=HeldLogos())
+    service = RadioService(None, directory, HeldLogos(), library=None)
     query = StationQuery(countrycode="GB")
     assert service.stations(query) == (STATION,)
     assert directory.asked == [query]
 
 
 def test_a_logo_is_the_caches_answer() -> None:
-    service = RadioService(player=None, directory=AskedDirectory(), logos=HeldLogos())
+    service = RadioService(None, AskedDirectory(), HeldLogos(), library=None)
     assert service.logo(STATION) == LOGO

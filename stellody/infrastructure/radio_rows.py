@@ -9,7 +9,8 @@ Each table is prefixed `radio_`, so nothing here can be mistaken for the
 library's own. The music files are never involved.
 
 `SqliteRadioStore` opens its own connection to the file, as the scan does:
-write ahead logging lets it and the window's store share it.
+write ahead logging lets it and the window's store share it. The window's own
+radio store borrows the library store's connection instead (`sharing`).
 """
 
 from __future__ import annotations
@@ -120,6 +121,20 @@ class SqliteRadioStore:
             self._connection.close()
             raise
 
+    @classmethod
+    def sharing(cls, connection: sqlite3.Connection) -> SqliteRadioStore:
+        """A store over a connection its opener keeps and closes; never close it.
+
+        The window's favourites and history are read and written on the
+        interface thread, where the library store's connection already is, so
+        they borrow it rather than hold a second one nothing would close. That
+        connection refuses any other thread, which keeps them there.
+        """
+        store = cls.__new__(cls)
+        store._connection = connection
+        ensure_tables(connection)
+        return store
+
     def close(self) -> None:
         """Release the database handle."""
         self._connection.close()
@@ -210,6 +225,15 @@ class SqliteRadioStore:
                 "INSERT INTO radio_history (uuid, played_at, duration_s) "
                 "VALUES (?, ?, ?)",
                 (played.uuid, played.played_at, played.duration_s),
+            )
+
+    def finish_play(self, played: Played) -> None:
+        """Keep how long the play begun at `played.played_at` lasted."""
+        with self._connection:
+            self._connection.execute(
+                "UPDATE radio_history SET duration_s = ? "
+                "WHERE uuid = ? AND played_at = ?",
+                (played.duration_s, played.uuid, played.played_at),
             )
 
     def plays(self) -> tuple[Played, ...]:

@@ -3,16 +3,11 @@
 from __future__ import annotations
 
 import pytest
+from radio_memory import Clock, MemoryStore
 
 from stellody.application.radio_library import RadioLibrary
 from stellody.domain.radio import Station, is_station_uuid
-from stellody.domain.radio_library import (
-    OFFLINE_AFTER_FAILURES,
-    Favourite,
-    Played,
-    StationHealth,
-    custom_station,
-)
+from stellody.domain.radio_library import OFFLINE_AFTER_FAILURES, Played
 
 JAZZ = Station(
     uuid="96062a7b-0601-11e8-ae97-52543be04c81",
@@ -23,74 +18,6 @@ JAZZ = Station(
 TALK = Station(
     uuid="11111111-2222-3333-4444-555555555555", name="Talk", url="http://t/"
 )
-
-
-class MemoryStore:
-    """A RadioStore held in dictionaries."""
-
-    def __init__(self) -> None:
-        self.stations: dict[str, Station] = {}
-        self.kept: dict[str, Favourite] = {}
-        self.played: list[Played] = []
-        self.own: dict[int, Station] = {}
-        self.healths: dict[str, StationHealth] = {}
-
-    def save_station(self, station, seen_at):
-        self.stations[station.uuid] = station
-
-    def station(self, uuid):
-        return self.stations.get(uuid)
-
-    def station_by_address(self, url):
-        return next(
-            (s for s in self.stations.values() if url in (s.url, s.url_resolved)),
-            None,
-        )
-
-    def favourites(self):
-        return tuple(sorted(self.kept.values(), key=lambda f: (f.order, f.added_at)))
-
-    def put_favourite(self, favourite):
-        self.kept[favourite.station.uuid] = favourite
-
-    def remove_favourite(self, uuid):
-        self.kept.pop(uuid, None)
-
-    def record_play(self, played):
-        self.played.append(played)
-
-    def plays(self):
-        return tuple(self.played)
-
-    def add_custom(self, name, url, added_at):
-        number = len(self.own) + 1
-        station = custom_station(number, name, url)
-        self.own[number] = station
-        self.stations[station.uuid] = station
-        return station
-
-    def customs(self):
-        return tuple(self.own.values())
-
-    def remove_custom(self, uuid, number):
-        self.own.pop(number, None)
-        self.stations.pop(uuid, None)
-        self.kept.pop(uuid, None)
-
-    def health(self, uuid):
-        return self.healths.get(uuid, StationHealth())
-
-    def set_health(self, uuid, health):
-        self.healths[uuid] = health
-
-
-class Clock:
-    def __init__(self) -> None:
-        self.now = 100.0
-
-    def __call__(self) -> float:
-        self.now += 1.0
-        return self.now
 
 
 @pytest.fixture
@@ -131,9 +58,39 @@ class TestFavourites:
             "Mine",
         ]
 
+    def test_a_dropped_station_is_kept_where_it_lands(self, library) -> None:
+        """FR-R61: a new one goes in at the row; a held one moves there."""
+        library.add_favourite(JAZZ)
+        library.add_favourite(TALK)
+        mine = library.add_custom("Mine", "https://me.example/")
+        library.place_favourite(mine, 1)
+        assert [f.station.name for f in library.favourites()] == [
+            "Jazz FM",
+            "Mine",
+            "Talk",
+        ]
+        library.place_favourite(JAZZ, 3)
+        assert [f.station.name for f in library.favourites()] == [
+            "Mine",
+            "Talk",
+            "Jazz FM",
+        ]
+
 
 class TestHistory:
-    """FR-R32."""
+    """FR-R32 and FR-R64."""
+
+    def test_a_play_is_recent_as_it_begins_and_kept_with_its_length(self) -> None:
+        store, clock = MemoryStore(), Clock()
+        library = RadioLibrary(store, clock)
+        started = library.begin_play(JAZZ)
+        assert library.recent_stations() == (JAZZ,)
+        assert store.plays() == (Played(JAZZ.uuid, started.played_at, 0.0),)
+        clock.now += 60.0
+        library.end_play(started)
+        (kept,) = store.plays()
+        assert kept.played_at == started.played_at
+        assert kept.duration_s == clock.now - started.played_at
 
     def test_recent_stations_come_newest_first_once_each(self, library) -> None:
         library.record_play(JAZZ, started_at=1.0, duration_s=30.0)

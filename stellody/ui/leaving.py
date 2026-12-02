@@ -81,6 +81,10 @@ class Leaving:
         self._transport_timer.stop()
         self._note("stopping the transport")
         self._transport.stop()
+        # The radio plays through the same engine; stopping it here as well
+        # keeps how long the station in hand was heard (RADIO.md FR-R64).
+        self._note("stopping the radio")
+        self.stop_station()
         self._note("waiting for the scan runner")
         self._runner.wait()
         # A close is a cancel expressed differently, so a discovery run is told

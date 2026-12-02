@@ -1,8 +1,9 @@
 """A radio that records rather than connects, for the window's radio tests.
 
-Shared by the tests for switching mode and for a country's stations, so both
-drive the window against the same stand-ins: a player that never opens a
-stream, a directory answering pages it was handed and logos it was told of.
+Shared by the tests for switching mode, a country's stations and the sidebar,
+so all drive the window against the same stand-ins: a player that never opens
+a stream, a directory answering pages it was handed, logos it was told of and
+the real library over a store held in memory.
 """
 
 from __future__ import annotations
@@ -11,7 +12,9 @@ import pathlib
 import threading
 
 from PySide6.QtWidgets import QApplication
+from radio_memory import Clock, MemoryStore
 
+from stellody.application.radio_library import RadioLibrary
 from stellody.application.radio_playing import RadioStatus
 from stellody.application.radio_ports import StationUnavailableError
 from stellody.domain.radio import PAGE_SIZE, Station, StationQuery
@@ -93,9 +96,13 @@ class StandInRadio:
 
     def __init__(self) -> None:
         self.player = StandInPlayer()
+        self.clock = Clock()
+        self.store = MemoryStore()
+        self.library = RadioLibrary(self.store, self.clock)
         self.pages: dict[tuple[str, int], tuple[Station, ...]] = {}
         self.asked: list[StationQuery] = []
         self.logos: dict[str, pathlib.Path] = {}
+        self.logos_asked: list[str] = []
         self.unreachable = ""
 
     def stations(self, query: StationQuery) -> tuple[Station, ...]:
@@ -105,4 +112,5 @@ class StandInRadio:
         return self.pages.get((query.countrycode, query.offset), ())
 
     def logo(self, chosen: Station) -> pathlib.Path | None:
+        self.logos_asked.append(chosen.uuid)
         return self.logos.get(chosen.uuid)

@@ -25,6 +25,7 @@ from stellody.application.listening import ListeningLog
 from stellody.application.loading import LoadLibrary
 from stellody.application.pictures import Pictures
 from stellody.application.radio_directory import RadioDirectory
+from stellody.application.radio_library import RadioLibrary
 from stellody.application.radio_playing import RadioPlayer
 from stellody.application.radio_service import RadioService
 from stellody.application.repairs import Repairs
@@ -118,12 +119,13 @@ def scan_session(database: str):
     return open_session
 
 
-def radio_service(engine: WasapiPlayback, database: str) -> RadioService:
-    """Radio mode's player, directory and logos over the library's engine.
+def radio_service(engine: WasapiPlayback, store: SqliteLibraryStore) -> RadioService:
+    """Radio mode over the library's engine and database (RADIO.md 15, 16).
 
-    The logos' records open a connection for each call, since they are
-    fetched by errands off the interface thread that come and go (RADIO.md 15).
+    The logos' records open a connection for each call, since errands off the
+    interface thread fetch them; favourites and history borrow the store's.
     """
+    database = store.database
     directory = RadioDirectory(
         RadioBrowserTransport(), QtMirrorRecords(), time.monotonic, shuffled
     )
@@ -134,7 +136,8 @@ def radio_service(engine: WasapiPlayback, database: str) -> RadioService:
         time.time,
     )
     player = RadioPlayer(engine, LiveStations(connect), directory.count_play)
-    return RadioService(player=player, directory=directory, logos=logos)
+    library = RadioLibrary(store.radio_store(), time.time)
+    return RadioService(player, directory, logos, library)
 
 
 def build_window(
@@ -187,7 +190,7 @@ def build_window(
         loader=LoadLibrary(store),
         # FR-O21: what the system's own mixer does to the music.
         transport=Transport(engine, system_volume=output.system_volume),
-        radio=radio_service(engine, store.database),
+        radio=radio_service(engine, store),
         settings=store,
         # The platform question is asked HERE, where infrastructure may be
         # reached; the answer then travels as a value the window can show.

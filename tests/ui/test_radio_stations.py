@@ -126,14 +126,14 @@ class TestLogos:
         radio.pages[("GB", 0)] = (station(1), station(2))
         choose(window, BRITAIN)
         settled(window)
-        assert window._stations._logos == {station(1).uuid: logo}
+        assert window._station_pictures.logos == {station(1).uuid: logo}
 
     def test_initials_follow_the_appearance(self, made) -> None:
         window, _ = made
         window.toggle_theme()
-        assert window._stations._palette == palette_for(window.theme_mode)
+        assert window._station_pictures.palette == palette_for(window.theme_mode)
         window.toggle_theme()
-        assert window._stations._palette == palette_for(window.theme_mode)
+        assert window._station_pictures.palette == palette_for(window.theme_mode)
 
 
 class TestPlaying:

@@ -15,7 +15,8 @@ come to disagree about whether they are there (FR-R41). Each is shown again
 on the way back, except the search box, which comes back only if it was open.
 
 Radio mode's area holds the flags and a country's stations, one at a time;
-the stations are `radio_stations.py`'s.
+the stations are `radio_stations.py`'s. The sidebar of favourites and recent
+plays stands at its left whichever is shown (`radio_favourites.py`).
 """
 
 from __future__ import annotations
@@ -24,7 +25,7 @@ from dataclasses import dataclass
 
 from PySide6.QtCore import Qt, Slot
 from PySide6.QtGui import QAction
-from PySide6.QtWidgets import QMenu, QStackedWidget, QWidget
+from PySide6.QtWidgets import QHBoxLayout, QMenu, QStackedWidget, QWidget
 
 from stellody.application.radio_service import RadioService
 from stellody.ui.flag_grid import FlagGrid
@@ -53,6 +54,16 @@ def _stack(parent: QWidget, *pages: QWidget) -> QStackedWidget:
     return stack
 
 
+def _beside(parent: QWidget, sidebar: QWidget, area: QWidget) -> QWidget:
+    """The sidebar at the left, the area taking the rest (items 26, 27)."""
+    holder = QWidget(parent)
+    row = QHBoxLayout(holder)
+    row.setContentsMargins(0, 0, 0, 0)
+    row.addWidget(sidebar)
+    row.addWidget(area, stretch=1)
+    return holder
+
+
 class RadioMode:
     """The window's half of moving between the library and the radio."""
 
@@ -68,8 +79,11 @@ class RadioMode:
         self._flags = FlagGrid(self)
         self._stations_page = self.start_radio_stations()
         self._radio_area = _stack(self, self._stations_page, self._flags)
+        self._radio_page = _beside(
+            self, self.start_radio_favourites(), self._radio_area
+        )
         self._library_page = library
-        self._mode_area = _stack(self, library, self._radio_area)
+        self._mode_area = _stack(self, library, self._radio_page)
         return self._mode_area
 
     @property
@@ -105,9 +119,10 @@ class RadioMode:
             filtering=self._tray.filter_button.isChecked(),
         )
         self._in_radio = True
-        self._mode_area.setCurrentWidget(self._radio_area)
+        self._mode_area.setCurrentWidget(self._radio_page)
         self._show_furniture()
         self.show_flags(True)
+        self.show_sidebar()
         self._show_transport()
 
     @Slot()
@@ -133,8 +148,12 @@ class RadioMode:
         self._countries_action.setChecked(showing)
 
     def stop_station(self) -> None:
-        """Disconnect the station in hand; hold one still connecting (FR-R57)."""
+        """Disconnect the station in hand; hold one still connecting (FR-R57).
+
+        The play in progress is closed with how long it lasted (FR-R64).
+        """
         self.hold_station()
+        self.end_play_record()
         if self._radio is not None:
             self._radio.player.stop()
 

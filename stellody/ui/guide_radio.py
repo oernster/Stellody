@@ -54,4 +54,10 @@ def radio_html() -> str:
         "double click one to play it; Play starts the one highlighted. Space "
         "plays the station in hand and stops it while it plays. The foot of "
         "the window names the station with what it says is playing.</p>"
+        "<p>The sidebar at the left holds your favourites, with the stations "
+        "you played most recently beneath them. Right click a station to add "
+        "it to your favourites or drag it onto them, where it stays at the "
+        "place you dropped it; drag a favourite to move it. Right click a "
+        "favourite to rename it or remove it. A station in the sidebar plays "
+        "the same way as one in the grid.</p>"
     )

@@ -260,6 +260,13 @@ Each item is settled unless it says it is open.
 25. **A country's stations arrive as the grid is scrolled** (Oliver's
     ruling): `PAGE_SIZE` at a time, the next page asked for at the end of the
     grid.
+26. **The sidebar sits on the left** (Oliver's ruling), as Safari's does.
+27. **The sidebar is always shown in Radio mode** (Oliver's ruling): beside
+    the flags and the stations alike, with nothing to show or hide it.
+28. **A station becomes a favourite from its right-click menu or by being
+    dragged onto the favourites** (Oliver's ruling).
+29. **The sidebar holds two sections** (Oliver's ruling): Favourites above,
+    Recently played beneath, at most `RECENT_LIMIT` of them.
 
 ## 10. Baseline
 
@@ -660,3 +667,56 @@ the logos. Every call that waits on the network runs through an
 - Requirement: While a station plays, the foot shall name it, with what it
   says is playing when it says; it shall say when the station is reconnecting.
 - Verified by: `tests/ui/test_radio_words.py`
+
+## 16. Favourites and recently played
+
+Requirements for Phase 5's second step (items 18 and 26 to 29). The sidebar is
+`StationSidebar` (`ui/station_sidebar.py`); the window's half is
+`RadioFavourites` (`ui/radio_favourites.py`) over `RadioLibrary`
+(`application/radio_library.py`), which `RadioService` holds. The library
+reads and writes through the window's own database connection, so every call
+is made on the interface thread; SQLite refuses one from any other.
+
+**FR-R59 The sidebar**
+- Requirement: While Radio mode is in force, the window shall show a sidebar
+  at its left holding Favourites above Recently played, each station as its
+  logo and name, beside the flags and the stations alike.
+- Verified by: `tests/ui/test_radio_sidebar.py::TestShown`
+
+**FR-R60 Made a favourite from its menu**
+- Requirement: When Add to favourites is chosen on a station's right-click
+  menu, among a country's stations or the recently played, the window shall
+  keep it as a favourite, last in order; a station already kept offers Remove
+  from favourites instead.
+- Verified by: `tests/ui/test_radio_sidebar.py::TestMenus`
+
+**FR-R61 Dragged onto the favourites**
+- Requirement: When a station is dropped on the favourites, the window shall
+  keep it as a favourite at the place it was dropped; a favourite dropped
+  there moves to that place.
+- Verified by: `tests/domain/test_radio_library.py::TestPlaced`, `tests/ui/test_radio_sidebar.py::TestDropping`
+
+**FR-R62 Renamed and removed**
+- Requirement: When Rename is chosen on a favourite's right-click menu, the
+  window shall let its name be edited in place, a blank name restoring the
+  station's own; when Remove is chosen, it shall forget the favourite.
+- Verified by: `tests/ui/test_radio_sidebar.py::TestMenus`
+
+**FR-R63 Played from the sidebar**
+- Requirement: When a station in the sidebar is chosen with Enter or a double
+  click, the window shall play it (FR-R55); while the sidebar has the
+  keyboard, its highlighted station is the one Play and Space start.
+- Verified by: `tests/ui/test_radio_sidebar.py::TestPlaying`
+
+**FR-R64 What was played and for how long**
+- Requirement: When a station starts, the window shall record the play and
+  show the station first among the recently played; when it is stopped,
+  replaced or the application quits, the window shall keep how long it
+  played (FR-R32). A station that falls silent by itself is counted until it
+  is stopped or replaced.
+- Verified by: `tests/application/test_keeping_stations.py::TestHistory`, `tests/ui/test_radio_sidebar.py::TestRecording`
+
+**FR-R65 Logos in the sidebar**
+- Requirement: The sidebar shall draw each station's logo once held and its
+  fallback tile until then (FR-R54), from the same logos the grid draws.
+- Verified by: `tests/ui/test_radio_sidebar.py::TestShown`

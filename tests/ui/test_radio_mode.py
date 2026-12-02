@@ -98,7 +98,7 @@ class TestEntering:
         window, _, _ = made
         window.enter_radio()
         assert window.radio_mode
-        assert window._mode_area.currentWidget() is window._radio_area
+        assert window._mode_area.currentWidget() is window._radio_page
         assert window.showing_flags
 
     def test_it_wears_radio_modes_tray(self, made) -> None:

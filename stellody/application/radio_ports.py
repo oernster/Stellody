@@ -81,6 +81,9 @@ class RadioStore(Protocol):
     def record_play(self, played: Played) -> None:
         """Keep one play."""
 
+    def finish_play(self, played: Played) -> None:
+        """Keep how long the play begun at `played.played_at` lasted."""
+
     def plays(self) -> tuple[Played, ...]:
         """Every play kept."""
 

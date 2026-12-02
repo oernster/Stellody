@@ -9,6 +9,7 @@ applied and hands the results to the store. Time is handed in.
 from __future__ import annotations
 
 from collections.abc import Callable
+from dataclasses import replace
 
 from stellody.application.radio_ports import RadioStore
 from stellody.domain.radio import Station
@@ -20,6 +21,7 @@ from stellody.domain.radio_library import (
     custom_station,
     m3u_entries,
     m3u_text,
+    placed,
     recent,
 )
 
@@ -78,12 +80,29 @@ class RadioLibrary:
                 )
             )
 
+    def place_favourite(self, station: Station, row: int) -> None:
+        """Keep `station` as a favourite before what stands at `row` (FR-R61)."""
+        self.add_favourite(station)
+        order = tuple(f.station.uuid for f in self._store.favourites())
+        self.reorder_favourites(placed(order, station.uuid, row))
+
     def record_play(
         self, station: Station, started_at: float, duration_s: float
     ) -> None:
         """Keep one play of `station`; the station is kept with it."""
         self._store.save_station(station, self._clock())
         self._store.record_play(Played(station.uuid, started_at, duration_s))
+
+    def begin_play(self, station: Station) -> Played:
+        """Keep a play of `station` starting now, its length not yet known."""
+        started = Played(station.uuid, self._clock())
+        self.record_play(station, started.played_at, started.duration_s)
+        return started
+
+    def end_play(self, started: Played) -> None:
+        """Keep how long the play `begin_play` answered with lasted (FR-R64)."""
+        lasted = self._clock() - started.played_at
+        self._store.finish_play(replace(started, duration_s=lasted))
 
     def recent_stations(self) -> tuple[Station, ...]:
         """Each station played, newest first, as many as the store still knows."""

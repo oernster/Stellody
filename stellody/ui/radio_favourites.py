@@ -1,0 +1,140 @@
+"""The window's half of the sidebar: favourites and what was played (section 16).
+
+Everything here reads or writes the library (`RadioLibrary`), which borrows
+the window's own database connection, so all of it runs on the interface
+thread; none of it waits on the network. Logos are the exception, fetched by
+the same errand the grid's are (`radio_stations.py`).
+
+After every change the sidebar is drawn again from the library whole, so what
+it shows cannot drift from what is kept.
+
+**A play is recorded as it starts and closed as it ends** (FR-R64). Starting
+puts the station first among the recently played at once; its length is kept
+when it is stopped, replaced or the application quits. A station that falls
+silent by itself is counted until one of those happens.
+"""
+
+from __future__ import annotations
+
+from collections.abc import Callable
+
+from PySide6.QtCore import QPoint, QTimer, Slot
+from PySide6.QtWidgets import QAbstractItemView, QMenu
+
+from stellody.domain.radio import Station
+from stellody.domain.radio_library import Played
+from stellody.ui.lift_menu import emptied
+from stellody.ui.station_model import station_of
+from stellody.ui.station_sidebar import StationSidebar
+
+ADD_FAVOURITE = "Add to favourites"
+REMOVE_FAVOURITE = "Remove from favourites"
+RENAME = "Rename"
+REMOVE = "Remove"
+
+# A line of a station's right-click menu: its words and what it does.
+MenuLine = tuple[str, Callable[[], None]]
+
+
+class RadioFavourites:
+    """Favourites and recently played, kept and shown."""
+
+    def start_radio_favourites(self) -> StationSidebar:
+        """Build the sidebar and wire its lists and the grid's menu to it."""
+        self._sidebar = StationSidebar(self._station_pictures, self)
+        self._station_menu = QMenu(self)
+        self._playing_since: Played | None = None
+        favourites = self._sidebar.favourites
+        for view in (self._stations, *self._sidebar.lists()):
+            view.customContextMenuRequested.connect(
+                lambda point, view=view: self._raise_station_menu(view, point)
+            )
+        for listing in self._sidebar.lists():
+            listing.activated.connect(self._station_chosen)
+        favourites.dropped.connect(self._dropped)
+        favourites.renamed.connect(self._renamed)
+        return self._sidebar
+
+    def show_sidebar(self) -> None:
+        """Draw both sections from the library; fetch the logos not held."""
+        if self._radio is None:
+            return
+        library = self._radio.library
+        self._sidebar.show_stations(
+            tuple((f.station, f.name) for f in library.favourites()),
+            library.recent_stations(),
+        )
+        self.want_logos(self._sidebar.stations())
+
+    def sidebar_station(self) -> Station | None:
+        """The station highlighted in the section that has the keyboard."""
+        focused = self.focusWidget()
+        for listing in self._sidebar.lists():
+            if focused is listing:
+                return listing.current_station()
+        return None
+
+    def begin_play_record(self, station: Station) -> None:
+        """Keep a play of `station` starting now; show it first among recent."""
+        self._playing_since = self._radio.library.begin_play(station)
+        self.show_sidebar()
+
+    def end_play_record(self) -> None:
+        """Keep how long the play in progress lasted; nothing when none is."""
+        started = self._playing_since
+        if started is None:
+            return
+        self._playing_since = None
+        self._radio.library.end_play(started)
+
+    def _raise_station_menu(self, view: QAbstractItemView, point: QPoint) -> None:
+        """Offer what can be done with the station under `point`."""
+        station = station_of(view.indexAt(point))
+        if station is None:
+            return
+        emptied(self._station_menu)
+        for words, act in self._menu_lines(view, station):
+            line = self._station_menu.addAction(words)
+            line.triggered.connect(lambda _checked=False, act=act: act())
+        self._station_menu.popup(view.viewport().mapToGlobal(point))
+
+    def _menu_lines(
+        self, view: QAbstractItemView, station: Station
+    ) -> tuple[MenuLine, ...]:
+        """A favourite renames and removes; any other is kept or let go (FR-R60)."""
+        uuid = station.uuid
+        favourites = self._sidebar.favourites
+        if view is favourites:
+            return (
+                (RENAME, lambda: favourites.rename(uuid)),
+                (REMOVE, lambda: self._forget(uuid)),
+            )
+        if self._radio.library.is_favourite(uuid):
+            return ((REMOVE_FAVOURITE, lambda: self._forget(uuid)),)
+        return ((ADD_FAVOURITE, lambda: self._keep(station)),)
+
+    def _keep(self, station: Station) -> None:
+        """Keep a station as a favourite, last in order."""
+        self._radio.library.add_favourite(station)
+        self.show_sidebar()
+
+    def _forget(self, uuid: str) -> None:
+        """Let a favourite go."""
+        self._radio.library.remove_favourite(uuid)
+        self.show_sidebar()
+
+    @Slot(str, int)
+    def _dropped(self, uuid: str, row: int) -> None:
+        """Keep a dropped station as a favourite where it landed (FR-R61)."""
+        shown = (*self._sidebar.stations(), *self._stations.stations())
+        station = next((s for s in shown if s.uuid == uuid), None)
+        if station is None:
+            return
+        self._radio.library.place_favourite(station, row)
+        self.show_sidebar()
+
+    @Slot(str, str)
+    def _renamed(self, uuid: str, name: str) -> None:
+        """Keep the name typed; drawn again once the editor has closed."""
+        self._radio.library.rename_favourite(uuid, name)
+        QTimer.singleShot(0, self.show_sidebar)

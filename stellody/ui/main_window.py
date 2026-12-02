@@ -53,6 +53,7 @@ from stellody.ui.picturing import Picturing
 from stellody.ui.placing import KeepingPlace
 from stellody.ui.playing import TRANSPORT_POLL_MS, Playing
 from stellody.ui.position_bar import PositionBar
+from stellody.ui.radio_favourites import RadioFavourites
 from stellody.ui.radio_mode import RadioMode
 from stellody.ui.radio_stations import RadioStations
 from stellody.ui.rating import Rating
@@ -121,6 +122,7 @@ class MainWindow(
     OpeningAlbums,
     RadioMode,
     RadioStations,
+    RadioFavourites,
     Picturing,
     KeepingPlace,
     QMainWindow,

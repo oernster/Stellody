@@ -28,6 +28,7 @@ from stellody.ui.errand_worker import ErrandRunner
 from stellody.ui.radio_words import LOOKING, NONE_FOUND, UNREACHABLE, station_line
 from stellody.ui.settings_keys import STATUS_TIMEOUT_MS, UNPLAYABLE_MESSAGE_MS
 from stellody.ui.station_grid import StationGrid
+from stellody.ui.station_model import StationPictures
 from stellody.ui.theme import Mode, palette_for
 
 LOGO_FAILED = "a station logo could not be read: {error}"
@@ -38,7 +39,8 @@ class RadioStations:
 
     def start_radio_stations(self) -> StationGrid:
         """Build the station grid and the three errands it is fed by."""
-        self._stations = StationGrid(self)
+        self._station_pictures = StationPictures()
+        self._stations = StationGrid(self._station_pictures, self)
         self._stations.activated.connect(self._station_chosen)
         self._stations.reached_end.connect(self._more_stations)
         self._flags.activated.connect(self._country_chosen)
@@ -105,8 +107,7 @@ class RadioStations:
             self.statusBar().showMessage(
                 NONE_FOUND.format(country=self._country.name), STATUS_TIMEOUT_MS
             )
-        self._logos_wanted.extend(stations)
-        self._next_logo()
+        self.want_logos(stations)
         self._show_transport()
 
     def _not_found(self, error: Exception) -> None:
@@ -117,6 +118,16 @@ class RadioStations:
         self.statusBar().showMessage(
             UNREACHABLE.format(reason=error), UNPLAYABLE_MESSAGE_MS
         )
+
+    def want_logos(self, stations: tuple[Station, ...]) -> None:
+        """Fetch the logos of these stations not held or asked for already."""
+        wanted = self._logos_wanted
+        wanted.extend(
+            station
+            for station in stations
+            if not self._station_pictures.holds(station.uuid) and station not in wanted
+        )
+        self._next_logo()
 
     def _next_logo(self) -> None:
         """Fetch the next logo wanted, one at a time."""
@@ -135,7 +146,10 @@ class RadioStations:
     def _logo_held(self, answer) -> None:
         """Draw a logo that arrived, then fetch the next."""
         station, path = answer
-        self._stations.show_logo(station.uuid, path)
+        if path is not None:
+            self._station_pictures.logos[station.uuid] = path
+            self._stations.redraw(station.uuid)
+            self._sidebar.redraw(station.uuid)
         self._next_logo()
 
     def _logo_failed(self, error: Exception) -> None:
@@ -154,6 +168,7 @@ class RadioStations:
         """Start a station off the interface thread; one start at a time."""
         if self._radio is None or self._starting.running:
             return
+        self.end_play_record()
         self._connecting = station
         self._stop_asked = False
         player = self._radio.player
@@ -166,11 +181,13 @@ class RadioStations:
         """Let it play, unless a stop came while it connected.
 
         Leaving Radio mode stops the station too (`leave_radio`), so it arrives
-        here as a stop asked for.
+        here as a stop asked for. A station let go unheard is not recorded.
         """
-        self._connecting = None
+        station, self._connecting = self._connecting, None
         if self._stop_asked:
             self._radio.player.stop()
+        else:
+            self.begin_play_record(station)
         self._show_transport()
 
     def _station_refused(self, error: Exception) -> None:
@@ -185,7 +202,13 @@ class RadioStations:
             self._stop_asked = True
 
     def station_in_hand(self) -> Station | None:
-        """The station highlighted among those shown, else the last played."""
+        """The sidebar's highlight while it has the keyboard; else the grid's.
+
+        The last played when neither has one (FR-R63).
+        """
+        chosen = self.sidebar_station()
+        if chosen is not None:
+            return chosen
         if not self.showing_flags:
             highlighted = self._stations.station_at(self._stations.currentIndex())
             if highlighted is not None:
@@ -231,4 +254,6 @@ class RadioStations:
 
     def show_station_appearance(self, mode: Mode) -> None:
         """Draw the initials tiles in this appearance's colours."""
-        self._stations.show_appearance(palette_for(mode))
+        self._station_pictures.palette = palette_for(mode)
+        self._stations.redraw()
+        self._sidebar.redraw()

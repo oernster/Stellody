@@ -1,9 +1,10 @@
-"""Radio mode's services in one hand: the player, the directory, the logos.
+"""Radio mode's services in one hand: player, directory, logos and library.
 
-The window is handed this rather than three collaborators, so Radio mode
+The window is handed this rather than four collaborators, so Radio mode
 reaches the network only through what is here (RADIO.md section 15). Every
 call but the player's `status` and `stop` waits on the network, so each is
-asked off the interface thread.
+asked off the interface thread. The library is the exception the other way:
+it reads the window's own database, so it is asked ON that thread (section 16).
 """
 
 from __future__ import annotations
@@ -12,6 +13,7 @@ import pathlib
 from dataclasses import dataclass
 
 from stellody.application.radio_directory import RadioDirectory
+from stellody.application.radio_library import RadioLibrary
 from stellody.application.radio_playing import RadioPlayer
 from stellody.application.radio_ports import StationLogos
 from stellody.domain.radio import Station, StationQuery
@@ -24,6 +26,7 @@ class RadioService:
     player: RadioPlayer
     directory: RadioDirectory
     logos: StationLogos
+    library: RadioLibrary
 
     def stations(self, query: StationQuery) -> tuple[Station, ...]:
         """One page of stations; raises DirectoryUnreachableError."""

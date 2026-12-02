@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import gc
 import sqlite3
+import threading
 import warnings
 from contextlib import closing
 
@@ -88,6 +89,49 @@ def test_plays_are_kept_in_order(store) -> None:
         Played(OTHER.uuid, 5.0, 60.0),
         Played(STATION.uuid, 9.0, 1.5),
     )
+
+
+def test_a_play_is_finished_with_how_long_it_lasted(store) -> None:
+    """FR-R64: only the play begun at that moment takes the length."""
+    store.record_play(Played(STATION.uuid, 5.0))
+    store.record_play(Played(STATION.uuid, 9.0))
+    store.finish_play(Played(STATION.uuid, 5.0, 42.0))
+    assert store.plays() == (
+        Played(STATION.uuid, 5.0, 42.0),
+        Played(STATION.uuid, 9.0, 0.0),
+    )
+
+
+class TestBorrowed:
+    """The window's radio store rides on the library store's connection."""
+
+    def test_it_keeps_what_it_is_given_and_closes_with_its_lender(
+        self, tmp_path
+    ) -> None:
+        library = SqliteLibraryStore(str(tmp_path / "library.sqlite3"))
+        radio = library.radio_store()
+        radio.save_station(STATION, seen_at=1.0)
+        assert radio.station(STATION.uuid) == STATION
+        library.close()
+        with pytest.raises(sqlite3.ProgrammingError):
+            radio.station(STATION.uuid)
+
+    def test_it_refuses_any_thread_but_the_window_s(self, tmp_path) -> None:
+        library = SqliteLibraryStore(str(tmp_path / "library.sqlite3"))
+        radio = library.radio_store()
+        refused: list[Exception] = []
+
+        def elsewhere() -> None:
+            try:
+                radio.favourites()
+            except sqlite3.ProgrammingError as error:
+                refused.append(error)
+
+        thread = threading.Thread(target=elsewhere)
+        thread.start()
+        thread.join()
+        library.close()
+        assert refused
 
 
 def test_the_listener_s_own_stations_are_kept_and_forgotten_whole(store) -> None:

@@ -18,6 +18,7 @@ from stellody.domain.radio_library import (
     is_custom,
     m3u_entries,
     m3u_text,
+    placed,
     recent,
 )
 
@@ -120,3 +121,21 @@ class TestInitials:
     )
     def test_initials(self, name: str, expected: str) -> None:
         assert initials(name) == expected
+
+
+class TestPlaced:
+    """FR-R61: a station dropped before a row lands there."""
+
+    @pytest.mark.parametrize(
+        ("uuid", "row", "expected"),
+        [
+            ("d", 1, ("a", "d", "b", "c")),
+            ("d", 9, ("a", "b", "c", "d")),
+            ("c", 0, ("c", "a", "b")),
+            ("a", 2, ("b", "a", "c")),
+            ("a", 3, ("b", "c", "a")),
+            ("b", 1, ("a", "b", "c")),
+        ],
+    )
+    def test_placed(self, uuid: str, row: int, expected: tuple[str, ...]) -> None:
+        assert placed(("a", "b", "c"), uuid, row) == expected

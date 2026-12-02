@@ -21,6 +21,7 @@ from stellody.infrastructure import (
     override_rows,
     stored_dates,
 )
+from stellody.infrastructure.radio_rows import SqliteRadioStore
 
 UNIT_SEPARATOR = "\x1f"
 
@@ -130,6 +131,10 @@ class SqliteLibraryStore:
     def close(self) -> None:
         """Release the database handle."""
         self._connection.close()
+
+    def radio_store(self) -> SqliteRadioStore:
+        """Radio mode's tables over this connection, closed when this is."""
+        return SqliteRadioStore.sharing(self._connection)
 
     def get_setting(self, key: str, default: str = "") -> str:
         """The stored value for a key; the default when it has never been set."""

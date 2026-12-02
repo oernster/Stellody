@@ -68,6 +68,22 @@ def recent(plays: Iterable[Played], limit: int = RECENT_LIMIT) -> tuple[str, ...
     return tuple(seen)
 
 
+def placed(order: tuple[str, ...], uuid: str, row: int) -> tuple[str, ...]:
+    """The order with `uuid` put before what stood at `row` (FR-R61).
+
+    `row` counts the order as it stood before the move, which is what a drop
+    sees: a station dragged down past its own place lands one row higher once
+    it has left that place. Rows past the end put it last.
+    """
+    rest = list(order)
+    if uuid in rest:
+        if rest.index(uuid) < row:
+            row -= 1
+        rest.remove(uuid)
+    rest.insert(max(0, min(row, len(rest))), uuid)
+    return tuple(rest)
+
+
 @dataclass(frozen=True, slots=True)
 class StationHealth:
     """How a station's recent plays went."""

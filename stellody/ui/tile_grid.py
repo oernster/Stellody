@@ -31,9 +31,14 @@ def name_tile(name: str) -> QStandardItem:
 class TileGrid(QListView):
     """Square pictures, left to right then down, each named beneath."""
 
-    def __init__(self, parent: QWidget | None = None) -> None:
+    def __init__(
+        self,
+        parent: QWidget | None = None,
+        tiles: QStandardItemModel | None = None,
+    ) -> None:
         super().__init__(parent)
-        self.tiles = QStandardItemModel(self)
+        self.tiles = QStandardItemModel(self) if tiles is None else tiles
+        self.tiles.setParent(self)
         self.setModel(self.tiles)
         self.setViewMode(QListView.ViewMode.IconMode)
         self.setFlow(QListView.Flow.LeftToRight)
