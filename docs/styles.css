@@ -363,6 +363,8 @@ h1 .accent { color: var(--accent); }
 /* The way on from the foot of a detail page: back to its parent, then its
    siblings. */
 .onward { padding-top: 0; }
+/* A band draws a line along its foot and has no padding to spare below it. */
+.split-band + .onward { padding-top: 2.5rem; }
 .onward-links { display: flex; flex-wrap: wrap; gap: 0.75rem; justify-content: center; }
 .feat p { font-size: 0.875rem; color: var(--subtext0); line-height: 1.65; }
 
