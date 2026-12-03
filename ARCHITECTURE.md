@@ -152,7 +152,8 @@ the streams cannot drift. It crosses the boundary as `domain/picture.py`
 
 **Deferred imports:** `open_source` and `VideoReader` import PyAV only when
 asked; `station_stream.py` imports it at module level and the composition
-root imports that module, so PyAV loads at launch all the same. `output.py` reaches
+root imports that module, so PyAV loads at launch all the same, which stays
+(Oliver's ruling; not to be deferred). `output.py` reaches
 `wasapi`, `coreaudio` and `session_volume` when asked; `output_list.py`
 reaches `endpoints`; `stellody/__init__.py` defers the composition root into
 `main`.
