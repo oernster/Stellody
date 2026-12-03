@@ -575,7 +575,7 @@ over the `RadioStore` port; rules live in `domain/radio_library.py`.
   one is imported, it shall match each entry to a known station by address
   and add any other as the listener's own. Both are offered from the
   favourites' menu and the File menu in Radio mode (item 44).
-- Verified by: `tests/domain/test_radio_library.py::TestM3u`, `tests/application/test_keeping_stations.py::TestImportExport::test_export_then_import_gives_the_same_favourites`, `tests/ui/test_radio_own_stations.py::TestM3u`
+- Verified by: `tests/domain/test_radio_library.py::TestM3u`, `tests/application/test_keeping_stations.py::TestImportExport`, `tests/infrastructure/test_atomic_text.py`, `tests/ui/test_radio_own_stations.py::TestM3u`
 
 **FR-R36 Logos**
 - Requirement: When a station's logo is wanted, the logo cache shall fetch its
