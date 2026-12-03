@@ -45,7 +45,11 @@ from stellody.infrastructure.dropouts import DropoutWatch
 from stellody.infrastructure.fetching import Fetcher
 from stellody.infrastructure.held_memory import FileCatalogueMemory
 from stellody.infrastructure.live_reader import LiveStations
-from stellody.infrastructure.logo_cache import LOGO_CAP_BYTES, LogoCache
+from stellody.infrastructure.logo_cache import (
+    HOMEPAGE_CAP_BYTES,
+    LOGO_CAP_BYTES,
+    LogoCache,
+)
 from stellody.infrastructure.output_devices import OutputDevices
 from stellody.infrastructure.paths import art_cache_dir, radio_logo_dir, shape_cache_dir
 from stellody.infrastructure.probe import AudioProbe
@@ -58,7 +62,11 @@ from stellody.infrastructure.radio_rows import LogoRecordsOnDemand
 from stellody.infrastructure.resting import resting
 from stellody.infrastructure.shop_file import FileShopBook, FileShopList
 from stellody.infrastructure.similarity import ListenBrainz
-from stellody.infrastructure.station_stream import connect, fetch_logo
+from stellody.infrastructure.station_stream import (
+    connect,
+    fetch_logo,
+    homepage_icons,
+)
 from stellody.infrastructure.store import SqliteLibraryStore
 from stellody.infrastructure.textfile import SidecarTextReader
 from stellody.infrastructure.update_source import GitHubReleases
@@ -97,6 +105,7 @@ def radio_service(engine: WasapiPlayback, store: SqliteLibraryStore) -> RadioSer
     )
     logos = LogoCache(
         lambda address: fetch_logo(address, LOGO_CAP_BYTES),
+        lambda homepage: homepage_icons(homepage, HOMEPAGE_CAP_BYTES),
         LogoRecordsOnDemand(database),
         radio_logo_dir(),
         time.time,

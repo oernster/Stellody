@@ -24,7 +24,7 @@ planting a violation and reading the exit code. Running and writing tests is in
 | 7 | No module exceeds `LINE_CAP` lines: every Python file in the repository bar the build scripts named in the test and the directories `tests/structural/conftest.py` names as not ours. | `tests/structural/test_loc.py::test_no_module_exceeds_the_line_cap` |
 | 8 | No module sits in the danger band above `DANGER_BAND_FLOOR`; a file that reaches it is reduced to `COMFORTABLE_TARGET` or below rather than shaved. | `tests/structural/test_loc.py::test_no_module_sits_in_the_danger_band` |
 | 9 | Formatting and linting are current, as assertions. | `tests/structural/test_style.py` |
-| 10 | A ring belongs to a control; to every control. No container is a ring target; no item view or text view wears one round itself (a row may: the results list rings its current row, the cover chooser its picked tile); no pane reaches the window's focus chain; every other control Tab can land on shows a ring, walked off the real widgets. A checkbox is always the ringed subclass. | `tests/ui/test_focus_rings.py`, `tests/ui/test_every_stop_paints_a_ring.py`, `tests/structural/test_rings.py`, `tests/structural/test_focus_ring_selectors.py` |
+| 10 | A ring belongs to a control; to every control. No container is a ring target; no item view or text view wears one round itself (a row may: the results list rings its current row, the cover chooser its picked tile, Radio mode's grid and sidebar the station in hand); no pane reaches the window's focus chain; every other control Tab can land on shows a ring, walked off the real widgets. A checkbox is always the ringed subclass. | `tests/ui/test_focus_rings.py`, `tests/ui/test_every_stop_paints_a_ring.py`, `tests/structural/test_rings.py`, `tests/structural/test_focus_ring_selectors.py` |
 | 11 | A read-only page is never focused by a click and is never what a dialog opens on; it is a stop only while it overflows. | `tests/ui/test_reading_panes.py`, `tests/ui/test_dialog_first_stop.py` |
 | 12 | Exactly six modules may hold the machinery to open a connection; the cover search, the radio directory and the station stream are each reached only through a port or a function the composition root alone hands over. Nothing on the scanning or drawing path can reach the network; the playback path reaches it only through the station stream (Oliver's ruling, `RADIO.md`). Only three modules may import PyAV; only the station stream hands it an address. | `tests/structural/test_offline.py::test_only_the_permitted_modules_can_reach_the_network`, `tests/structural/test_offline.py::test_the_search_is_reached_only_through_its_port`, `tests/structural/test_offline.py::test_only_the_named_modules_can_reach_pyav` |
 | 13 | No control tells a listener that what it does has not been built; swept off the real widgets of the window and dialogs. | `tests/ui/test_unbuilt_words.py` |
@@ -55,12 +55,15 @@ The catalogue clients `catalogue.py`,
 fetcher. Dotted imports are matched in full, since every window
 imports `PySide6` while only `PySide6.QtNetwork` reaches out.
 
-**Every client that leaves the machine is held to named hosts.**
-`stellody/infrastructure/reach.py` holds them; a redirect elsewhere is refused
-(`PinnedRedirects` in `update_source.py`, borrowed by the cover search and
-the radio directory; `Fetcher` in `fetching.py`). Held by
+**Every client that leaves the machine is held to named hosts, bar the
+station's own.** `stellody/infrastructure/reach.py` holds them; a redirect
+elsewhere is refused (`PinnedRedirects` in `update_source.py`, borrowed by the
+cover search and the radio directory; `Fetcher` in `fetching.py`). Held by
 `tests/infrastructure/test_redirects.py` and
-`tests/infrastructure/test_radio_browser.py`.
+`tests/infrastructure/test_radio_browser.py`. A station is wherever its
+broadcaster serves it, so `station_stream.py` (its stream, its logo and the
+homepage read for one) is held to http and https instead and refuses a
+redirect to any other scheme (Oliver's ruling, `RADIO.md` section 9).
 
 **The update check sends a fixed request:** a fixed URL, an Accept header
 naming GitHub's JSON media type and a user agent that is the product name
@@ -553,13 +556,15 @@ so leaving the library touches nothing in it; the mode is never saved.
 - **Domain.** `radio.py` (the directory's records and queries),
   `streaming.py` (playlists, titles, reconnecting), `radio_library.py`
   (favourites, recent plays, health), `radio_filter.py` and
-  `radio_countries.py` (the flags' table).
+  `radio_countries.py` (the flags' table), `station_icons.py` (which of a
+  homepage's pictures to try as a logo).
 - **Application.** `RadioDirectory` (`radio_directory.py`) asks through the
   ports in `radio_ports.py`; `RadioPlayer` (`radio_playing.py`) plays one
   station at a time; `RadioLibrary` (`radio_library.py`) keeps what is
   remembered; `RadioService` (`radio_service.py`) hands the window all three.
 - **Infrastructure.** `radio_browser.py` (the directory, held to its hosts),
-  `station_stream.py` (a station's stream and its logo), `live_reader.py` (the
+  `station_stream.py` (a station's stream, its logo and the homepage read for
+  one where the favicon gives nothing), `live_reader.py` (the
   buffer the engine's feeder drains through `WasapiPlayback.load_live`),
   `logo_cache.py` and `radio_rows.py` (tables in the library database).
 - **UI.** `radio_mode.py`, `mode_buttons.py`, `radio_stations.py`,
@@ -575,6 +580,17 @@ the equalizer, the volume, the visualiser's meter and the chosen device. One
 chain plays one source, so switching mode stops the other's sound. The engine
 takes a device only for the next stream it opens, so a station follows a move
 of the output by connecting again (`RadioPlayer.reconnect`), uncounted.
+
+**A station is heard, never paused.** The library and the radio share one
+engine, so the transport reads playing while a station is heard; `pausable`
+in `stellody/ui/radio_mode.py` holds the play button at Play, locked out
+(FR-R46). The position bar shows the time heard through `show_listened`, chosen
+by `show_place` in `radio_listening.py` (FR-R78). While a station plays its
+view replaces the grid and is put away on Stop (FR-R79); the view holds no
+control, so the keyboard moves to Stop and back to the page Stop shows again.
+One station wears the ring at a time, in the grid or the sidebar
+(`_one_in_hand` in `radio_favourites.py`). Held by
+`tests/ui/test_radio_listening.py` and `tests/ui/test_radio_in_hand.py`.
 
 **Every wait on the network runs off the interface thread**, through an
 `ErrandRunner` (`stellody/ui/errand_worker.py`). A quit while one runs leaves

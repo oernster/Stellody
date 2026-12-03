@@ -15,7 +15,8 @@ own demuxer, given the same user agent.
 **A playlist is a pointer, not a stream.** A PLS or M3U answer is read and its
 entries tried in order, at most `PLAYLIST_DEPTH` deep.
 
-What goes out: the address, the user agent and `Icy-MetaData: 1`.
+What goes out: the address, the user agent and `Icy-MetaData: 1`. A logo and
+a homepage looked through for one are asked without the metadata request.
 """
 
 from __future__ import annotations
@@ -30,6 +31,7 @@ import av
 import numpy as np
 
 from stellody.domain.radio import is_stream_address
+from stellody.domain.station_icons import MOST_TRIED, icon_addresses
 from stellody.domain.streaming import (
     PLAYLIST_CAP_BYTES,
     PLAYLIST_DEPTH,
@@ -58,6 +60,10 @@ STREAM_SCHEMES = frozenset({"http", "https"})
 FLOAT_FORMAT = "flt"
 # What a logo's answer must say it is.
 IMAGE_TYPES = "image/"
+# What a homepage's answer must say it is; how it is read when it names
+# no character set (or one Python does not know).
+PAGE_TYPES = ("text/html", "application/xhtml")
+PAGE_ENCODING = "utf-8"
 # FFmpeg's option naming the user agent it sends for HLS.
 FFMPEG_USER_AGENT = "user_agent"
 
@@ -323,6 +329,37 @@ def fetch_logo(
     if len(body) > cap_bytes:
         raise StationStreamError("the logo is larger than allowed")
     return body
+
+
+def homepage_icons(
+    address: str, cap_bytes: int, timeout_s: float = READ_TIMEOUT_S
+) -> tuple[str, ...]:
+    """The pictures a station's homepage offers as its logo (RADIO.md FR-R81).
+
+    Asked only when the directory's favicon gives nothing to show. The page is
+    read no further than `cap_bytes`, which holds its head; the addresses are
+    resolved against wherever the page was finally found and only http or
+    https ones kept, at most `MOST_TRIED`, most fitting first.
+    """
+    answer = _opened(address, timeout_s, metadata=False)
+    try:
+        kind = media_type(answer.headers.get("Content-Type", ""))
+        if not kind.startswith(PAGE_TYPES):
+            raise StationStreamError(f"not a page: {kind or 'unstated'}")
+        body = answer.read(cap_bytes)
+        found_at = answer.geturl()
+        charset = answer.headers.get_content_charset() or PAGE_ENCODING
+    except OSError as error:
+        raise StationStreamError(f"cannot read the homepage: {error}") from error
+    finally:
+        answer.close()
+    try:
+        page = body.decode(charset, errors="replace")
+    except LookupError:
+        page = body.decode(PAGE_ENCODING, errors="replace")
+    resolved = (urllib.parse.urljoin(found_at, href) for href in icon_addresses(page))
+    kept = [found for found in dict.fromkeys(resolved) if is_stream_address(found)]
+    return tuple(kept[:MOST_TRIED])
 
 
 def _interval(header: str) -> int:

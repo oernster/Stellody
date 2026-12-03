@@ -8,8 +8,8 @@ item is deleted. The invariants are in `ARCHITECTURE.md`.
 
 Ratings and play counts (the `listening` table in `infrastructure/store.py`),
 accepted corrections (`infrastructure/override_rows.py`), album edits
-(`infrastructure/album_edit_rows.py`) and Radio mode's favourites and recent
-plays (`infrastructure/radio_rows.py`) live in the library database
+(`infrastructure/album_edit_rows.py`) and Radio mode's favourites, recent
+plays and own stations (`infrastructure/radio_rows.py`) live in the library database
 (`DATABASE_NAME` in `infrastructure/paths.py`) beside the scan index a rescan
 rebuilds. A file too damaged to open is set aside whole by
 `infrastructure/opening.py`, so nothing is lost; the application then starts

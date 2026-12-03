@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>What's new in Stellody: release history</title>
-  <meta name="description" content="Stellody's release history: internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
+  <meta name="description" content="Stellody's release history: the station playing in view with logos for far more stations, internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
   <link rel="canonical" href="https://stellody.co.uk/whats-new.html">
   <meta name="theme-color" content="#0d1220">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Stellody">
   <meta property="og:url" content="https://stellody.co.uk/whats-new.html">
   <meta property="og:title" content="What's new in Stellody: release history">
-  <meta property="og:description" content="Stellody's release history: internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
+  <meta property="og:description" content="Stellody's release history: the station playing in view with logos for far more stations, internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
   <meta property="og:image" content="https://stellody.co.uk/stellody-512.png">
   <meta property="og:image:alt" content="Stellody app icon">
   <meta property="og:locale" content="en_GB">
@@ -21,7 +21,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "What's new in Stellody: release history",
-    "description": "Stellody's release history: internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.",
+    "description": "Stellody's release history: the station playing in view with logos for far more stations, internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.",
     "url": "https://stellody.co.uk/whats-new.html",
     "primaryImageOfPage": "https://stellody.co.uk/stellody-512.png",
     "isPartOf": {"@type": "WebSite", "@id": "https://stellody.co.uk/#site",
@@ -61,9 +61,10 @@
   <div class="section-label">Changelog</div>
   <h2 class="section-title">What's new.</h2>
   <p style="max-width:70ch;">
-    The newest release gives Stellody a second mode: internet radio from around the world, chosen by
-    country flag, with favourites, recent plays and a filter, played through the same sound chain as
-    your own music. The releases before it turned on discovery (finding the records you are missing by
+    The newest release lets the station playing fill the window, finds logos for far more stations
+    and counts the time you have listened. The one before it gave Stellody a second mode: internet
+    radio from around the world, chosen by country flag, with favourites, recent plays and a filter,
+    played through the same sound chain as your own music. The releases before those turned on discovery (finding the records you are missing by
     year, by compilation series and by DJ mix), then added a backup of everything Stellody knows, a
     choice of output device, exclusive output for bit perfect playback and a download less than half
     its old size.
@@ -72,7 +73,20 @@
   <div class="changelog-grid">
 
     <div class="cl-entry">
-      <div class="ver-tag">v<!--VERSION-->2.0.0<!--/VERSION--></div>
+      <div class="ver-tag">v<!--VERSION-->2.1.0<!--/VERSION--></div>
+      <h3>The station playing fills the window</h3>
+      <ul>
+        <li>While a station plays, its logo fills Radio mode's window with its name, what it says is playing, its country and language, its genres and its codec and bitrate; its homepage is a link that opens in your browser</li>
+        <li>The globe still shows the flags; click the station's name at the foot or choose View &gt; Go to playing station (Ctrl+J) to come back. Stop returns you to what you were looking at</li>
+        <li>Logos for far more stations: where the directory has none worth showing, Stellody looks on the station's own homepage, its icons first</li>
+        <li>The bar along the foot counts how long you have listened, since a broadcast has no length; it no longer draws a waveform with a marker creeping towards its end</li>
+        <li>While a station plays the play button stays Play, locked out, rather than becoming a Pause that could not be pressed</li>
+        <li>A station clicked in the grid or the sidebar keeps its green ring after the pointer leaves, so it is plain which one Play at the top starts</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v2.0.0</div>
       <h3>Radio mode: the world's radio beside your music</h3>
       <ul>
         <li>A new button at the top left turns Stellody into a radio. Its stations come from Radio Browser, a free public directory; there is nothing to subscribe to or sign in to</li>
@@ -465,7 +479,7 @@
       <div class="ver-tag">v0.14.0</div>
       <h3>macOS and Linux</h3>
       <ul>
-        <li>A signed disk image for macOS and a Flatpak for Linux join the Windows setup program. Each installs for one user; none asks for an administrator or root password</li>
+        <li>The Windows setup program is joined by a signed disk image for macOS and a Flatpak for Linux. Each installs for one user; none asks for an administrator or root password</li>
         <li>On macOS and Linux the sound goes through the system mixer, so playback there is not bit perfect; Stellody says so</li>
         <li>The Flatpak is given your home folder read only, so on Linux the system itself stops Stellody writing to your music</li>
       </ul>
@@ -649,7 +663,7 @@
     </div>
     <div class="footer-bottom">
       <p>A free, quiet music player for the collection you already own, with the world's radio beside it. No cloud, no account.
-      Version <!--VERSION-->2.0.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
+      Version <!--VERSION-->2.1.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
       A commercial licence for my own code is also available, separately from the open-source licences: see <a href="https://ernster.dev/commercial-licensing.html">commercial licensing</a>.
       &copy; Oliver Ernster</p>
     </div>

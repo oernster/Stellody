@@ -11,15 +11,7 @@ code wins.
 
 ## Open work
 
-### Radio mode
-
-Internet radio from the Radio Browser directory beside the library, played
-through the same equalizer, volume, visualiser and output device; built and
-specified in `RADIO.md`. What is left is the release itself.
-
-Done means: from a clean install on each platform, a listener enters Radio
-mode, plays a station heard through the chosen device with the equalizer
-applied, then returns to the library with its view and place as they were.
+Nothing is open.
 
 ## Not planned
 

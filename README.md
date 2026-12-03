@@ -61,7 +61,10 @@ at a shop selling what you are missing; it sells nothing itself.
   renamed in place, with the stations played most recently beneath; stations
   of your own added by address; favourites exported and imported as M3U; a filter
   by language, genre, codec and lowest bitrate. Stations play through the
-  same equalizer, volume, visualiser and output device as the library.
+  same equalizer, volume, visualiser and output device as the library. While
+  a station plays, its logo and what is known of it (what is playing, its
+  country and language, genres, codec, bitrate and homepage) fill the window,
+  with the time listened along the position bar.
 - **Discovery** ([page](https://stellody.co.uk/discovery.html),
   [DISCOVERY.md](DISCOVERY.md)): tick genres and Stellody asks two public music
   catalogues what those artists made that you do not hold, plus who sounds like
@@ -82,7 +85,7 @@ own size.
 
 ## Your privacy
 
-Your music plays with the internet switched off. Six things reach outside your
+Your music plays with the internet switched off. These reach outside your
 computer, each only as described:
 
 - **Album art**, when you ask: MusicBrainz is sent that album's artist and
@@ -97,11 +100,12 @@ computer, each only as described:
   the country, the filter and the page you asked for. Playing a station tells
   the directory that station's identity, which adds one to its public count of
   plays. The station itself is sent the request for its stream; its logo is
-  fetched from the address the directory gives. Nothing names you, your
-  library or your machine; what a station's own server records of a visit is
-  its own affair, as with any website.
-- **Shops** and **the donation button** hand your browser an address; Stellody
-  itself connects to neither.
+  fetched from the address the directory gives; where that gives nothing, its
+  homepage is read for the pictures it names and one of those is fetched.
+  Nothing names you, your library or your machine; what a station's own server
+  records of a visit is its own affair, as with any website.
+- **Shops**, **a station's homepage link** and **the donation button** hand
+  your browser an address; what is sent from there is the browser's doing.
 
 Stellody keeps `stellody-diary.log` (what it did: starts, quits, discovery
 requests, playback dropouts, station logos that could not be fetched and Qt's

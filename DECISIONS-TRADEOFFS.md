@@ -40,9 +40,10 @@ devices or write tags. The surface stays small enough to hold to a high bar.
 ### Only a named few modules may reach the network
 
 Cover search, the update check, the discovery catalogues, the radio
-directory, a station's stream and the pipe handing a second launch to the
-first are the only code able to open a connection; a structural test holds
-the list. Shops and donations are handed to the browser.
+directory, a station's stream, logo and homepage and the pipe handing a
+second launch to the first are the only code able to open a connection; a
+structural test holds the list. Shops, donations and a station's homepage link
+are handed to the browser.
 Every new way out has to be argued for.
 
 ### Nothing names the listener; no credential compiled in
@@ -281,6 +282,25 @@ stopped first, once the listener agrees (Oliver's ruling). A quit while a
 station is still connecting leaves at once rather than waiting out its
 timeout.
 
+### A station shows itself and the time heard
+
+While a station plays, its logo and everything known about it fill the radio
+area in place of the stations or the flags; the position bar counts how long
+it has been heard. A waveform and a seekable position were rejected: a
+broadcast has no length, so a marker would mean nothing and a seek could not
+be honoured. The listener sees what is playing, from where and in what
+quality; Stop puts back what was shown before. The cost is that browsing needs
+a press of the globe or Stop while a station plays.
+
+### A logo from the station's own homepage
+
+Where the directory gives no logo worth showing, the station's homepage is
+read for the pictures it names, its icons before the picture it offers when
+shared (Oliver's ruling). Logo services run by others were rejected, since
+each would be told every station looked at. Most stations without a logo gain
+one; the cost is one more request to a station's own site, made once and
+remembered.
+
 ## Discovery
 
 ### Ask what is missing from the listener's own collection
@@ -411,7 +431,7 @@ to the running copy. One more question until remembered.
 
 Each switch shows the state a press leads to. A control that cannot act is
 shown switched off, never removed, with any count as a badge (Oliver's
-ruling). No control may say a feature is coming. Nothing moves when a state
+ruling); Radio mode hides what it has no use for at all (Oliver's ruling). No control may say a feature is coming. Nothing moves when a state
 changes; a rarely usable control is always on show.
 
 ### Everything reachable from the keyboard and the menus
@@ -425,7 +445,9 @@ can be reached. Every new control needs its menu entry and ring place.
 
 The playing track's name along the foot opens its album, rather than a new
 picture button (Oliver's ruling). An album hidden by a filter stays hidden
-and the foot says so. The name shows no sign it can be clicked.
+and the foot says so. The name shows it can be followed only while the pointer
+rests on it, underlined under a pointing hand. In Radio mode
+the same line brings back the station playing.
 
 ### The way out stands alone on the left
 

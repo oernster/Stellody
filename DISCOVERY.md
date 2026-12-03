@@ -1,7 +1,7 @@
 # Discovering music the library does not hold
 
 The specification for the first stage of discovery. It is built; one test
-named in section 6 is not yet written. Where this document and the code disagree, the
+described in section 6 is not yet written. Where this document and the code disagree, the
 document is amended; every requirement names the test that holds it.
 
 ## 1. Introduction
@@ -283,9 +283,9 @@ tick nor an untagged sweep under select-all is wanted (Oliver's ruling).
 - Verified by: `tests/application/test_a_dropped_connection.py::test_one_dropped_connection_does_not_end_a_run`, `tests/application/test_a_dropped_connection.py::test_a_connection_that_has_gone_still_ends_the_run`, `tests/application/test_a_dropped_connection.py::test_an_answer_between_two_silences_starts_the_count_over`, `tests/application/test_a_dropped_connection.py::test_an_artist_nothing_ever_answered_about_says_that`, `tests/application/test_discovery_narrowing.py::test_a_candidate_nothing_answered_about_is_left_unknown`, `tests/application/test_discovery_narrowing.py::test_a_candidate_that_did_not_answer_is_not_remembered`, `tests/application/test_discovery_narrowing.py::test_a_candidate_that_answered_with_no_genres_is_remembered`, `tests/application/test_discovery_narrowing.py::test_a_connection_lost_in_the_second_half_ends_the_run`, `tests/infrastructure/test_a_closed_connection.py`
 
 **FR-D21 The source refuses**
-- Requirement: On a refusal the service shall wait `RETRY_PAUSE_SECONDS` (doubled
-  after each further refusal) and ask again (`RETRY_ATTEMPTS` asks in all,
-  `application/asking.py`), then put the artist back for a later pass. Passes continue until
+- Requirement: On a refusal the service shall wait `RETRY_PAUSE_SECONDS` and ask
+  again, `RETRY_ATTEMPTS` asks in all with the wait doubling between them
+  (`application/asking.py`), then put the artist back for a later pass. Passes continue until
   none is owed, `QUIET_PASSES` passes running achieve nothing or `MOST_PASSES`
   are made (`application/passing.py`). An artist still owed is reported a failure
   in the words of its last pass: refused, else as FR-D20 or FR-D50 word it.
@@ -966,14 +966,15 @@ asks: genres, Include boxes and years (Oliver's ruling).
   asserts one lookup for a candidate shared by two source artists.
 
 **NFR-USE-001 The toolbar bar can be read**
-- Requirement: Bar text shall reach 4.5 to 1 contrast against both filled and
-  unfilled parts in both appearances; the fill shall stand off the groove by 3 to
-  1, itself or by an edge reaching that against both.
+- Requirement: Bar text shall reach `READABLE` contrast
+  (`tests/ui/contrast_support.py`) against both filled and unfilled parts in
+  both appearances; the fill shall stand off the groove by `DISTINCT`, itself or
+  by an edge reaching that against both.
 - Verified by: `tests/ui/test_progress_contrast.py`
 
 **NFR-USE-002 The results dialog can be read**
 - Requirement: Every text colour in the results dialog, FR-D34's included, shall
-  reach 4.5 to 1 against its surface in both appearances.
+  reach `READABLE` against its surface in both appearances.
 - Verified by: `tests/ui/test_results_contrast.py`
 
 **NFR-MAINT-001 The gate**

@@ -48,7 +48,8 @@ def radio_html() -> str:
             "shows a flag for each country, each named beneath, at the art "
             "size chosen on the strip along the foot; the world tile comes "
             "first. It wears the cross while the flags are up, since a press "
-            "then puts them away; it waits until you have chosen a country. "
+            "then puts them away; it waits until you have chosen a country or "
+            "a station is playing. "
             "The same entries are under View on the menu bar.",
         )
         + "<p>Click a flag to see that country's stations, the most popular "

@@ -124,17 +124,21 @@ large, extra large, stored by name under `SETTING_COVER_SIZE`.
 **Menus** (`ui/menus.py`, `ui/menu_mirrors.py`): File, Edit, View, Sound,
 Control, Help. View holds the mode entries (FR-R43), Light and Dark
 appearance, Album art and List, Album art size, Visualiser style, Go to playing
-album, Sort Z to A, Expand all and Collapse all. Every picture button bar the volume slider and donate is mirrored
+album (Go to playing station in Radio mode), Sort Z to A, Expand all and
+Collapse all. Every picture button bar the volume slider and donate is mirrored
 on the menu bar (Oliver's ruling); `tests/ui/test_menu_sweep.py` asserts it.
 
-**Keys in use:** Ctrl+J (Go to playing album) is the only menu shortcut;
+**Keys in use:** Ctrl+J (Go to playing album; Go to playing station in Radio
+mode) is the only menu shortcut;
 Escape shrinks a picture filling the window (`ui/picturing.py`). In Player
 mode Space chooses a row exactly as Enter does (`ui/activating.py`; Radio
 mode, item 10) and presses a menu item (`ui/menu_bar.py`). Ctrl+1, Ctrl+2 and Ctrl+D are unused. There is no
 search shortcut and no stop shortcut.
 
 **Now playing:** `ui/now_playing.py` writes the label along the foot;
-`ui/playing_mark.py` marks the playing track in the model.
+`ui/playing_mark.py` marks the playing track in the model. In Radio mode
+`ui/radio_listening.py` shows the station playing in place of the grid
+(section 18).
 
 ## 5. Settings and persistence
 
@@ -184,7 +188,8 @@ Each item is settled unless it says it is open.
    or https only; a redirect is followed only to http or https; only a URL
    from the directory, a favourite or a station the listener added is opened.
    A station's logo is fetched by the same module under the same rule
-   (Oliver's ruling), so invariant 12 stays at six.
+   (Oliver's ruling), as is the homepage read for one where the favicon gives
+   nothing (item 50), so invariant 12 stays at six.
 4. **PyAV joins the offline guard** (Oliver's ruling): `NETWORK_LIBRARIES` in
    `tests/structural/test_offline.py` omits `av`, while `av.open(url)` was
    measured reaching a server. `AV_PERMITTED` in that test names the three
@@ -264,7 +269,8 @@ Each item is settled unless it says it is open.
     grid.
 26. **The sidebar sits on the left** (Oliver's ruling), as Safari's does.
 27. **The sidebar is always shown in Radio mode** (Oliver's ruling): beside
-    the flags and the stations alike, with nothing to show or hide it.
+    the flags, the stations and the station playing alike, with nothing to
+    show or hide it.
 28. **A station becomes a favourite from its right-click menu or by being
     dragged onto the favourites** (Oliver's ruling).
 29. **The sidebar holds two sections** (Oliver's ruling): Favourites above,
@@ -287,7 +293,9 @@ Each item is settled unless it says it is open.
     ruling): moved by connecting again, the same listen, not a second play.
 37. **The globe waits for a country** (Oliver's ruling): the world button and
     View > Countries are disabled in Radio mode until a country has been
-    chosen, since putting the flags away before then shows nothing.
+    chosen, since putting the flags away before then shows nothing. While a
+    station's view is shown they are offered, since the flags and the view are
+    then both somewhere to go (FR-R79).
 38. **A hovered flag or station wears the green ring** (Oliver's ruling), the
     ring a hovered control wears; a single click on a flag chooses it. The
     station in hand keeps the ring once the pointer leaves, in the grid or the
@@ -328,6 +336,13 @@ Each item is settled unless it says it is open.
 49. **The station view says everything known** (Oliver's ruling): what is
     playing, where from and in what language, the genres, the codec and
     bitrate; the homepage, as a link.
+50. **A station's homepage is the second source of its logo** (Oliver's
+    ruling): where the directory's favicon is missing or not worth showing,
+    the homepage is read for the pictures it names, icons before `og:image`.
+    Measured on the hundred most played stations: the favicon left 28 (United
+    Kingdom) and 40 (United States) as initials tiles; their homepages gave a
+    usable picture for 23 and 22. Logo services run by others were not taken:
+    each would be sent every station's address.
 
 ## 10. Baseline
 
@@ -594,7 +609,8 @@ over the `RadioStore` port; rules live in `domain/radio_library.py`.
 - Requirement: When a station's logo is wanted, the logo cache shall fetch its
   favicon once over http or https through `station_stream.py` (Oliver's
   ruling), refuse anything not an image or past `LOGO_CAP_BYTES`, keep it under
-  Stellody's data directory and answer None until it is held.
+  Stellody's data directory and answer None until it is held. Where the
+  favicon gives nothing, the homepage is asked next (FR-R81).
 - Verified by: `tests/infrastructure/test_logo_cache.py`
 
 **FR-R37 Fallback tiles**
@@ -701,9 +717,10 @@ whose file names live in `shared/resources.py`.
 - Verified by: `tests/ui/test_radio_sidebar.py::TestMenus`
 
 **FR-R74 The globe waits for a country**
-- Requirement: While no country has been chosen, the window shall show the
-  world button and View > Countries disabled (item 37).
-- Verified by: `tests/ui/test_radio_flag_clicks.py::TestTheGlobe`, `tests/ui/test_radio_mode.py::test_the_menu_offers_what_radio_mode_can_do`
+- Requirement: While no country has been chosen and no station's view is
+  shown, the window shall show the world button and View > Countries disabled
+  (item 37).
+- Verified by: `tests/ui/test_radio_flag_clicks.py::TestTheGlobe`, `tests/ui/test_radio_mode.py::test_the_menu_offers_what_radio_mode_can_do`, `tests/ui/test_radio_listening.py::TestTheView::test_a_station_started_fills_the_area`
 
 **FR-R76 Radio mode resets the waveform**
 - Requirement: While in Radio mode, the position bar shall draw no track's
@@ -796,7 +813,7 @@ is made on the interface thread; SQLite refuses one from any other.
 **FR-R59 The sidebar**
 - Requirement: While Radio mode is in force, the window shall show a sidebar
   at its left holding Favourites above Recently played, each station as its
-  logo and name, beside the flags and the stations alike.
+  logo and name, beside the flags, the stations and the station playing alike.
 - Verified by: `tests/ui/test_radio_sidebar.py::TestShown`
 
 **FR-R60 Made a favourite from its menu**
@@ -893,8 +910,8 @@ page is `StationView` (`ui/station_view.py`); the window's half is
   place of the flags or the stations: its picture (the logo, else its initials
   tile) at `STATION_VIEW_PX` and its details. The globe shall show the flags;
   Stop shall show again what was shown before the station started. While a
-  station plays, a click on the foot's line or Go to playing shall bring the
-  view back (item 48). A keyboard on the page the view replaces shall go to
+  station plays, a click on the foot's line or Go to playing station shall
+  bring the view back (item 48). A keyboard on the page the view replaces shall go to
   Stop, so Space stops the station; Stop shall give it back to the page shown
   again, so Space plays once more (item 10).
 - Verified by: `tests/ui/test_radio_listening.py::TestTheView`;
@@ -910,3 +927,17 @@ page is `StationView` (`ui/station_view.py`); the window's half is
   `Jazz FM`, `Night Train, Some Artist`, `United Kingdom, English`,
   `Jazz, Smooth jazz`, `MP3, 128 kbps`, then its homepage (item 49).
 - Verified by: `tests/ui/test_station_words.py`, `tests/ui/test_radio_listening.py::TestTheView`
+
+**FR-R81 A logo from the homepage**
+- Requirement: If a station's favicon is missing, cannot be fetched or is not
+  worth showing (FR-R36), then the logo cache shall read its homepage over http
+  or https through `station_stream.py` (no further than `HOMEPAGE_CAP_BYTES`)
+  and try the pictures it names in turn, at most `MOST_TRIED`: touch icons,
+  then icons, each the largest stated first; then `/apple-touch-icon.png` and
+  `/favicon.ico`; then `og:image` (item 50). The first worth showing is kept as
+  FR-R36 keeps a favicon. A station where none is worth showing is recorded
+  unfound and not asked about again; one an earlier release recorded refused
+  has its homepage asked once, its favicon not again. A page whose head names
+  an apple touch icon, an icon of 192 pixels and one of 32, then `og:image`,
+  is tried in that order.
+- Verified by: `tests/domain/test_station_icons.py`, `tests/infrastructure/test_logo_cache.py::TestTheHomepage`, `tests/infrastructure/test_station_stream.py::TestHomepages`

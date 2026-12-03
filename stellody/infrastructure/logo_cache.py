@@ -1,10 +1,16 @@
-"""Station logos, fetched once and kept on disk (RADIO.md FR-R36).
+"""Station logos, fetched once and kept on disk (RADIO.md FR-R36, FR-R81).
 
 A station's favicon is fetched through the function handed in
 (`station_stream.fetch_logo` in the application, which holds the network
 machinery), checked to be a picture worth showing, scaled down and kept under
-Stellody's own data directory. What came of it is recorded in the radio
-tables, so a logo that was refused is not asked for again.
+Stellody's own data directory. Where the favicon gives nothing to show, the
+station's homepage is asked which pictures it offers (`find`), icons before
+the picture it offers when shared; the first worth showing is kept. What
+came of it is recorded in the radio tables, so a station with nothing to show
+is not asked about again.
+
+A station refused before homepages were looked through (`REFUSED`, written by
+earlier releases) has its homepage asked once; its favicon was already tried.
 
 Asked off the interface thread: a fetch waits on the network. Nothing here
 blocks playback, which never asks for a logo.
@@ -15,13 +21,13 @@ from __future__ import annotations
 import hashlib
 import os
 import pathlib
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 from typing import Protocol
 
 from PySide6.QtCore import Qt
 from PySide6.QtGui import QImage
 
-from stellody.domain.radio import Station
+from stellody.domain.radio import Station, is_stream_address
 from stellody.infrastructure.decode import DecodeError
 
 # The most of a logo that is read; real favicons are a few kilobytes.
@@ -32,8 +38,14 @@ LOGO_CAP_BYTES = LOGO_CAP_KIBIBYTES * KIBIBYTE
 MIN_LOGO_PX = 32
 # The largest edge kept; the interface scales down from it, never up.
 LOGO_EDGE_PX = 256
+# The most of a homepage that is read; its icons are named in its head.
+HOMEPAGE_CAP_KIBIBYTES = 512
+HOMEPAGE_CAP_BYTES = HOMEPAGE_CAP_KIBIBYTES * KIBIBYTE
 HELD = "held"
+# The favicon alone was refused: what earlier releases recorded.
 REFUSED = "refused"
+# The favicon and the homepage's pictures were all tried; none is worth showing.
+UNFOUND = "unfound"
 SAVED_FORMAT = "PNG"
 SAVED_SUFFIX = ".png"
 PENDING_SUFFIX = ".writing"
@@ -41,6 +53,8 @@ PENDING_SUFFIX = ".writing"
 NAME_DIGITS = 32
 
 Fetch = Callable[[str], bytes]
+# A homepage's address to the pictures it offers, most fitting first.
+Find = Callable[[str], tuple[str, ...]]
 
 
 class LogoRecords(Protocol):
@@ -61,11 +75,13 @@ class LogoCache:
     def __init__(
         self,
         fetch: Fetch,
+        find: Find,
         records: LogoRecords,
         directory: pathlib.Path,
         clock: Callable[[], float],
     ) -> None:
         self._fetch = fetch
+        self._find = find
         self._records = records
         self._directory = directory
         self._clock = clock
@@ -73,25 +89,42 @@ class LogoCache:
     def logo(self, station: Station) -> pathlib.Path | None:
         """The station's logo file; None where there is none to show."""
         known = self._records.logo(station.uuid)
+        favicon_tried = False
         if known is not None:
             path, status = known
-            if status == REFUSED:
+            if status == UNFOUND:
                 return None
             if status == HELD and pathlib.Path(path).is_file():
                 return pathlib.Path(path)
-        if not station.favicon:
-            return None
-        kept = self._kept(station)
-        status = REFUSED if kept is None else HELD
-        self._records.set_logo(
-            station.uuid, station.favicon, str(kept or ""), self._clock(), status
-        )
-        return kept
+            favicon_tried = status == REFUSED
+        for source in self._sources(station, favicon_tried):
+            kept = self._kept(station, source)
+            if kept is not None:
+                self._records.set_logo(
+                    station.uuid, source, str(kept), self._clock(), HELD
+                )
+                return kept
+        self._records.set_logo(station.uuid, "", "", self._clock(), UNFOUND)
+        return None
 
-    def _kept(self, station: Station) -> pathlib.Path | None:
+    def _sources(self, station: Station, favicon_tried: bool) -> Iterator[str]:
+        """Where a logo may be had: the favicon, then the homepage's pictures.
+
+        The homepage is asked only once the favicon has given nothing.
+        """
+        if station.favicon and not favicon_tried:
+            yield station.favicon
+        if not is_stream_address(station.homepage):
+            return
+        try:
+            yield from self._find(station.homepage)
+        except DecodeError:
+            return
+
+    def _kept(self, station: Station, source: str) -> pathlib.Path | None:
         """Fetch, check, scale and save one logo; None if it is not worth it."""
         try:
-            data = self._fetch(station.favicon)
+            data = self._fetch(source)
         except DecodeError:
             return None
         image = QImage()

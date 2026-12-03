@@ -11,16 +11,20 @@ import pytest
 from station_support import FOUND, Route, Station, icy_block, with_icy
 from widened_support import RATE, write_hls, write_mp3
 
+from stellody.domain.station_icons import MOST_TRIED, WELL_KNOWN
 from stellody.domain.streaming import PLAYLIST_CAP_BYTES
 from stellody.infrastructure.courtesy import USER_AGENT
 from stellody.infrastructure.station_stream import (
     StationStreamError,
     connect,
     fetch_logo,
+    homepage_icons,
 )
 
 LOGO_BYTES = b"\x89PNG\r\n\x1a\n not checked here"
 LOGO_CAP = 1024
+PAGE_CAP = 4096
+HTML = "text/html"
 
 # Small enough that a one second stream carries several metadata blocks.
 ICY_INTERVAL = 4000
@@ -226,3 +230,57 @@ class TestLogos:
     def test_an_address_of_another_scheme_is_refused_unasked(self) -> None:
         with pytest.raises(StationStreamError):
             fetch_logo("ftp://x.example/logo.png", LOGO_CAP)
+
+
+class TestHomepages:
+    """FR-R81: a homepage's pictures, resolved where the page was found."""
+
+    def test_its_pictures_are_resolved_against_it(self, station) -> None:
+        page = (
+            b'<link rel="icon" href="/i.png"><meta property="og:image" content="s.jpg">'
+        )
+        station.routes["/home/"] = Route(body=page, content_type=HTML)
+        found = homepage_icons(station.url("/home/"), PAGE_CAP)
+        assert found == (
+            station.url("/i.png"),
+            *(station.url(path) for path in WELL_KNOWN),
+            station.url("/home/s.jpg"),
+        )
+        _path, headers = station.requests[0]
+        named = {name.lower(): value for name, value in headers.items()}
+        assert named["user-agent"] == USER_AGENT
+        assert "icy-metadata" not in named
+
+    def test_something_that_is_not_a_page_is_refused(self, station) -> None:
+        station.routes["/"] = Route(body=b"x", content_type="image/png")
+        with pytest.raises(StationStreamError, match="not a page"):
+            homepage_icons(station.url("/"), PAGE_CAP)
+
+    def test_a_moved_page_resolves_where_it_was_found(self, station) -> None:
+        station.routes["/old"] = Route(status=FOUND, location=station.url("/new/"))
+        station.routes["/new/"] = Route(
+            body=b'<link rel="icon" href="i.png">', content_type=HTML
+        )
+        found = homepage_icons(station.url("/old"), PAGE_CAP)
+        assert found[0] == station.url("/new/i.png")
+
+    def test_only_http_and_https_are_kept_at_most_a_few(self, station) -> None:
+        icons = "".join(f'<link rel="icon" href="/{n}.png">' for n in range(MOST_TRIED))
+        page = f'<link rel="icon" href="data:image/png;base64,AA">{icons}'
+        station.routes["/"] = Route(body=page.encode(), content_type=HTML)
+        found = homepage_icons(station.url("/"), PAGE_CAP)
+        assert len(found) == MOST_TRIED
+        assert all(address.startswith("http://") for address in found)
+
+    def test_a_character_set_python_does_not_know_is_read_as_utf8(
+        self, station
+    ) -> None:
+        station.routes["/"] = Route(
+            body=b'<link rel="icon" href="/i.png">',
+            content_type="text/html; charset=no-such-set",
+        )
+        assert homepage_icons(station.url("/"), PAGE_CAP)[0] == station.url("/i.png")
+
+    def test_an_address_of_another_scheme_is_refused_unasked(self) -> None:
+        with pytest.raises(StationStreamError):
+            homepage_icons("ftp://x.example/", PAGE_CAP)

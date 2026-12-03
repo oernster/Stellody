@@ -71,9 +71,11 @@ NETWORK_PERMITTED = frozenset(
         # the DNS record naming the directory's mirrors.
         "stellody/infrastructure/radio_browser.py",
         # The stream of a station a listener starts: its address, the user
-        # agent and a request for ICY metadata. A station is wherever its
-        # broadcaster serves it, so this is held to http and https rather than
-        # to hosts (Oliver's ruling, RADIO.md section 9).
+        # agent and a request for ICY metadata. Its logo too; where the
+        # directory's gives nothing, the homepage read for the pictures it
+        # names (RADIO.md FR-R81). A station is wherever its broadcaster serves
+        # it, so this is held to http and https rather than to hosts (Oliver's
+        # ruling, RADIO.md section 9).
         "stellody/infrastructure/station_stream.py",
         # The channel a second launch tells the running copy to show itself
         # over. A named pipe on Windows, a socket file the system owns

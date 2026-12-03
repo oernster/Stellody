@@ -71,7 +71,7 @@
     back.
   </p>
   <div class="shot" style="margin-top:2.5rem;">
-    <img src="screenshots/radio-stations.png" width="1720" height="694" alt="Stellody in Radio mode. A sidebar down the left holds Favourites above Recently played, each station shown by its logo and name. The rest of the window is a grid of the United Kingdom's stations, each a logo with the station's name beneath; a station without a logo of its own wears its initials. The top tray starts with Back to your music, wearing Stellody's own icon, then the globe that shows the countries and Filter, with Play and Stop in the middle.">
+    <img src="screenshots/radio-stations.png" width="1719" height="694" alt="Stellody in Radio mode. A sidebar down the left holds Favourites above Recently played, each station shown by its logo and name. The rest of the window is a grid of the United Kingdom's stations, each a logo with the station's name beneath; a station without a logo of its own wears its initials. The top tray starts with Back to your music, wearing Stellody's own icon, then the globe that shows the countries and Filter, with Play and Stop in the middle.">
   </div>
   <p class="shot-caption">A country's stations, most popular first, with your favourites and recent plays down the side.</p>
 
@@ -91,7 +91,7 @@
       Arab Emirates, the United Kingdom and the United States.</p>
       <p>Every country comes first, for the whole directory at once. Click a flag to see its stations.
       The globe wears a cross while the flags are up, since a press then puts them away; it waits
-      until you have chosen a country.</p>
+      until you have chosen a country or a station is playing.</p>
     </div>
     <div class="feat">
       <h3>The most popular first</h3>
@@ -101,9 +101,12 @@
     </div>
     <div class="feat">
       <h3>Play and stop; a broadcast is live</h3>
-      <p>Press Enter or double click a station to play it; Play starts the one highlighted and Space
-      plays it, then stops it. A station's right click menu offers Play; while it plays, Stop. There is no pause, since a broadcast does not wait: Play always joins it
-      as it is now. Previous, next, shuffle and repeat stand aside until you go back to your music.</p>
+      <p>Press Enter or double click a station to play it. Click one and it keeps the green ring, in
+      the grid or the sidebar, so Play at the top starts that one; Space plays it, then stops it. A
+      station's right click menu offers Play; while it plays, Stop. There is no pause, since a
+      broadcast does not wait: while a station plays the button shows Play (locked out); Play
+      always joins a broadcast as it is now. Previous, next, shuffle and repeat stand aside until you
+      go back to your music.</p>
     </div>
     <div class="feat">
       <h3>What is on, along the foot</h3>
@@ -113,7 +116,7 @@
     </div>
     <div class="feat">
       <h3>The station playing fills the window</h3>
-      <p>While a station plays, its logo and name take the place of the grid, with what it says is
+      <p>While a station plays, its logo and name take the place of the grid or the flags, with what it says is
       playing, its country and language, its genres, its codec and bitrate; its homepage is a link.
       The globe shows the flags; the name at the foot or Go to playing station brings it back. Stop
       returns you to what you were looking at.</p>
@@ -138,7 +141,8 @@
     <h2 class="section-title">Favourites and<br>recently played.</h2>
     <p style="max-width:65ch;">
       A sidebar down the left of Radio mode holds your favourites, with the stations you played most
-      recently beneath them. It is always there, beside the flags and the stations alike. A station
+      recently beneath them. It is always there, beside the flags, the stations and the station
+      playing alike. A station
       that has not started the last few times it was played is drawn faint, with a note that it may
       be offline; it is never hidden.
     </p>
@@ -255,8 +259,9 @@
       <h3>To a station</h3>
       <p>The request for its stream, with a user agent naming Stellody, its version and the project's
       contact address, plus a request for the titles it announces. Its
-      logo is fetched from the address the directory gives. Like any website, a station's server sees
-      that somebody visited.</p>
+      logo is fetched from the address the directory gives; where that gives nothing worth showing,
+      its homepage is read for the pictures it names and one of those is fetched. Like any website,
+      a station's server sees that somebody visited.</p>
     </div>
   </div>
 </section>
@@ -266,7 +271,7 @@
     <div class="section-label">Worth knowing</div>
     <h2 class="section-title">What to expect.</h2>
     <p style="max-width:65ch;">
-      The directory is kept by volunteers. A station can move, close or carry the wrong name; its logo can be missing. Stellody shows what the directory holds. Some older servers answer in a way
+      The directory is kept by volunteers. A station can move, close or carry the wrong name; its logo can be missing. Stellody shows what the directory holds, looking on the station's homepage for a logo the directory lacks. Some older servers answer in a way
       Stellody cannot play; the foot then says the station could not be started and why.
     </p>
   </section>
@@ -302,7 +307,7 @@
     </div>
     <div class="footer-bottom">
       <p>A free, quiet music player for the collection you already own, with the world's radio beside it. No cloud, no account.
-      Version <!--VERSION-->2.0.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
+      Version <!--VERSION-->2.1.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
       A commercial licence for my own code is also available, separately from the open-source licences: see <a href="https://ernster.dev/commercial-licensing.html">commercial licensing</a>.
       &copy; Oliver Ernster</p>
     </div>
