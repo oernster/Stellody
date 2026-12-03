@@ -165,6 +165,7 @@ class RadioStations:
             self._station_pictures.logos[station.uuid] = path
             self._stations.redraw(station.uuid)
             self._sidebar.redraw(station.uuid)
+            self.refresh_station_view()
         self._next_logo()
 
     def _logo_failed(self, error: Exception) -> None:
@@ -205,6 +206,7 @@ class RadioStations:
             self._radio.player.stop()
         else:
             self.begin_play_record(station)
+            self.show_station_view()
         self._show_transport()
 
     def follow_output(self) -> None:

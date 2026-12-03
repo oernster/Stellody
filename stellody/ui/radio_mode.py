@@ -89,7 +89,9 @@ class RadioMode:
         self.start_radio_filtering()
         self._flags = FlagGrid(self)
         self._stations_page = self.start_radio_stations()
-        self._radio_area = _stack(self, self._stations_page, self._flags)
+        self._radio_area = _stack(
+            self, self._stations_page, self._flags, self.start_radio_listening()
+        )
         self._radio_page = _beside(
             self, self.start_radio_favourites(), self._radio_area
         )
@@ -196,6 +198,16 @@ class RadioMode:
         self.end_play_record()
         if self._radio is not None:
             self._radio.player.stop()
+        self.put_station_view_away()
+
+    def pausable(self, playing: bool) -> bool:
+        """Whether the play button may offer Pause: never in Radio mode.
+
+        A station cannot be paused, while the library and the radio share one
+        engine, so the library's transport reads playing whenever a station is
+        heard; Radio mode holds the button at Play, locked out (FR-R46).
+        """
+        return playing and not self._in_radio
 
     def offer_transport(self, loaded: bool, playing: bool, can_start: bool) -> None:
         """Offer what the mode in force can do: the library's, else the radio's.

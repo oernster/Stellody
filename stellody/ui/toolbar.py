@@ -63,6 +63,8 @@ from stellody.ui.tray_metrics import (
     FILTER_TOOLTIP,
     FILTERED_TOOLTIP,
     HELP_TOOLTIP,
+    PAUSE_TOOLTIP,
+    PLAY_TOOLTIP,
     SEARCH_BOX_HEIGHT_PX,
     SEARCH_BOX_PX,
     SEARCH_PLACEHOLDER,
@@ -132,7 +134,7 @@ class LibraryTray(QWidget):
             self, resources.previous_icon_path(), "Previous track", previous_track
         )
         self.play_button = tray_button(
-            self, resources.play_icon_path(), "Play", toggle_playback
+            self, resources.play_icon_path(), PLAY_TOOLTIP, toggle_playback
         )
         self.stop_button = tray_button(
             self, resources.stop_icon_path(), "Stop", stop_playback
@@ -272,7 +274,7 @@ class LibraryTray(QWidget):
         path = resources.pause_icon_path() if playing else resources.play_icon_path()
         if path is not None:
             self.play_button.setIcon(QIcon(str(path)))
-        self.play_button.setToolTip("Pause" if playing else "Play")
+        self.play_button.setToolTip(PAUSE_TOOLTIP if playing else PLAY_TOOLTIP)
 
     def set_transport_enabled(
         self, loaded: bool, playing: bool, can_start: bool

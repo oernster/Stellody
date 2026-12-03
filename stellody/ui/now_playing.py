@@ -128,6 +128,9 @@ class NowPlaying:
             self.station_words() if self.radio_mode else now_playing_line(in_hand)
         )
         self.go_to_playing_action.setEnabled(in_hand is not None)
+        # Radio mode names the action for the station and keeps its view
+        # current: `radio_listening.py`.
+        self.follow_station_view()
 
     @Slot()
     def show_playing_album(self) -> None:
@@ -135,8 +138,12 @@ class NowPlaying:
 
         Found by handle, as the mark is, so a track from before a reload still
         finds its row. Missing from the model means a search or the genre
-        filter is hiding it, which is said rather than undone.
+        filter is hiding it, which is said rather than undone. In Radio mode
+        it brings back the station playing instead (FR-R79).
         """
+        if self.radio_mode:
+            self.go_to_playing_station()
+            return
         handle = handle_for(self._transport.album, self._in_hand())
         if handle is None:
             return

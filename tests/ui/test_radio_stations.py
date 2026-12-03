@@ -9,6 +9,8 @@ from __future__ import annotations
 import threading
 
 import pytest
+from PySide6.QtCore import Qt
+from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from radio_support import StandInRadio, full_page, settled, station
 from recording_player import RecordingPlayer
@@ -216,8 +218,13 @@ class TestSpace:
         assert window._space.choose(grid) is True
         settled(window)
         assert radio.player.plays == [station(1)]
-        assert window._space.choose(grid) is True
+        # The station view hides the grid, so the keyboard goes to Stop, where
+        # Space stops it, then back to the grid it came from (FR-R79).
+        stop = window._tray.stop_button
+        assert stop.hasFocus()
+        QTest.keyClick(stop, Qt.Key.Key_Space)
         assert radio.player.state is StreamState.STOPPED
+        assert grid.hasFocus()
 
     def test_player_mode_keeps_space_for_choosing(self, made) -> None:
         window, _ = made

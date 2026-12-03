@@ -22,8 +22,11 @@ from stellody.domain.radio_countries import flag_tiles
 from stellody.domain.streaming import StreamState
 from stellody.ui import dialogs
 from stellody.ui.covering import CoverSize
+from stellody.ui.menu_mirrors import PAUSE_LABEL, PLAY_LABEL
 from stellody.ui.mode_buttons import HIDE_FLAGS_TOOLTIP, SHOW_FLAGS_TOOLTIP
 from stellody.ui.radio_mode import STOP_DISCOVERY_QUESTION
+from stellody.ui.tray_metrics import PAUSE_TOOLTIP as PAUSE_TIP
+from stellody.ui.tray_metrics import PLAY_TOOLTIP as PLAY_TIP
 from stellody.ui.tray_parts import Rule
 
 PHRASE = "Holst"
@@ -309,6 +312,34 @@ class TestTransport:
         window.stop_playback()
         assert radio.stops == 1
         assert not window._tray.stop_button.isEnabled()
+
+    def test_a_live_station_locks_out_play_never_pause(self, made) -> None:
+        """A station cannot be paused, so the button never says Pause.
+
+        The library and the radio share one engine, so the library's transport
+        reads playing while a station is heard; the button is held at Play.
+        """
+        window, player, radio = made
+        window.enter_radio()
+        player.state = PlaybackState.PLAYING
+        radio.station, radio.state = STATION, StreamState.LIVE
+        window._show_transport()
+        button = window._tray.play_button
+        assert not button.isEnabled()
+        assert button.toolTip() == PLAY_TIP
+        window._show_mirrored_state()
+        assert window._play_action.text() == PLAY_LABEL
+        assert not window._play_action.isEnabled()
+
+    def test_the_library_s_pause_returns_with_player_mode(self, made) -> None:
+        window, player, _ = made
+        window.enter_radio()
+        player.state = PlaybackState.PLAYING
+        window.leave_radio()
+        window._show_transport()
+        assert window._tray.play_button.toolTip() == PAUSE_TIP
+        window._show_mirrored_state()
+        assert window._play_action.text() == PAUSE_LABEL
 
     def test_play_is_offered_for_a_station_in_hand(self, made) -> None:
         window, _, radio = made

@@ -185,8 +185,9 @@ class MenuMirrors:
         self._shuffle_action.setChecked(self._transport.shuffled)
         for mode, action in self._repeat_actions.items():
             action.setChecked(mode is self._transport.repeat)
-        # Named for what a press does, as the button's own picture is.
-        playing = self._transport.playing
+        # Named for what a press does, as the button's own picture is; never
+        # Pause in Radio mode, where a station cannot be paused (FR-R46).
+        playing = self.pausable(self._transport.playing)
         self._play_action.setText(PAUSE_LABEL if playing else PLAY_LABEL)
         for action, button in (
             (self._play_action, tray.play_button),

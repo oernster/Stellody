@@ -25,6 +25,9 @@ from stellody.ui.tray_parts import icon_button
 # named for the menu it opens rather than for the entry that used to be all
 # of it. What each entry does is said by the entry.
 HELP_TOOLTIP = "Help"
+# The play button shows what pressing it would do.
+PLAY_TOOLTIP = "Play"
+PAUSE_TOOLTIP = "Pause"
 
 ICON_PX = 60
 BUTTON_PX = 91

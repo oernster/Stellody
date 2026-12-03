@@ -564,7 +564,8 @@ so leaving the library touches nothing in it; the mode is never saved.
   `logo_cache.py` and `radio_rows.py` (tables in the library database).
 - **UI.** `radio_mode.py`, `mode_buttons.py`, `radio_stations.py`,
   `radio_favourites.py`, `radio_own_stations.py` (stations added by address,
-  M3U), `radio_filtering.py`, `radio_words.py`,
+  M3U), `radio_filtering.py`, `radio_words.py`, `radio_listening.py` (the
+  station playing and the time heard), `station_view.py`, `station_words.py`,
   `flag_grid.py` and `station_grid.py` (both over `tile_grid.py`),
   `station_model.py`, `station_tiles.py`, `station_sidebar.py`,
   `station_filter_dialog.py`, `station_form.py` and `guide_radio.py`.

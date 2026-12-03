@@ -55,6 +55,7 @@ from stellody.ui.playing import TRANSPORT_POLL_MS, Playing
 from stellody.ui.position_bar import PositionBar
 from stellody.ui.radio_favourites import RadioFavourites
 from stellody.ui.radio_filtering import RadioFiltering
+from stellody.ui.radio_listening import RadioListening
 from stellody.ui.radio_mode import RadioMode
 from stellody.ui.radio_own_stations import RadioOwnStations
 from stellody.ui.radio_stations import RadioStations
@@ -123,6 +124,7 @@ class MainWindow(
     Viewing,
     OpeningAlbums,
     RadioMode,
+    RadioListening,
     RadioStations,
     RadioFavourites,
     RadioOwnStations,

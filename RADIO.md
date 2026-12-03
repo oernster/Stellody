@@ -315,6 +315,16 @@ Each item is settled unless it says it is open.
     lower-case names are shown with the first letter raised (`capitalised`),
     in the dialog and wherever a filter is worded; the search still sends the
     directory's own spelling.
+47. **A station shows how long it has been heard, not a position**
+    (Oliver's ruling): a live stream has no length, so the position bar
+    carries no marker and no seeking in Radio mode; its clock counts the time
+    listened.
+48. **The station playing fills the area** (Oliver's ruling): while a station
+    plays, its logo and details replace the flags or the stations; the globe
+    goes back to the flags, Stop to what was shown before.
+49. **The station view says everything known** (Oliver's ruling): what is
+    playing, where from and in what language, the genres, the codec and
+    bitrate; the homepage, as a link.
 
 ## 10. Baseline
 
@@ -645,7 +655,9 @@ whose file names live in `shared/resources.py`.
 
 **FR-R46 Radio's transport**
 - Requirement: While in Radio mode, Stop shall stop the station and Play shall
-  be offered only while there is a station to start.
+  be offered only while there is a station to start. The play button and the
+  Control menu shall never offer Pause there (item 5): while a station plays
+  they show Play, locked out.
 - Verified by: `tests/ui/test_radio_mode.py::TestTransport`
 
 **FR-R47 Space in Radio mode**
@@ -858,3 +870,39 @@ the directory through `RadioService.facets`, off the interface thread.
 - Requirement: If the lists cannot be fetched, then the window shall say so
   along the foot and open no dialog.
 - Verified by: `tests/ui/test_radio_filter.py::TestTheDialog`
+
+## 18. The station playing
+
+Items 47 to 49. The words are `station_details` (`ui/station_words.py`); the
+page is `StationView` (`ui/station_view.py`); the window's half is
+`RadioListening` (`ui/radio_listening.py`).
+
+**FR-R78 Time listened**
+- Requirement: While in Radio mode, the position bar shall draw no marker and
+  take no seek; its clock shall say how long the station in hand has been
+  heard, from the frames played: 1,323,000 frames at 44,100 Hz reads `0:30`.
+  With no station heard it reads `0:00` (item 47).
+- Verified by: `tests/ui/test_radio_listening.py::TestTheClock`
+
+**FR-R79 The station view**
+- Requirement: When a station starts, the radio area shall show its view in
+  place of the flags or the stations: its picture (the logo, else its initials
+  tile) at `STATION_VIEW_PX` and its details. The globe shall show the flags;
+  Stop shall show again what was shown before the station started. While a
+  station plays, a click on the foot's line or Go to playing shall bring the
+  view back (item 48). A keyboard on the page the view replaces shall go to
+  Stop, so Space stops the station; Stop shall give it back to the page shown
+  again, so Space plays once more (item 10).
+- Verified by: `tests/ui/test_radio_listening.py::TestTheView`;
+  `tests/ui/test_radio_stations.py::TestSpace`
+
+**FR-R80 The station's details**
+- Requirement: The view shall say, one line each and leaving out any it has
+  nothing for: the name; what is playing, as the foot words it; the country
+  and the language; the genres; the codec and bitrate; the homepage, as a link
+  opened in the browser. Names are capitalised (item 46). A station named Jazz
+  FM in the United Kingdom, language `english`, genres `jazz` and `smooth
+  jazz`, MP3 at 128 kbps, playing `Some Artist - Night Train`, reads:
+  `Jazz FM`, `Night Train, Some Artist`, `United Kingdom, English`,
+  `Jazz, Smooth jazz`, `MP3, 128 kbps`, then its homepage (item 49).
+- Verified by: `tests/ui/test_station_words.py`, `tests/ui/test_radio_listening.py::TestTheView`

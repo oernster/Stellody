@@ -39,7 +39,8 @@ from stellody.ui.theme import Mode, palette_for
 # overruns the range Qt gives a slider on a long track at a high sample rate,
 # and a listener cannot aim at a frame anyway.
 GROOVE_STEPS = 1000
-NO_POSITION_TEXT = "0:00 / 0:00"
+NO_TIME_TEXT = "0:00"
+NO_POSITION_TEXT = f"{NO_TIME_TEXT} / {NO_TIME_TEXT}"
 
 
 # The shape is drawn as one column per pixel, mirrored about the middle.
@@ -224,6 +225,20 @@ class PositionBar(QWidget):
         if not self.slider.isSliderDown():
             self.slider.setValue(self._steps_for(position.frame))
             self.clock.setText(self._clock_for(position.frame))
+
+    def show_listened(self, position: PlaybackPosition | None) -> None:
+        """Say how long a station has been heard; no marker, no seeking.
+
+        A live stream has no length, so a place along the groove would mean
+        nothing (RADIO.md FR-R78): the frames heard are the one honest figure.
+        """
+        self._frame_count = 0
+        self.slider.setEnabled(False)
+        self.slider.setValue(0)
+        if position is None:
+            self.clock.setText(NO_TIME_TEXT)
+            return
+        self.clock.setText(clock_text(position.frame, position.sample_rate))
 
     def _steps_for(self, frame: int) -> int:
         """Where along the groove a frame sits."""

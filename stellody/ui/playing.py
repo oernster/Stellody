@@ -189,7 +189,7 @@ class Playing:
     def _poll_transport(self) -> None:
         """Move on at the end of a track; keep the buttons and the bar honest."""
         self._drive(self._transport.advance_if_finished)
-        self._position_bar.show_position(self._transport.position)
+        self.show_place(self._transport.position)
         self.show_stream()
         self.follow_shape()
         self.follow_plays()
@@ -226,7 +226,7 @@ class Playing:
     def seek_to(self, frame: int) -> None:
         """Move within the track in hand, in the listener's own frames."""
         self._drive(lambda: self._transport.seek(frame))
-        self._position_bar.show_position(self._transport.position)
+        self.show_place(self._transport.position)
         self.show_stream()
 
     def _drive(self, action: Callable[[], object]) -> bool:
@@ -333,7 +333,7 @@ class Playing:
         every command, after a failure and after every poll: one place means
         no path that changes the track can leave either behind.
         """
-        playing = self._transport.playing
+        playing = self.pausable(self._transport.playing)
         self._tray.set_playing(playing)
         self._album_pane.set_playing(playing)
         # The mode in force decides what is offered: `radio_mode.py`.
@@ -342,7 +342,7 @@ class Playing:
             playing=self._transport.state.is_active,
             can_start=self._model.track_at(self.highlighted()) is not None,
         )
-        self._position_bar.show_position(self._transport.position)
+        self.show_place(self._transport.position)
         self.show_stream()
         self.follow_song()
         self.follow_output_refusal()
