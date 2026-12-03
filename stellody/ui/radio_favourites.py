@@ -49,15 +49,34 @@ class RadioFavourites:
         self._station_menu = QMenu(self)
         self._playing_since: Played | None = None
         favourites = self._sidebar.favourites
-        for view in (self._stations, *self._sidebar.lists()):
+        for view in self._station_views():
             view.customContextMenuRequested.connect(
                 lambda point, view=view: self._raise_station_menu(view, point)
+            )
+            view.selectionModel().selectionChanged.connect(
+                lambda chosen, _let_go, view=view: self._one_in_hand(view, chosen)
             )
         for listing in self._sidebar.lists():
             listing.activated.connect(self._station_chosen)
         favourites.dropped.connect(self._dropped)
         favourites.renamed.connect(self._renamed)
         return self._sidebar
+
+    def _station_views(self) -> tuple[QAbstractItemView, ...]:
+        """Every view a station is chosen in: the grid, then both sections."""
+        return (self._stations, *self._sidebar.lists())
+
+    def _one_in_hand(self, chosen_in: QAbstractItemView, chosen) -> None:
+        """One station wears the ring: choosing in one view lets the rest go.
+
+        Otherwise the grid and both sections could each keep one ringed; the
+        ring would no longer say which one Play starts (item 38).
+        """
+        if chosen.isEmpty():
+            return
+        for view in self._station_views():
+            if view is not chosen_in:
+                view.clearSelection()
 
     def show_sidebar(self) -> None:
         """Draw both sections from the library; fetch the logos not held."""

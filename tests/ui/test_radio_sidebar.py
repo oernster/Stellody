@@ -15,7 +15,7 @@ from PySide6.QtCore import QMimeData, QPointF, Qt
 from PySide6.QtGui import QDropEvent
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication, QLineEdit
-from radio_support import StandInRadio, settled, station
+from radio_support import StandInRadio, centre, in_grid, keep, settled, station
 from recording_player import RecordingPlayer
 from tray_support import RememberingStore, build
 
@@ -49,25 +49,6 @@ def made(application: QApplication):
 def names(listing) -> list[str]:
     lines = listing.lines
     return [lines.item(row).text() for row in range(lines.rowCount())]
-
-
-def keep(window, radio, *stations) -> None:
-    """Keep these as favourites in order; draw the sidebar."""
-    for kept in stations:
-        radio.library.add_favourite(kept)
-    window.show_sidebar()
-    QApplication.processEvents()
-
-
-def in_grid(window, *stations) -> None:
-    """Show these stations in the grid, as a country chosen would."""
-    window.show_flags(False)
-    window._stations.show_stations(stations, adding=False)
-    QApplication.processEvents()
-
-
-def centre(view, row: int):
-    return view.visualRect(view.model().index(row, 0)).center()
 
 
 def menu_words(window, view, row: int) -> list[str]:

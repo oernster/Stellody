@@ -11,12 +11,13 @@ import pytest
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
-from radio_support import StandInRadio, settled, station
+from radio_support import StandInRadio, ring_pixels, settled, station
 from recording_player import RecordingPlayer
 from tray_support import RememberingStore, build
 
 from stellody.domain.radio import StationQuery
 from stellody.domain.radio_countries import flag_tiles
+from stellody.ui.theme import palette_for
 
 BRITAIN = next(country for country in flag_tiles() if country.code == "GB")
 
@@ -96,30 +97,7 @@ def test_a_click_between_flags_chooses_nothing(made) -> None:
     assert radio.asked == []
 
 
-# How far a pixel's red, green and blue may stray in sum from the ring's and
-# still count as the ring: antialiased edges blend it with the background.
-RING_TOLERANCE = 40
 HOVERED_ROW = 1
-
-
-def _ring_pixels(grid, ring: str, row: int) -> int:
-    """How many pixels of one tile are drawn in the ring colour or near it."""
-    from PySide6.QtGui import QColor
-
-    wanted = QColor(ring)
-    image = grid.viewport().grab().toImage()
-    tile = grid.visualRect(grid.model().index(row, 0))
-    count = 0
-    for y in range(tile.top(), tile.bottom() + 1):
-        for x in range(tile.left(), tile.right() + 1):
-            seen = QColor(image.pixel(x, y))
-            apart = (
-                abs(seen.red() - wanted.red())
-                + abs(seen.green() - wanted.green())
-                + abs(seen.blue() - wanted.blue())
-            )
-            count += apart < RING_TOLERANCE
-    return count
 
 
 def test_a_hovered_flag_is_ringed(made) -> None:
@@ -132,10 +110,10 @@ def test_a_hovered_flag_is_ringed(made) -> None:
     grid.scrollTo(grid.model().index(HOVERED_ROW, 0))
     QTest.mouseMove(window._tray, QPoint(1, 1))
     application.processEvents()
-    before = _ring_pixels(grid, ring, HOVERED_ROW)
+    before = ring_pixels(grid, ring, HOVERED_ROW)
     QTest.mouseMove(grid.viewport(), _tile_centre(grid, HOVERED_ROW))
     application.processEvents()
-    assert _ring_pixels(grid, ring, HOVERED_ROW) > before
+    assert ring_pixels(grid, ring, HOVERED_ROW) > before
 
 
 class TestTheGlobe:
@@ -156,6 +134,30 @@ class TestTheGlobe:
         window.toggle_flags()
         assert window.showing_flags
         assert window._tray.modes.world_button.isEnabled()
+
+
+def test_a_clicked_station_keeps_the_ring_once_the_pointer_leaves(made) -> None:
+    """The station in hand stays ringed while the pointer goes to Play.
+
+    Reported by Oliver: the ring followed the pointer alone, so it went out
+    the moment the pointer left for Play at the top.
+    """
+    window, radio, application = made
+    radio.pages[("GB", 0)] = (station(1), station(2))
+    window.show_country(BRITAIN)
+    settled(window)
+    grid = window._stations
+    QTest.mouseClick(
+        grid.viewport(),
+        Qt.MouseButton.LeftButton,
+        Qt.KeyboardModifier.NoModifier,
+        _tile_centre(grid, 0),
+    )
+    QTest.mouseMove(window._tray.play_button)
+    application.processEvents()
+    assert grid.currentIndex().row() == 0
+    ring = palette_for(window.theme_mode).ring
+    assert ring_pixels(grid, ring, 0) > ring_pixels(grid, ring, 1)
 
 
 def test_hovered_flags_and_stations_wear_the_ring() -> None:

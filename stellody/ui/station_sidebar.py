@@ -77,6 +77,8 @@ class StationList(QListView):
         parent: QWidget | None = None,
     ) -> None:
         super().__init__(parent)
+        # Named so the sheet can ring the station in hand (RADIO.md item 38).
+        self.setObjectName("StationList")
         self._pictures = pictures
         self.lines = StationModel(self._picture, item, self, tip=pictures.tip)
         self.setModel(self.lines)

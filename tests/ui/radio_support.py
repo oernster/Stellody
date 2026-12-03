@@ -11,6 +11,7 @@ from __future__ import annotations
 import pathlib
 import threading
 
+from PySide6.QtGui import QColor
 from PySide6.QtWidgets import QApplication
 from radio_memory import Clock, MemoryStore
 
@@ -26,6 +27,9 @@ SETTLE_ROUNDS = 400
 # The longest a held connection waits for its test, so a test that forgets to
 # let go fails in seconds rather than hanging the suite.
 CONNECT_WAIT_S = 5
+# How far a pixel's red, green and blue may stray in sum from the ring's and
+# still count as the ring: antialiased edges blend it with the background.
+RING_TOLERANCE = 40
 
 
 def settled(window) -> None:
@@ -47,6 +51,44 @@ def settled(window) -> None:
         if not any(runner.running for runner in runners):
             return
     raise AssertionError("the radio errands never settled")
+
+
+def keep(window, radio, *stations) -> None:
+    """Keep these as favourites in order; draw the sidebar."""
+    for kept in stations:
+        radio.library.add_favourite(kept)
+    window.show_sidebar()
+    QApplication.processEvents()
+
+
+def in_grid(window, *stations) -> None:
+    """Show these stations in the grid, as a country chosen would."""
+    window.show_flags(False)
+    window._stations.show_stations(stations, adding=False)
+    QApplication.processEvents()
+
+
+def centre(view, row: int):
+    """Where the line or tile at `row` is drawn."""
+    return view.visualRect(view.model().index(row, 0)).center()
+
+
+def ring_pixels(view, ring: str, row: int) -> int:
+    """How many pixels of one tile or line are drawn in the ring colour or near it."""
+    wanted = QColor(ring)
+    image = view.viewport().grab().toImage()
+    tile = view.visualRect(view.model().index(row, 0))
+    count = 0
+    for y in range(tile.top(), tile.bottom() + 1):
+        for x in range(tile.left(), tile.right() + 1):
+            seen = QColor(image.pixel(x, y))
+            apart = (
+                abs(seen.red() - wanted.red())
+                + abs(seen.green() - wanted.green())
+                + abs(seen.blue() - wanted.blue())
+            )
+            count += apart < RING_TOLERANCE
+    return count
 
 
 def station(number: int, code: str = "GB") -> Station:

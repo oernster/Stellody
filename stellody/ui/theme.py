@@ -186,6 +186,17 @@ def stylesheet(mode: Mode) -> str:
     QListView#FlagGrid::item:hover, QListView#StationGrid::item:hover {{
         border: {FOCUS_WIDTH_PX}px solid {colour.ring};
     }}
+    /* The station in hand keeps it once the pointer leaves, in the grid or
+       the sidebar, so it stays plain which one Play at the top will start
+       (Oliver's ruling, item 38). A flag is chosen by its click, so there is
+       none in hand to mark. */
+    QListView#StationList::item {{
+        border: {FOCUS_WIDTH_PX}px solid transparent;
+        border-radius: {RADIUS_PX}px;
+    }}
+    QListView#StationGrid::item:selected, QListView#StationList::item:selected {{
+        border: {FOCUS_WIDTH_PX}px solid {colour.ring};
+    }}
     QHeaderView::section {{
         background-color: {colour.surface_alt};
         color: {colour.text_muted};

@@ -289,7 +289,10 @@ Each item is settled unless it says it is open.
     View > Countries are disabled in Radio mode until a country has been
     chosen, since putting the flags away before then shows nothing.
 38. **A hovered flag or station wears the green ring** (Oliver's ruling), the
-    ring a hovered control wears; a single click on a flag chooses it.
+    ring a hovered control wears; a single click on a flag chooses it. The
+    station in hand keeps the ring once the pointer leaves, in the grid or the
+    sidebar, so Play at the top plainly starts that one. One station wears it
+    at a time: choosing in one place lets go the others.
 39. **Every station's right-click menu leads with Play or Stop** (Oliver's
     ruling): Stop for the station connecting or playing, Play for any other.
 40. **Choose music folder moves to the bottom strip** (Oliver's ruling),
@@ -734,8 +737,9 @@ the logos. Every call that waits on the network runs through an
   Enter), the window shall hide the flags and ask the directory for that
   country's stations, most popular first, showing each as its logo with its
   name beneath at the art size. A hovered flag or station tile shall wear the
-  ring (item 38).
-- Verified by: `tests/ui/test_radio_stations.py::TestChoosingACountry`, `tests/ui/test_radio_flag_clicks.py`
+  ring; the station in hand, in the grid or the sidebar, shall keep it after
+  the pointer leaves, one station at a time (item 38).
+- Verified by: `tests/ui/test_radio_stations.py::TestChoosingACountry`, `tests/ui/test_radio_flag_clicks.py`, `tests/ui/test_radio_in_hand.py`
 
 **FR-R51 More as the grid is scrolled**
 - Requirement: When the station grid is scrolled to its end and the last page
