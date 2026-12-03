@@ -78,7 +78,7 @@ class StationList(QListView):
     ) -> None:
         super().__init__(parent)
         self._pictures = pictures
-        self.lines = StationModel(self._picture, item, self)
+        self.lines = StationModel(self._picture, item, self, tip=pictures.tip)
         self.setModel(self.lines)
         self.setIconSize(QSize(SIDEBAR_LOGO_PX, SIDEBAR_LOGO_PX))
         self.setUniformItemSizes(True)

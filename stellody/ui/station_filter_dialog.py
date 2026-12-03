@@ -22,6 +22,7 @@ from stellody.domain.radio_filter import (
     BITRATE_STEPS,
     KBPS,
     StationFilter,
+    capitalised,
 )
 from stellody.ui.dialogs import FirstStopDialog
 from stellody.ui.filter_controls import filter_controls
@@ -45,13 +46,17 @@ class Choices:
 
 
 def _offering(parent: QWidget, names: tuple[str, ...], held: str) -> QComboBox:
-    """Any, then each name; the one held chosen, kept even if no longer listed."""
+    """Any, then each name; the one held chosen, kept even if no longer listed.
+
+    Each name is shown capitalised; its data stays the directory's own spelling,
+    since that is what the search sends.
+    """
     box = QComboBox(parent)
     box.addItem(ANY, "")
     for name in names:
-        box.addItem(name, name)
+        box.addItem(capitalised(name), name)
     if held and held not in names:
-        box.addItem(held, held)
+        box.addItem(capitalised(held), held)
     box.setCurrentIndex(box.findData(held))
     return box
 

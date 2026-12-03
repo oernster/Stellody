@@ -3,7 +3,7 @@
 from __future__ import annotations
 
 import pytest
-from radio_memory import Clock, MemoryStore
+from radio_memory import Clock, MemoryStore, Written
 
 from stellody.application.radio_library import RadioLibrary
 from stellody.domain.radio import Station, is_station_uuid
@@ -22,7 +22,7 @@ TALK = Station(
 
 @pytest.fixture
 def library() -> RadioLibrary:
-    return RadioLibrary(MemoryStore(), Clock())
+    return RadioLibrary(MemoryStore(), Clock(), Written())
 
 
 def _shown(library: RadioLibrary) -> list[tuple[str, str]]:
@@ -82,7 +82,7 @@ class TestHistory:
 
     def test_a_play_is_recent_as_it_begins_and_kept_with_its_length(self) -> None:
         store, clock = MemoryStore(), Clock()
-        library = RadioLibrary(store, clock)
+        library = RadioLibrary(store, clock, Written())
         started = library.begin_play(JAZZ)
         assert library.recent_stations() == (JAZZ,)
         assert store.plays() == (Played(JAZZ.uuid, started.played_at, 0.0),)
@@ -141,7 +141,7 @@ class TestHealth:
 
     def test_a_start_with_nothing_to_clear_writes_nothing(self) -> None:
         store = MemoryStore()
-        RadioLibrary(store, Clock()).started(JAZZ.uuid)
+        RadioLibrary(store, Clock(), Written()).started(JAZZ.uuid)
         assert store.healths == {}
 
 
@@ -153,9 +153,16 @@ class TestImportExport:
         for station in (JAZZ, TALK, mine):
             library.add_favourite(station)
         library.rename_favourite(TALK.uuid, "Talk, live")
-        fresh = RadioLibrary(MemoryStore(), Clock())
+        fresh = RadioLibrary(MemoryStore(), Clock(), Written())
         assert fresh.import_m3u(library.export_m3u()) == 3
         assert _shown(fresh) == _shown(library)
+
+    def test_an_export_goes_through_the_writer_it_was_handed(self) -> None:
+        written = Written()
+        library = RadioLibrary(MemoryStore(), Clock(), written)
+        library.add_favourite(JAZZ)
+        assert library.export_m3u_to("out.m3u") == 1
+        assert written.files == {"out.m3u": library.export_m3u()}
 
     def test_an_entry_is_matched_to_a_known_station_by_address(self, library) -> None:
         library.record_play(JAZZ, started_at=1.0, duration_s=1.0)

@@ -14,7 +14,7 @@ import tempfile
 import pytest
 from PySide6.QtWidgets import QApplication
 
-from stellody import composition
+from stellody import launch
 from stellody.infrastructure import paths, startup_log
 
 
@@ -139,17 +139,17 @@ def test_a_failed_start_writes_the_reason_down_and_still_raises(
     # Both of them, plus the path: a patch that misses lets main build a real
     # window against the real database and sit in Qt's event loop forever,
     # which is exactly what happened when open_store was introduced.
-    monkeypatch.setattr(composition, "database_path", lambda: tmp_path / "library")
-    monkeypatch.setattr(composition, "open_store", refuse)
+    monkeypatch.setattr(launch, "database_path", lambda: tmp_path / "library")
+    monkeypatch.setattr(launch, "open_store", refuse)
     # And the claim. Without it this asserts nothing whenever a real Stellody
     # is running on the machine the tests are run on, since the second copy
     # would leave quietly instead of ever reaching the store.
-    monkeypatch.setattr(composition.instance, "SingleInstance", AlwaysTheFirst)
+    monkeypatch.setattr(launch.instance, "SingleInstance", AlwaysTheFirst)
     # There is one QApplication for the run and Qt allows no second one, so
     # startup is handed the one that already exists.
-    monkeypatch.setattr(composition, "QApplication", lambda argv: application)
+    monkeypatch.setattr(launch, "QApplication", lambda argv: application)
     with pytest.raises(Boom):
-        composition.main([])
+        launch.main([])
     written = (tmp_path / startup_log.LOG_NAME).read_text(encoding="utf-8")
     assert "Boom: database is locked" in written
     assert "_start" in written, "and where it happened"

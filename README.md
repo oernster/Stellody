@@ -58,7 +58,8 @@ at a shop selling what you are missing; it sells nothing itself.
 - **Radio mode** ([page](https://stellody.co.uk/radio.html),
   [RADIO.md](RADIO.md)): stations from the Radio Browser directory, chosen
   by country flag; favourites kept in a sidebar, reordered by dragging and
-  renamed in place, with the stations played most recently beneath; a filter
+  renamed in place, with the stations played most recently beneath; stations
+  of your own added by address; favourites exported and imported as M3U; a filter
   by language, genre, codec and lowest bitrate. Stations play through the
   same equalizer, volume, visualiser and output device as the library.
 - **Discovery** ([page](https://stellody.co.uk/discovery.html),

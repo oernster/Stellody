@@ -35,7 +35,9 @@ class StationGrid(TileGrid):
     def __init__(
         self, pictures: StationPictures, parent: QWidget | None = None
     ) -> None:
-        super().__init__(parent, StationModel(self._picture, name_tile))
+        super().__init__(
+            parent, StationModel(self._picture, name_tile, tip=pictures.tip)
+        )
         self.setObjectName("StationGrid")
         self._pictures = pictures
         self._edge_px = int(DEFAULT_COVER_SIZE)

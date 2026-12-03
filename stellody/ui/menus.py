@@ -56,6 +56,7 @@ class Menus:
         self._rescan_action = menu_action(file_menu, self, "&Rescan", self.rescan)
         self._add_backup_actions(file_menu)
         self._mirror_file(file_menu)
+        self._add_own_station_actions(file_menu)
         file_menu.addSeparator()
         self._forget_close_action = menu_action(
             file_menu, self, "&Ask again when I close", self.forget_close_choice

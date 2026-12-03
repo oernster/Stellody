@@ -92,15 +92,29 @@ class RadioFavourites:
         self._radio.library.end_play(started)
 
     def _raise_station_menu(self, view: QAbstractItemView, point: QPoint) -> None:
-        """Offer what can be done with the station under `point`."""
+        """Offer what can be done with the station under `point`.
+
+        The favourites also offer adding a station by address and M3U, on a
+        station or off one (item 44); the other lists offer nothing off one.
+        """
         station = station_of(view.indexAt(point))
-        if station is None:
+        is_favourites = view is self._sidebar.favourites
+        if station is None and not is_favourites:
             return
         emptied(self._station_menu)
-        for words, act in self._menu_lines(view, station):
+        if station is not None:
+            self._add_lines(self._menu_lines(view, station))
+        if is_favourites:
+            if station is not None:
+                self._station_menu.addSeparator()
+            self._add_lines(self.own_station_lines())
+        self._station_menu.popup(view.viewport().mapToGlobal(point))
+
+    def _add_lines(self, lines: tuple[MenuLine, ...]) -> None:
+        """Put each line in the station menu, wired to what it does."""
+        for words, act in lines:
             line = self._station_menu.addAction(words)
             line.triggered.connect(lambda _checked=False, act=act: act())
-        self._station_menu.popup(view.viewport().mapToGlobal(point))
 
     def _menu_lines(
         self, view: QAbstractItemView, station: Station
@@ -135,8 +149,10 @@ class RadioFavourites:
         self.show_sidebar()
 
     def _forget(self, uuid: str) -> None:
-        """Let a favourite go."""
+        """Let a favourite go; one of the listener's own is forgotten with it,
+        since the favourites are the only place it could be reached (item 44)."""
         self._radio.library.remove_favourite(uuid)
+        self._radio.library.remove_custom(uuid)
         self.show_sidebar()
 
     @Slot(str, int)

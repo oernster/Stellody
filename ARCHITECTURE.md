@@ -86,9 +86,12 @@ UI  ->  Application  ->  Domain  <-  Infrastructure
 | `ui` | PySide6 widgets, models, dialogs, the colour tokens in `palette.py` and the stylesheet built from them in `theme.py`. | `domain`, `application` and `shared`. |
 | `shared` | Identity (name, version read from `VERSION`, copyright, donation address), asset resolution and the start-hidden flag. | The standard library. |
 
-`stellody/composition.py` is the only composition root; `main.py` only calls
-into it. Dependencies are supplied by constructor injection; there is no
-container and no service locator. Two collaborators are set rather than
+The composition root is two modules (Oliver's ruling):
+`stellody/composition.py` wires infrastructure to the UI and builds the window;
+`stellody/launch.py` runs it, from the single-instance claim to the store
+closing. `main.py` calls `stellody.main`, which only calls into `launch.py`.
+Dependencies are supplied by constructor injection; there is no container and
+no service locator. Two collaborators are set rather than
 injected because the window does not exist when they are built:
 `Transport.report_plays_to` and the device lister handed over through
 `start_choosing_outputs`.
@@ -559,10 +562,11 @@ so leaving the library touches nothing in it; the mode is never saved.
   buffer the engine's feeder drains through `WasapiPlayback.load_live`),
   `logo_cache.py` and `radio_rows.py` (tables in the library database).
 - **UI.** `radio_mode.py`, `mode_buttons.py`, `radio_stations.py`,
-  `radio_favourites.py`, `radio_filtering.py`, `radio_words.py`,
+  `radio_favourites.py`, `radio_own_stations.py` (stations added by address,
+  M3U), `radio_filtering.py`, `radio_words.py`,
   `flag_grid.py` and `station_grid.py` (both over `tile_grid.py`),
   `station_model.py`, `station_tiles.py`, `station_sidebar.py`,
-  `station_filter_dialog.py` and `guide_radio.py`.
+  `station_filter_dialog.py`, `station_form.py` and `guide_radio.py`.
 
 **A station plays through the library's own chain**, in shared mode only:
 the equalizer, the volume, the visualiser's meter and the chosen device. One
@@ -773,14 +777,17 @@ per number. An old backup always restores (Oliver's ruling;
 `tests/infrastructure/test_old_backups.py`, whose format 1 backup is literal
 text).
 
-**A backup is the one file Stellody writes outside its own directory.**
+**Two files are written outside Stellody's own directory, each where the
+listener chose in a dialog.** A backup:
 `stellody/infrastructure/backup_file.py` writes the zip under a temporary name
-moved into place, copying the database through SQLite's own backup; its entry
-in invariant 2's permitted list says so.
+moved into place, copying the database through SQLite's own backup. Favourites
+exported as M3U (RADIO.md FR-R35): the radio library hands the text to
+`stellody/infrastructure/atomic.py`, which writes it the same way. Each one's
+entry in invariant 2's permitted list says so.
 
 **A restore completes at the next start.** A confirmed restore is unpacked
 into a staging folder whose note is written last; the window quits and
-`stellody/composition.py` relaunches through
+`stellody/launch.py` relaunches through
 `stellody/infrastructure/detached.py` once the single-instance claim is
 released. The next start runs `stellody/infrastructure/staged_restore.py`
 before the store opens, swapping by renames and moving the old set back on
@@ -797,8 +804,8 @@ How each platform builds and what every build ships are under Building in
   lossless WebP holding its master's pixels exactly (`tests/test_staging.py`);
   `resources.find_flag` looks for that form before the PNG master.
 - **The setup program carries none of the application.** Its build does not
-  follow `SETUP_UNFOLLOWED`, the composition root, which `stellody/__init__.py`
-  names inside `main()`; past it, nothing the setup program imports at any
+  follow `SETUP_UNFOLLOWED`, the two halves of the composition root, which
+  `stellody/__init__.py` reaches inside `main()`; past them, nothing the setup program imports at any
   depth reaches a runtime library other than PySide6
   (`tests/test_build_options.py`).
 - **The Flatpak's grants are read only.** It is granted the home

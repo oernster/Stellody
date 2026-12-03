@@ -20,7 +20,7 @@ item in section 9 is changed only once Oliver has ruled on it.
 | Gate | `gate.ps1`: black, flake8, ruff, then `pytest tests`, every step on `venv\Scripts\python.exe` |
 | Coverage | 100% branch over `stellody.domain` and `stellody.application` |
 | Build | Nuitka below 4.3 on Windows (`buildexe.py`, `buildinstaller.py`) and macOS (`builddmg.py`); Flatpak (`build_flatpak.sh`) |
-| Layers | `UI -> Application -> Domain <- Infrastructure` under `stellody/`, one composition root (`stellody/composition.py`) |
+| Layers | `UI -> Application -> Domain <- Infrastructure` under `stellody/`, one composition root in two modules (`stellody/composition.py`, `stellody/launch.py`) |
 
 Radio code follows the same layers rather than the plan's `radio/` tree: the
 directory, stream and store rules in `domain`, their use cases and ports in
@@ -302,6 +302,19 @@ Each item is settled unless it says it is open.
 42. **The flags ship as lossless WebP** (Oliver's ruling): the same pixels as
     the PNG masters at the art size, in about three quarters of the bytes
     (5,914 KB to 4,521 KB, measured). The masters in `assets/flags/` stay PNG.
+43. **A station that keeps failing is marked, never hidden** (Oliver's
+    ruling): every start and every failed start is reported to the radio
+    library; a station marked possibly offline wears a quiet mark where it is
+    shown.
+44. **The listener's own stations and M3U are offered** (Oliver's ruling): a
+    station added by address joins the favourites; favourites are exported
+    and imported as M3U from the favourites menu and the File menu.
+45. **No votes are sent** (Oliver's ruling): voting is removed; the play
+    count (item 35) is the one thing a play tells the directory.
+46. **Filter names start with a capital** (Oliver's ruling): the directory's
+    lower-case names are shown with the first letter raised (`capitalised`),
+    in the dialog and wherever a filter is worded; the search still sends the
+    directory's own spelling.
 
 ## 10. Baseline
 
@@ -389,18 +402,17 @@ satisfies. Constants named here live in `domain/radio.py` unless said.
 - Requirement: When a play is counted, the directory shall request
   `CLICK_PATH` for that station once; if no mirror answers, then it shall
   report False rather than raise.
-- Verified by: `tests/application/test_radio_directory.py::TestCountingAndVoting`
+- Verified by: `tests/application/test_radio_directory.py::TestCounting`, `tests/domain/test_radio.py::TestDirectoryAnswer`
 
-**FR-R14 Voting**
-- Not offered by the window: nothing outside the directory calls it.
-- Requirement: When a vote is cast, the directory shall answer with whether
-  the directory accepted it and the directory's own message.
-- Verified by: `tests/domain/test_radio.py::TestVoting`, `tests/application/test_radio_directory.py::TestCountingAndVoting`
+**FR-R14 No votes**
+- Requirement: The directory client shall offer no way to vote for a station
+  (item 45).
+- Verified by: `tests/application/test_radio_directory.py::TestCounting::test_the_directory_offers_no_way_to_vote`
 
 **FR-R15 A station identity is checked first**
 - Requirement: If a station identity is not in UUID form, then the directory
   shall refuse it before any request.
-- Verified by: `tests/application/test_radio_directory.py::TestCountingAndVoting::test_a_malformed_identity_is_refused_unasked`
+- Verified by: `tests/application/test_radio_directory.py::TestCounting::test_a_malformed_identity_is_refused_unasked`
 
 **FR-R16 Where the client may go**
 - Requirement: The transport shall request only https addresses inside
@@ -541,27 +553,29 @@ over the `RadioStore` port; rules live in `domain/radio_library.py`.
 - Verified by: `tests/application/test_keeping_stations.py::TestHistory`
 
 **FR-R33 The listener's own stations**
-- Not offered by the window: nothing outside `RadioLibrary` calls it.
-- Requirement: When the listener adds a station by address, the radio library
-  shall keep it under an identity outside the directory's form, so it is never
-  counted, voted for or sent to the directory.
-- Verified by: `tests/application/test_keeping_stations.py::TestCustomStations`
+- Requirement: When the listener adds a station by address (the favourites'
+  menu or the File menu, Radio mode only), the radio library shall keep it
+  under an identity outside the directory's form, so it is never counted or
+  sent to the directory. It shall join the favourites; letting the
+  favourite go forgets it (item 44). An address that is not http or https is
+  refused in the form.
+- Verified by: `tests/application/test_keeping_stations.py::TestCustomStations`, `tests/ui/test_radio_own_stations.py`
 
 **FR-R34 A station that keeps failing**
-- Not offered by the window: no play reports a failure or start to
-  `RadioLibrary`, so nothing is ever marked.
-- Requirement: If a station fails `OFFLINE_AFTER_FAILURES` plays in a row, then
-  the radio library shall mark it as possibly offline without hiding it; a
-  play that starts shall clear the count.
-- Verified by: `tests/domain/test_radio_library.py::TestHealth`, `tests/application/test_keeping_stations.py::TestHealth`
+- Requirement: If a station fails `OFFLINE_AFTER_FAILURES` starts in a row,
+  then the radio library shall mark it as possibly offline without hiding
+  it; the window shall draw it faint with a tooltip saying why wherever
+  it is shown; a start shall clear the count. A refused move to another
+  device is not a failure of the station (item 43).
+- Verified by: `tests/domain/test_radio_library.py::TestHealth`, `tests/application/test_keeping_stations.py::TestHealth`, `tests/ui/test_radio_health.py`
 
 **FR-R35 M3U export and import**
-- Not offered by the window: nothing outside `RadioLibrary` calls it.
 - Requirement: When favourites are exported, the radio library shall write an
   extended M3U, one `#EXTINF:-1,<name>` line and one address per station. When
   one is imported, it shall match each entry to a known station by address
-  and add any other as the listener's own.
-- Verified by: `tests/domain/test_radio_library.py::TestM3u`, `tests/application/test_keeping_stations.py::TestImportExport::test_export_then_import_gives_the_same_favourites`
+  and add any other as the listener's own. Both are offered from the
+  favourites' menu and the File menu in Radio mode (item 44).
+- Verified by: `tests/domain/test_radio_library.py::TestM3u`, `tests/application/test_keeping_stations.py::TestImportExport::test_export_then_import_gives_the_same_favourites`, `tests/ui/test_radio_own_stations.py::TestM3u`
 
 **FR-R36 Logos**
 - Requirement: When a station's logo is wanted, the logo cache shall fetch its
@@ -819,8 +833,9 @@ the directory through `RadioService.facets`, off the interface thread.
 - Requirement: When Filter is chosen in Radio mode, the window shall fetch
   the language, genre and codec lists off the interface thread, then offer
   each with Any first and the minimum bitrate as `BITRATE_STEPS`, holding the
-  filter in force; Clear shall set every choice back to Any.
-- Verified by: `tests/ui/test_radio_filter.py::TestTheDialog`
+  filter in force, every name shown capitalised (item 46); Clear shall set
+  every choice back to Any.
+- Verified by: `tests/ui/test_radio_filter.py::TestTheDialog`, `tests/domain/test_station_filter_rule.py`
 
 **FR-R67 The filter narrows the stations**
 - Requirement: When a filter is accepted, the window shall ask for the

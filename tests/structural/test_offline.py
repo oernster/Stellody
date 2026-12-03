@@ -65,8 +65,8 @@ NETWORK_PERMITTED = frozenset(
         # stems; plus the application's own user agent. Nothing about the machine.
         "stellody/infrastructure/fetching.py",
         # The Radio Browser directory, asked when a listener searches for
-        # stations, lists what a search can be narrowed by, starts a station
-        # or votes for one (Oliver's ruling, RADIO.md section 9). It sends the
+        # stations, lists what a search can be narrowed by or starts a station
+        # (Oliver's ruling, RADIO.md section 9; never a vote, item 45). It sends the
         # search terms or a station's identity plus the user agent; it reads
         # the DNS record naming the directory's mirrors.
         "stellody/infrastructure/radio_browser.py",

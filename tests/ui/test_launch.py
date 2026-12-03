@@ -15,7 +15,7 @@ import time
 from PySide6.QtWidgets import QApplication
 from recording_player import RecordingPlayer
 
-from stellody import composition
+from stellody import launch
 from stellody.application.loading import LoadLibrary
 from stellody.application.scan import ScanLibrary
 from stellody.application.transport import Transport
@@ -307,17 +307,17 @@ def test_a_second_copy_asks_and_leaves_rather_than_opening_a_window(
         order.append("application")
         return application
 
-    monkeypatch.setattr(composition, "QApplication", built)
+    monkeypatch.setattr(launch, "QApplication", built)
     monkeypatch.setattr(
-        composition, "use_interface_scale", lambda _environment: order.append("scale")
+        launch, "use_interface_scale", lambda _environment: order.append("scale")
     )
-    monkeypatch.setattr(composition.instance, "SingleInstance", lambda: refused)
+    monkeypatch.setattr(launch.instance, "SingleInstance", lambda: refused)
 
     def never(*_: object, **__: object) -> None:
         raise AssertionError("a second copy must not open the library")
 
-    monkeypatch.setattr(composition, "open_store", never)
-    assert composition._start([]) == composition.ALREADY_RUNNING
+    monkeypatch.setattr(launch, "open_store", never)
+    assert launch._start([]) == launch.ALREADY_RUNNING
     assert refused.asked is True, "it asked the running copy to come forward"
     assert order == ["scale", "application"], "the scale is asked for first"
 

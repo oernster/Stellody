@@ -61,9 +61,10 @@ SETUP_ASSET_STAGE_DIR = PAYLOAD_DIR / "setup-assets-stage"
 # which names the composition root inside `main()`; Nuitka follows an import
 # wherever it is written, so it compiled the whole application, PyAV's FFmpeg,
 # numpy and the audio libraries included, into the setup program as well as
-# into the payload it carries. Cut here, nothing the setup program reaches
-# names them (`tests/test_build_options.py`).
-SETUP_UNFOLLOWED = ("stellody.composition",)
+# into the payload it carries. Cut at both halves of the composition root
+# (`launch.py` runs what `composition.py` builds), nothing the setup program
+# reaches names them (`tests/test_build_options.py`).
+SETUP_UNFOLLOWED = ("stellody.launch", "stellody.composition")
 STAGE_DIR = ROOT / "installer" / "stage"
 ARCHIVE = STAGE_DIR / "payload.zip"
 MANIFEST = STAGE_DIR / "manifest.json"

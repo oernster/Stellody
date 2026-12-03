@@ -240,12 +240,12 @@ class TestMirrors:
         assert not is_station_uuid(f"{UUID}/../x")
 
 
-class TestVoting:
-    """FR-R14: the directory's answer to a vote or a counted play."""
+class TestDirectoryAnswer:
+    """FR-R13: the directory's answer to a counted play."""
 
     def test_an_accepted_call_carries_its_message(self) -> None:
-        assert answer_from({"ok": True, "message": "voted"}) == DirectoryAnswer(
-            accepted=True, message="voted"
+        assert answer_from({"ok": True, "message": "counted"}) == DirectoryAnswer(
+            accepted=True, message="counted"
         )
 
     def test_a_refusal_carries_its_message(self) -> None:

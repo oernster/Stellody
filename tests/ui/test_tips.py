@@ -24,7 +24,7 @@ from PySide6.QtWidgets import (
 )
 from results_support import waited_for
 
-from stellody.composition import configure
+from stellody.launch import configure
 from stellody.ui.theme import Mode, stylesheet
 from stellody.ui.tips import WAKE_UP_MS, QuickTips, show_tips_quickly
 

@@ -276,4 +276,4 @@ class RadioMode:
 
     def _radio_only_entries(self) -> tuple[QAction, ...]:
         """The menu entries Radio mode alone offers."""
-        return (self._player_action, self._countries_action)
+        return (self._player_action, self._countries_action, *self._own_actions)

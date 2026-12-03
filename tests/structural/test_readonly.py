@@ -52,7 +52,9 @@ WRITE_PERMITTED = frozenset(
         # The write itself: a temporary file beside the target, then a rename
         # over it. It was permitted here as part of discovery_file.py and was
         # lifted out when the shop list came to need the same care, so this
-        # grants nothing that was not already granted.
+        # grants nothing that was not already granted. The favourites exported
+        # as M3U (RADIO.md FR-R35) go through it too, into a file the listener
+        # chose in a dialog, handed to it by the composition root.
         #
         # What it does cost is precision: the guard now sees one writer rather
         # than each module that writes. That is accepted because this module
@@ -60,9 +62,10 @@ WRITE_PERMITTED = frozenset(
         # anything lives, so a module reaching the music through it would have
         # to name the music itself, which is what paths.py settles.
         "stellody/infrastructure/atomic.py",
-        # BACKUP.md. A backup is the one file Stellody writes outside its own
-        # directory: a zip of a fresh name, in the folder the listener chose in
-        # a dialog, written under a temporary name and moved into place. It
+        # BACKUP.md. A backup is written outside Stellody's own directory (as
+        # is an M3U export, above): a zip of a fresh name, in the folder the
+        # listener chose in a dialog, written under a temporary name and moved
+        # into place. It
         # never replaces a file already there (FR-B04) and reads nothing in
         # that folder but the names. Staging a restore writes only inside
         # Stellody's own directory.

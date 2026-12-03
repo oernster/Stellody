@@ -25,7 +25,6 @@ from stellody.domain.radio import (
     SEARCH_KEEP_S,
     SEARCH_PATH,
     SERVERS_PATH,
-    DirectoryAnswer,
     Facet,
     FacetKind,
     StationQuery,
@@ -233,8 +232,8 @@ class TestFacets:
         assert len(transport.hosts_asked(path)) == 2
 
 
-class TestCountingAndVoting:
-    """FR-R13 to FR-R15."""
+class TestCounting:
+    """FR-R13 and FR-R15; no vote is ever sent (RADIO.md item 45)."""
 
     def test_a_counted_play_asks_once_and_reports_acceptance(self) -> None:
         path = f"/json/url/{UUID}"
@@ -250,22 +249,12 @@ class TestCountingAndVoting:
         transport = FakeTransport({(DE1, path): {"ok": False}})
         assert directory(transport, FakeRecords(DE1)).count_play(UUID) is False
 
-    def test_a_vote_carries_the_directory_s_own_words(self) -> None:
-        path = f"/json/vote/{UUID}"
-        said = {"ok": False, "message": "you are voting for the same station too often"}
-        transport = FakeTransport({(DE1, path): said})
-        answer = directory(transport, FakeRecords(DE1)).vote(UUID.upper())
-        assert answer == DirectoryAnswer(accepted=False, message=said["message"])
-        assert transport.hosts_asked(path) == [DE1]
-
-    def test_a_vote_nobody_heard_is_unreachable(self) -> None:
-        with pytest.raises(DirectoryUnreachableError):
-            directory(FakeTransport(), FakeRecords(DE1)).vote(UUID)
-
-    @pytest.mark.parametrize("call", ["count_play", "vote"])
-    def test_a_malformed_identity_is_refused_unasked(self, call: str) -> None:
+    def test_a_malformed_identity_is_refused_unasked(self) -> None:
         transport = FakeTransport()
         ask = directory(transport, FakeRecords(DE1))
         with pytest.raises(MalformedStationError):
-            getattr(ask, call)("../../json/servers")
+            ask.count_play("../../json/servers")
         assert transport.asked == []
+
+    def test_the_directory_offers_no_way_to_vote(self) -> None:
+        assert not hasattr(RadioDirectory, "vote")

@@ -56,8 +56,9 @@ def items(box) -> list[str]:
     return [box.itemText(row) for row in range(box.count())]
 
 
-def choose(box, text: str) -> None:
-    box.setCurrentIndex(box.findText(text))
+def choose(box, name: str) -> None:
+    """Choose by the directory's own spelling, which is the item's data."""
+    box.setCurrentIndex(box.findData(name))
 
 
 class TestTheDialog:
@@ -68,9 +69,20 @@ class TestTheDialog:
         dialog = opened(window)
         assert dialog.isVisible()
         assert set(radio.facets_asked) == set(LISTS)
-        assert items(dialog.language) == [ANY, "german", "english"]
-        assert items(dialog.genre) == [ANY, "pop", "jazz"]
+        assert items(dialog.language) == [ANY, "German", "English"]
+        assert items(dialog.genre) == [ANY, "Pop", "Jazz"]
         assert items(dialog.codec) == [ANY, "MP3"]
+
+    def test_names_show_capitalised_but_search_as_the_directory_spells_them(
+        self, made
+    ) -> None:
+        window, _ = made
+        dialog = opened(window)
+        data = [dialog.language.itemData(row) for row in range(dialog.language.count())]
+        assert data == ["", "german", "english"]
+        choose(dialog.language, "english")
+        assert dialog.language.currentText() == "English"
+        assert dialog.chosen().language == "english"
         assert dialog.bitrate.count() == len(BITRATE_STEPS)
         assert dialog.bitrate.itemText(0) == ANY
 
@@ -79,12 +91,14 @@ class TestTheDialog:
         window.use_station_filter(JAZZ)
         dialog = opened(window)
         assert dialog.chosen() == JAZZ
-        assert dialog.genre.currentText() == "jazz"
+        assert dialog.genre.currentText() == "Jazz"
 
     def test_a_choice_no_longer_listed_is_kept(self, made) -> None:
         window, _ = made
         window.use_station_filter(StationFilter(genre="gone"))
-        assert opened(window).genre.currentText() == "gone"
+        dialog = opened(window)
+        assert dialog.genre.currentText() == "Gone"
+        assert dialog.genre.currentData() == "gone"
 
     def test_filter_is_offered_only_for_a_change(self, made) -> None:
         window, _ = made
@@ -92,7 +106,7 @@ class TestTheDialog:
         assert not dialog.controls.apply.isEnabled()
         choose(dialog.genre, "pop")
         assert dialog.controls.apply.isEnabled()
-        choose(dialog.genre, ANY)
+        choose(dialog.genre, "")
         assert not dialog.controls.apply.isEnabled()
 
     def test_clear_sets_every_choice_back_to_any(self, made) -> None:
@@ -161,9 +175,9 @@ class TestNarrowing:
         window.use_station_filter(JAZZ)
         window.show_country(GERMANY)
         settled(window)
-        assert window.statusBar().currentMessage() == NONE_MATCH.format(
-            country=GERMANY.name, asked=JAZZ.worded()
-        )
+        line = window.statusBar().currentMessage()
+        assert line == NONE_MATCH.format(country=GERMANY.name, asked=JAZZ.worded())
+        assert "Jazz" in line
 
     def test_a_station_found_is_shown(self, made) -> None:
         window, radio = made
@@ -185,6 +199,7 @@ class TestTheButton:
         window.use_station_filter(JAZZ)
         assert button.isChecked()
         assert JAZZ.worded() in button.toolTip()
+        assert "Jazz" in button.toolTip()
 
     def test_each_mode_keeps_its_own_filter(self, made) -> None:
         window, _ = made

@@ -177,7 +177,15 @@ class TestMenus:
         window, radio = made
         keep(window, radio, JAZZ, TALK)
         favourites = window._sidebar.favourites
-        assert menu_words(window, favourites, 0) == [PLAY_STATION, RENAME, REMOVE]
+        own = [words for words, _act in window.own_station_lines()]
+        # Then, past a rule, adding a station and M3U (RADIO.md item 44).
+        assert menu_words(window, favourites, 0) == [
+            PLAY_STATION,
+            RENAME,
+            REMOVE,
+            "",
+            *own,
+        ]
         window._station_menu.hide()
         choose_line(window, favourites, 0, REMOVE)
         assert [f.station for f in radio.library.favourites()] == [TALK]
@@ -197,12 +205,14 @@ class TestMenus:
         choose_line(window, grid, 1, STOP_STATION)
         assert radio.player.state is StreamState.STOPPED
 
-    def test_nothing_is_offered_off_the_stations(self, made) -> None:
+    def test_nothing_is_offered_off_the_recently_played(self, made) -> None:
+        """The favourites offer adding a station there (item 44); this list
+        has nothing to offer without a station."""
         window, radio = made
-        keep(window, radio, JAZZ)
-        favourites = window._sidebar.favourites
-        below = favourites.rect().bottomLeft()
-        favourites.customContextMenuRequested.emit(below)
+        radio.library.record_play(JAZZ, 0.0, 0.0)
+        window.show_sidebar()
+        recent = window._sidebar.recent
+        recent.customContextMenuRequested.emit(recent.rect().bottomLeft())
         assert not window._station_menu.isVisible()
 
     @pytest.mark.parametrize(

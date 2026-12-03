@@ -10,7 +10,12 @@ from stellody.domain.radio import (
     StationQuery,
     facet_parameters,
 )
-from stellody.domain.radio_filter import ANY_BITRATE, BITRATE_STEPS, StationFilter
+from stellody.domain.radio_filter import (
+    ANY_BITRATE,
+    BITRATE_STEPS,
+    StationFilter,
+    capitalised,
+)
 
 ASKED = StationFilter(language="german", genre="jazz", codec="MP3", bitrate_min=128)
 
@@ -41,8 +46,18 @@ def test_the_next_page_keeps_the_filter() -> None:
 
 
 def test_a_filter_is_worded_as_a_listener_would_say_it() -> None:
-    assert ASKED.worded() == "jazz, german, MP3, at least 128 kbps"
-    assert StationFilter(genre="pop").worded() == "pop"
+    assert ASKED.worded() == "Jazz, German, MP3, at least 128 kbps"
+    assert StationFilter(genre="pop").worded() == "Pop"
+
+
+@pytest.mark.parametrize(
+    ("name", "shown"),
+    [("english", "English"), ("MP3", "MP3"), ("aac+", "Aac+"), ("", "")],
+)
+def test_a_name_is_shown_with_its_first_letter_raised_only(
+    name: str, shown: str
+) -> None:
+    assert capitalised(name) == shown
 
 
 @pytest.mark.parametrize("kbps", [1, 100, 999])

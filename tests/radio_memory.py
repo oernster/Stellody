@@ -96,3 +96,13 @@ class Clock:
     def __call__(self) -> float:
         self.now += 1.0
         return self.now
+
+
+class Written:
+    """A writer keeping each file's text by path instead of touching the disk."""
+
+    def __init__(self) -> None:
+        self.files: dict[str, str] = {}
+
+    def __call__(self, path: str, text: str) -> None:
+        self.files[path] = text

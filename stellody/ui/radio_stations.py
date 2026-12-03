@@ -40,6 +40,8 @@ class RadioStations:
     def start_radio_stations(self) -> StationGrid:
         """Build the station grid and the three errands it is fed by."""
         self._station_pictures = StationPictures()
+        if self._radio is not None:
+            self._station_pictures.offline = self._radio.library.may_be_offline
         self._stations = StationGrid(self._station_pictures, self)
         self._stations.activated.connect(self._station_chosen)
         self._stations.reached_end.connect(self._more_stations)
@@ -186,7 +188,7 @@ class RadioStations:
         self._stop_asked = False
         player = self._radio.player
         self._starting.start(
-            lambda: player.play(station), self._station_started, self._station_refused
+            lambda: player.play(station), self._station_started, self._station_failed
         )
         self._show_transport()
 
@@ -194,9 +196,11 @@ class RadioStations:
         """Let it play, unless a stop came while it connected.
 
         Leaving Radio mode stops the station too (`leave_radio`), so it arrives
-        here as a stop asked for. A station let go unheard is not recorded.
+        here as a stop asked for. A station let go unheard is not recorded as
+        played; it did start, which clears its failures (FR-R34).
         """
         station, self._connecting = self._connecting, None
+        self._report_health(station, self._radio.library.started)
         if self._stop_asked:
             self._radio.player.stop()
         else:
@@ -229,6 +233,22 @@ class RadioStations:
         if self._stop_asked:
             self._radio.player.stop()
         self._show_transport()
+
+    def _station_failed(self, error: Exception) -> None:
+        """A station that would not start counts one more failure (FR-R34).
+
+        A refused move to another device is not one: the device failed there,
+        not the station, so `follow_output` reports straight to the refusal.
+        """
+        if self._connecting is not None:
+            self._report_health(self._connecting, self._radio.library.failed)
+        self._station_refused(error)
+
+    def _report_health(self, station: Station, report) -> None:
+        """Tell the library how a start went, then draw the station as it stands."""
+        report(station.uuid)
+        self._stations.redraw(station.uuid)
+        self._sidebar.redraw(station.uuid)
 
     def _station_refused(self, error: Exception) -> None:
         """Say why the station did not start (FR-R56)."""

@@ -1,7 +1,7 @@
 """The Radio Browser directory's vocabulary and rules, pure (RADIO.md section 11).
 
 What a station is, what a search asks for, which hosts are mirrors and how a
-vote is answered. Everything here reads values somebody else handed over; the
+counted play is answered. Everything here reads values somebody else handed over; the
 answers come from the internet, so nothing about them is believed until it has
 been checked: every field is taken only when it is the type it should be.
 
@@ -31,7 +31,6 @@ FALLBACK_MIRRORS = (f"de1.{MIRROR_FAMILY}",)
 SERVERS_PATH = "/json/servers"
 SEARCH_PATH = "/json/stations/search"
 CLICK_PATH = "/json/url/{uuid}"
-VOTE_PATH = "/json/vote/{uuid}"
 
 
 class FacetKind(StrEnum):
@@ -317,9 +316,10 @@ Shuffle = Callable[[tuple[str, ...]], tuple[str, ...]]
 
 @dataclass(frozen=True, slots=True)
 class DirectoryAnswer:
-    """Whether the directory took a vote or a counted play, in its own words.
+    """Whether the directory took a counted play, in its own words.
 
-    Both calls answer in the one shape, so one reading serves both.
+    No vote is ever sent (RADIO.md item 45), so the play count is the one call
+    answered in this shape.
     """
 
     accepted: bool

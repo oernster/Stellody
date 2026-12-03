@@ -26,6 +26,9 @@ from stellody.domain.radio_library import (
 )
 
 Clock = Callable[[], float]
+# Puts text in the file at a path the listener chose; raises OSError when it
+# cannot (`infrastructure/atomic.py`).
+TextWriter = Callable[[str, str], None]
 # A placeholder number for checking an address before the store numbers it.
 UNNUMBERED = 0
 
@@ -33,9 +36,10 @@ UNNUMBERED = 0
 class RadioLibrary:
     """Favourites, history, the listener's own stations and their health."""
 
-    def __init__(self, store: RadioStore, clock: Clock) -> None:
+    def __init__(self, store: RadioStore, clock: Clock, write: TextWriter) -> None:
         self._store = store
         self._clock = clock
+        self._write = write
 
     def favourites(self) -> tuple[Favourite, ...]:
         """Every favourite, in the listener's order."""
@@ -142,6 +146,15 @@ class RadioLibrary:
         return m3u_text(
             M3uEntry(f.name, f.station.stream_url) for f in self._store.favourites()
         )
+
+    def export_m3u_to(self, path: str) -> int:
+        """Write the favourites as M3U to `path`; how many were written.
+
+        Raises OSError when the file cannot be written, leaving any file
+        already there as it was.
+        """
+        self._write(path, self.export_m3u())
+        return len(self._store.favourites())
 
     def import_m3u(self, text: str) -> int:
         """Add an M3U's entries to the favourites; how many were added.

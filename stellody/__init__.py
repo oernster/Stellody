@@ -7,6 +7,6 @@ __all__ = ["main"]
 
 def main() -> int:
     """Entry point for the application."""
-    from stellody.composition import main as run
+    from stellody.launch import main as run
 
     return run()

@@ -56,6 +56,7 @@ from stellody.ui.position_bar import PositionBar
 from stellody.ui.radio_favourites import RadioFavourites
 from stellody.ui.radio_filtering import RadioFiltering
 from stellody.ui.radio_mode import RadioMode
+from stellody.ui.radio_own_stations import RadioOwnStations
 from stellody.ui.radio_stations import RadioStations
 from stellody.ui.rating import Rating
 from stellody.ui.scanning import Scanning
@@ -124,6 +125,7 @@ class MainWindow(
     RadioMode,
     RadioStations,
     RadioFavourites,
+    RadioOwnStations,
     RadioFiltering,
     Picturing,
     KeepingPlace,

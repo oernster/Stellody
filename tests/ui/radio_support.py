@@ -19,6 +19,7 @@ from stellody.application.radio_playing import RadioStatus
 from stellody.application.radio_ports import StationUnavailableError
 from stellody.domain.radio import PAGE_SIZE, Facet, FacetKind, Station, StationQuery
 from stellody.domain.streaming import NowPlaying, StreamState
+from stellody.infrastructure.atomic import written_text
 
 # More rounds than any test chains errands: a search, then a logo per station.
 SETTLE_ROUNDS = 400
@@ -90,6 +91,8 @@ class StandInPlayer:
         if self.connecting is not None:
             self.connecting.wait(CONNECT_WAIT_S)
         self.moved.append(self.station)
+        if self.refusal:
+            raise StationUnavailableError(self.refusal)
         self.state = StreamState.LIVE
 
     def play(self, chosen: Station) -> None:
@@ -118,7 +121,7 @@ class StandInRadio:
         self.player = StandInPlayer()
         self.clock = Clock()
         self.store = MemoryStore()
-        self.library = RadioLibrary(self.store, self.clock)
+        self.library = RadioLibrary(self.store, self.clock, written_text)
         self.pages: dict[tuple[str, int], tuple[Station, ...]] = {}
         self.asked: list[StationQuery] = []
         self.logos: dict[str, pathlib.Path] = {}

@@ -43,6 +43,30 @@ KEEP_ASPECT = Qt.AspectRatioMode.KeepAspectRatio
 
 # A station with the name it is shown under, which a favourite may change.
 Named = tuple[Station, str]
+# A station that may be offline is drawn faint and says why, never hidden
+# (RADIO.md item 43): faint enough to notice, still plainly the same station.
+OFFLINE_OPACITY = 0.4
+OFFLINE_TOOLTIP = "May be offline: it has not started the last few times it was played"
+NO_TIP = ""
+
+
+def _never(_uuid: str) -> bool:
+    """No station is thought offline until the window says how to ask."""
+    return False
+
+
+def faded(picture: QPixmap) -> QPixmap:
+    """The same picture drawn at `OFFLINE_OPACITY`."""
+    canvas = QPixmap(picture.size())
+    canvas.setDevicePixelRatio(picture.devicePixelRatio())
+    canvas.fill(Qt.GlobalColor.transparent)
+    painter = QPainter(canvas)
+    try:
+        painter.setOpacity(OFFLINE_OPACITY)
+        painter.drawPixmap(0, 0, picture)
+    finally:
+        painter.end()
+    return canvas
 
 
 def fitted(path: pathlib.Path, edge_px: int) -> QPixmap | None:
@@ -77,23 +101,31 @@ def dragged_uuids(data: QMimeData) -> tuple[str, ...]:
 
 
 class StationPictures:
-    """The logos held so far and the colours initials are drawn in."""
+    """The logos held so far, the colours initials are drawn in and which
+    stations may be offline (`offline`, the radio library's answer)."""
 
     def __init__(self) -> None:
         self.logos: dict[str, pathlib.Path] = {}
         self.palette: Palette = palette_for(Mode.LIGHT)
+        self.offline: Callable[[str], bool] = _never
 
     def holds(self, uuid: str) -> bool:
         """Whether a logo is held for the station."""
         return uuid in self.logos
 
     def icon(self, station: Station, edge_px: int) -> QIcon:
-        """The station's logo when held and readable, else its initials."""
+        """The station's logo when held and readable, else its initials; faint
+        for a station that may be offline."""
         path = self.logos.get(station.uuid)
         logo = None if path is None else fitted(path, edge_px)
-        if logo is not None:
-            return QIcon(logo)
-        return QIcon(fallback_tile(station.name, edge_px, self.palette))
+        picture = (
+            fallback_tile(station.name, edge_px, self.palette) if logo is None else logo
+        )
+        return QIcon(faded(picture) if self.offline(station.uuid) else picture)
+
+    def tip(self, station: Station) -> str:
+        """Why a station is drawn faint; nothing for one that is not."""
+        return OFFLINE_TOOLTIP if self.offline(station.uuid) else NO_TIP
 
 
 class StationModel(QStandardItemModel):
@@ -104,10 +136,12 @@ class StationModel(QStandardItemModel):
         picture: Callable[[Station], QIcon],
         item: Callable[[str], QStandardItem],
         parent: QObject | None = None,
+        tip: Callable[[Station], str] = lambda _station: NO_TIP,
     ) -> None:
         super().__init__(parent)
         self._picture = picture
         self._item = item
+        self._tip = tip
 
     def show(self, named: Iterable[Named], adding: bool = False) -> None:
         """Show these stations: after those shown when adding, else instead."""
@@ -116,8 +150,13 @@ class StationModel(QStandardItemModel):
         for station, name in named:
             line = self._item(name)
             line.setData(station, STATION_ROLE)
-            line.setIcon(self._picture(station))
+            self._dress(line, station)
             self.appendRow(line)
+
+    def _dress(self, line: QStandardItem, station: Station) -> None:
+        """Picture a line and say why it is faint, where it is."""
+        line.setIcon(self._picture(station))
+        line.setToolTip(self._tip(station))
 
     def stations(self) -> tuple[Station, ...]:
         """Every station shown, in order."""
@@ -138,7 +177,7 @@ class StationModel(QStandardItemModel):
             line = self.item(row)
             station = line.data(STATION_ROLE)
             if uuid is None or station.uuid == uuid:
-                line.setIcon(self._picture(station))
+                self._dress(line, station)
 
     def mimeTypes(self) -> list[str]:
         """A station travels as its identity alone."""

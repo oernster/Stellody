@@ -18,6 +18,15 @@ BITRATE_STEPS = (ANY_BITRATE, 64, 128, 192, 256, 320)
 KBPS = "{kbps} kbps"
 
 
+def capitalised(name: str) -> str:
+    """A directory's name as shown: its first letter upper case, the rest kept.
+
+    The directory answers names lower case ("english", "jazz"); only the first
+    letter is raised, so a name already cased ("MP3", "AAC+") is left alone.
+    """
+    return name[:1].upper() + name[1:]
+
+
 @dataclass(frozen=True, slots=True)
 class StationFilter:
     """One filter; an empty field asks nothing of that field."""
@@ -49,7 +58,7 @@ class StationFilter:
 
     def worded(self) -> str:
         """What it asks for, as a listener would say it; empty when open."""
-        named = [self.genre, self.language, self.codec]
+        named = [capitalised(name) for name in (self.genre, self.language, self.codec)]
         if self.bitrate_min != ANY_BITRATE:
             named.append(f"at least {KBPS.format(kbps=self.bitrate_min)}")
         return ", ".join(word for word in named if word)

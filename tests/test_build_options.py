@@ -83,19 +83,33 @@ def _imports(module: str) -> set[str]:
     }
 
 
-def _reached(start: str, unfollowed: tuple[str, ...]) -> set[str]:
-    """The top-level packages reachable from `start`, not passing `unfollowed`."""
+def _walk(start: str, unfollowed: tuple[str, ...]) -> set[str]:
+    """Every name imported on the way from `start`, not passing `unfollowed`."""
     seen = {start, *unfollowed}
     queue = deque([start])
-    reached: set[str] = set()
+    named: set[str] = set()
     while queue:
         for name in _imports(queue.popleft()):
-            top = name.split(".")[0]
-            reached.add(top)
-            if top in LOCAL_PACKAGES and name not in seen:
+            named.add(name)
+            if name.split(".")[0] in LOCAL_PACKAGES and name not in seen:
                 seen.add(name)
                 queue.append(name)
-    return reached
+    return named
+
+
+def _reached(start: str, unfollowed: tuple[str, ...]) -> set[str]:
+    """The top-level packages reachable from `start`, not passing `unfollowed`."""
+    return {name.split(".")[0] for name in _walk(start, unfollowed)}
+
+
+def _root_modules() -> set[str]:
+    """The modules at the package's root: the composition root's halves."""
+    package = ROOT / "stellody"
+    return {
+        f"stellody.{path.stem}"
+        for path in package.glob("*.py")
+        if path.name != "__init__.py"
+    }
 
 
 class TestTheSetupProgram:
@@ -103,6 +117,15 @@ class TestTheSetupProgram:
         reached = _reached(SETUP_ENTRY, buildinstaller.SETUP_UNFOLLOWED)
         assert _runtime_libraries() & reached == set()
         assert SETUP_TOOLKIT in reached, "the walk saw its imports at all"
+
+    def test_every_half_of_the_composition_root_it_names_is_cut(self) -> None:
+        """Measured on 2026-12-02: with `launch.py` followed, the setup program
+        reached 134 of the application's modules rather than 84, none of them a
+        runtime library, so the test above could not see it."""
+        named = _walk(SETUP_ENTRY, buildinstaller.SETUP_UNFOLLOWED)
+        reached_roots = named & _root_modules()
+        assert reached_roots, "the walk saw the composition root at all"
+        assert reached_roots <= set(buildinstaller.SETUP_UNFOLLOWED)
 
     def test_without_the_cut_it_reaches_them_all(self) -> None:
         """The cut is what keeps them out; were it not needed, this says so."""

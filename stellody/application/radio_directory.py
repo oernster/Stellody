@@ -36,8 +36,6 @@ from stellody.domain.radio import (
     SEARCH_KEEP_S,
     SEARCH_PATH,
     SERVERS_PATH,
-    VOTE_PATH,
-    DirectoryAnswer,
     Facet,
     FacetKind,
     Parameters,
@@ -115,10 +113,6 @@ class RadioDirectory:
             return answer_from(self._ask(path)).accepted
         except DirectoryUnreachableError:
             return False
-
-    def vote(self, uuid: str) -> DirectoryAnswer:
-        """Vote for a station; the directory's own answer, refusals included."""
-        return answer_from(self._ask(VOTE_PATH.format(uuid=self._checked(uuid))))
 
     def _ask(self, path: str, parameters: Parameters = ()) -> object:
         """The first answer any mirror gives, that mirror asked first after."""
