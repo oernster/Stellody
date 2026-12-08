@@ -121,6 +121,15 @@ class StandInPlayer:
         self.connecting: threading.Event | None = None
         # The stations opened again where the output moved to (FR-R73).
         self.moved: list[Station] = []
+        # Set by a test whose device has gone from under the station (FR-R83).
+        self.device_lost = False
+
+    def let_go_of_a_lost_device(self) -> bool:
+        """Stop a station whose device went away, as the real player does."""
+        if self.state is StreamState.STOPPED or not self.device_lost:
+            return False
+        self.stop()
+        return True
 
     def reconnect(self) -> None:
         """Open the station in hand again, as the real player does on a move.

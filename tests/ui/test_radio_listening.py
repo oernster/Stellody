@@ -20,6 +20,7 @@ from stellody.ui import radio_listening
 from stellody.ui.now_playing import GO_TO_PLAYING_LABEL
 from stellody.ui.position_bar import NO_POSITION_TEXT, NO_TIME_TEXT
 from stellody.ui.radio_listening import GO_TO_STATION_LABEL, HOMEPAGE_REFUSED
+from stellody.ui.radio_stations import DEVICE_WENT_MESSAGE
 
 RATE = 44_100
 HEARD_S = 30
@@ -136,6 +137,57 @@ class TestTheSizeButton:
         covered.leave_radio()
         covered._bottom_tray.showing.view_button.click()
         assert not _sizing(covered)
+
+
+def _device_gone(window, radio) -> None:
+    """A station playing, then its device gone, as the engine tells it."""
+    _play(window)
+    radio.player.device_lost = True
+    window.device_lost.emit()
+    QApplication.processEvents()
+
+
+class TestALostDevice:
+    """FR-R83: the device going leaves the station ready to play again.
+
+    Reported by Oliver on 2026-12-08: with the device unplugged the station
+    still read as playing, so Play was locked out; replaying took a Stop (or
+    the globe and back).
+    """
+
+    def test_play_is_offered(self, made) -> None:
+        window, _, radio = made
+        _device_gone(window, radio)
+        assert not window.radio_live()
+        assert window._tray.play_button.isEnabled()
+
+    def test_the_station_stays_in_view(self, made) -> None:
+        window, _, radio = made
+        _device_gone(window, radio)
+        assert window.showing_station
+
+    def test_it_is_said(self, made) -> None:
+        window, _, radio = made
+        _device_gone(window, radio)
+        assert window.statusBar().currentMessage() == DEVICE_WENT_MESSAGE
+
+    def test_one_press_plays_it_again(self, made) -> None:
+        window, _, radio = made
+        _device_gone(window, radio)
+        radio.player.device_lost = False
+        window.press_radio_play()
+        settled(window)
+        assert radio.player.plays == [JAZZ, JAZZ]
+        assert window.radio_live()
+
+    def test_a_station_still_heard_is_left_alone(self, made) -> None:
+        """Told of a device going when it was another's: nothing changes."""
+        window, _, radio = made
+        _play(window)
+        window.device_lost.emit()
+        QApplication.processEvents()
+        assert window.radio_live()
+        assert radio.player.stops == 0
 
 
 class TestTheView:

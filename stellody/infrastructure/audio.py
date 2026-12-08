@@ -20,6 +20,7 @@ stopped, so the device is handed one unbroken run of blocks.
 from __future__ import annotations
 
 import threading
+from collections.abc import Callable
 
 import numpy as np
 import sounddevice
@@ -49,6 +50,10 @@ from stellody.infrastructure.session_readings import SessionReadings
 
 # A station decodes to floats, which only a shared stream takes as they are.
 LIVE_TYPE_REFUSED = "a station plays only through a shared stream, not {dtype}"
+
+
+def _nobody() -> None:
+    """Tell nobody: an engine nothing has asked to hear of an interruption."""
 
 
 class WasapiPlayback(SessionReadings):
@@ -82,6 +87,7 @@ class WasapiPlayback(SessionReadings):
         # memory inside Pa_CloseStream (`test_device_relisting.py`). Re-entrant, since a
         # load stops what it replaces first.
         self._changing = threading.RLock()
+        self._interrupting: Callable[[], None] = _nobody
         self._closed = False
         self._meter = Meter(block_frames)
         self.dropouts = DropoutWatch() if dropouts is None else dropouts
@@ -103,6 +109,15 @@ class WasapiPlayback(SessionReadings):
             return self._rates(self._device, self._session is not None)
         finally:
             self._changing.release()
+
+    def when_interrupted(self, told: Callable[[], None]) -> None:
+        """Have `told` called the moment a stream's device goes away.
+
+        Called on the feeder's thread, so `told` must be safe there; a Qt
+        signal's emit is. The write fails before the system says the device
+        has gone, so this is the first word of it there is.
+        """
+        self._interrupting = told
 
     def use_device(self, device: OutputDevice | None) -> None:
         """Open later streams on `device`; None is the system default."""
@@ -348,3 +363,4 @@ class WasapiPlayback(SessionReadings):
             # transport to reopen wherever there is to play to.
             session.interrupted = True
             session.resume.clear()
+            self._interrupting()

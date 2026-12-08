@@ -32,6 +32,9 @@ from stellody.ui.station_model import StationPictures
 from stellody.ui.theme import Mode, palette_for
 
 LOGO_FAILED = "a station logo could not be read: {error}"
+DEVICE_WENT_MESSAGE = (
+    "The sound output went, so the station stopped. Press play to listen again."
+)
 
 
 class RadioStations:
@@ -227,6 +230,22 @@ class RadioStations:
         self._starting.start(
             player.reconnect, self._station_moved, self._station_refused
         )
+        self._show_transport()
+
+    @Slot()
+    def output_lost(self) -> None:
+        """The device the sound was going to went away (FR-R83).
+
+        A station on it is disconnected and reads as stopped, so Play is
+        offered for it at once. It stays in hand and in view: one press plays
+        it again wherever the output now is, with no Stop and no trip to the
+        flags first. Nothing starts by itself. A library track is already held
+        where it was by the engine; its buttons are redrawn all the same.
+        """
+        self._note("the stream's sound output went away")
+        if self._radio is not None and self._radio.player.let_go_of_a_lost_device():
+            self.end_play_record()
+            self.statusBar().showMessage(DEVICE_WENT_MESSAGE, STATUS_TIMEOUT_MS)
         self._show_transport()
 
     def _station_moved(self, _report: object) -> None:

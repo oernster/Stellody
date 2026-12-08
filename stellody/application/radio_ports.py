@@ -158,6 +158,10 @@ class LivePlayback(Protocol):
     def finished(self) -> bool:
         """Whether the open source has ended."""
 
+    @property
+    def interrupted(self) -> bool:
+        """Whether the open stream stopped because its device went away."""
+
     def load_live(self, station: LiveStation, request: OutputRequest) -> OutputReport:
         """Open the device for `station` and feed it; the stream as opened."""
 

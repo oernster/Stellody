@@ -51,6 +51,16 @@ def test_a_move_reaches_the_window(window) -> None:
     assert devices.isSignalConnected(signal)
 
 
+def test_the_device_going_reaches_the_window(window, application) -> None:
+    """RADIO.md FR-R83: the engine's word, carried to the window's thread."""
+    heard: list[str] = []
+    window.device_lost.connect(lambda: heard.append("lost"))
+    window._transport._player._interrupting()
+    application.processEvents()
+    assert heard == ["lost"]
+    assert window.isSignalConnected(QMetaMethod.fromSignal(window.device_lost))
+
+
 @pytest.mark.parametrize(("left", "followed"), [(True, "moved"), (False, "switched")])
 def test_whether_the_default_left_reaches_the_transport(
     window, left: bool, followed: str

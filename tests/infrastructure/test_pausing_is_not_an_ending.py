@@ -17,6 +17,7 @@ the session are the shipped ones.
 
 from __future__ import annotations
 
+import threading
 import time
 
 import numpy as np
@@ -195,6 +196,42 @@ class TestADeviceThatFailsWhilePlaying:
         player = _paused_partway(tmp_path)
         try:
             assert player.interrupted is False
+        finally:
+            player.stop()
+
+    def test_the_interruption_is_told_as_it_happens(self, tmp_path) -> None:
+        """An event, not a reading: Radio mode lets the station go on it (FR-R83)."""
+        told = threading.Event()
+        stream = StoppedStreamRefuses()
+        player = WasapiPlayback(opener=_opener(stream))
+        player.when_interrupted(told.set)
+        try:
+            player.load(
+                TrackSource(path=_long_track(tmp_path)), OutputRequest(RATE, 16)
+            )
+            player.play()
+            time.sleep(SETTLE)
+            assert not told.is_set(), "nothing has gone yet"
+            stream.broken = True
+            assert told.wait(SETTLE), "the device going was never told"
+        finally:
+            player.stop()
+
+    def test_a_pause_is_not_told_as_a_device_going(self, tmp_path) -> None:
+        """A write refused under a pause is the listener, not the device."""
+        told = threading.Event()
+        stream = StoppedStreamRefuses()
+        player = WasapiPlayback(opener=_opener(stream))
+        player.when_interrupted(told.set)
+        try:
+            player.load(
+                TrackSource(path=_long_track(tmp_path)), OutputRequest(RATE, 16)
+            )
+            player.play()
+            time.sleep(SETTLE)
+            player.pause()
+            time.sleep(SETTLE)
+            assert not told.is_set()
         finally:
             player.stop()
 

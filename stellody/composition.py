@@ -247,4 +247,8 @@ def build_window(
     # with no relaunch (`OUTPUTS.md` FR-O13).
     window.start_choosing_outputs(devices.outputs)
     devices.listed.connect(window.outputs_changed)
+    # The device going, told by the feeder the moment its write fails, which
+    # is before the system says so; the signal carries it to the window's
+    # thread (RADIO.md FR-R83).
+    engine.when_interrupted(window.device_lost.emit)
     return window

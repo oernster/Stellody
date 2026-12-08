@@ -133,6 +133,18 @@ class RadioPlayer:
         self._live = None
         self._playback.stop()
 
+    def let_go_of_a_lost_device(self) -> bool:
+        """Disconnect a station whose device went away; True when one was.
+
+        It reads as stopped from here, so Play is offered for it at once: the
+        station stays selected and plays again wherever the output now is
+        (FR-R83). Nothing starts by itself, as a library track's pause stands.
+        """
+        if self._live is None or not self._playback.interrupted:
+            return False
+        self.stop()
+        return True
+
     def status(self) -> RadioStatus:
         """Where the station in hand stands, with what it says is playing."""
         live = self._live

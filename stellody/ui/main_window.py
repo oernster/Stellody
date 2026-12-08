@@ -4,7 +4,7 @@ from __future__ import annotations
 
 from collections.abc import Callable
 
-from PySide6.QtCore import QSize, Qt, QTimer
+from PySide6.QtCore import QSize, Qt, QTimer, Signal
 from PySide6.QtWidgets import (
     QMainWindow,
     QWidget,
@@ -134,6 +134,10 @@ class MainWindow(
     QMainWindow,
 ):
     """Stellody's window: a library, a menu bar and a status line."""
+
+    # The engine's word that a stream's device went away, said on its feeder's
+    # thread and heard on this one (`composition.py`, RADIO.md FR-R83).
+    device_lost = Signal()
 
     def __init__(
         self,
@@ -290,6 +294,7 @@ class MainWindow(
         self.start_watching()
         self.restore_geometry(QSize(WINDOW_WIDTH_PX, WINDOW_HEIGHT_PX))
         self._tree.selectionModel().currentChanged.connect(self._on_selection)
+        self.device_lost.connect(self.output_lost)
         self._transport_timer = QTimer(self)
         self._transport_timer.timeout.connect(self._poll_transport)
         self._transport_timer.start(TRANSPORT_POLL_MS)

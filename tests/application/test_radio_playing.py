@@ -70,6 +70,7 @@ class FakePlayback:
         self.plays = 0
         self.stops = 0
         self.finished = False
+        self.interrupted = False
 
     def load_live(self, station, request: OutputRequest) -> OutputReport:
         if self.refuses:
@@ -234,3 +235,32 @@ class TestReconnecting:
         radio.stop()
         assert radio.reconnect() is None
         assert playback.plays == 1
+
+
+class TestALostDevice:
+    """FR-R83: a station whose device went away is let go of, kept in hand.
+
+    Reported by Oliver on 2026-12-08: with the device unplugged the station
+    still read as playing, so Play was locked out and only Stop was offered,
+    for a feed that was feeding nothing.
+    """
+
+    def test_it_is_stopped_and_kept_selected(self) -> None:
+        radio, _live, playback = player()
+        radio.play(STATION)
+        playback.interrupted = True
+        assert radio.let_go_of_a_lost_device() is True
+        assert playback.stops == 1
+        assert radio.status() == RadioStatus(station=STATION, state=StreamState.STOPPED)
+
+    def test_a_station_still_heard_is_left_alone(self) -> None:
+        radio, _live, playback = player()
+        radio.play(STATION)
+        assert radio.let_go_of_a_lost_device() is False
+        assert playback.stops == 0
+
+    def test_with_nothing_connected_there_is_nothing_to_let_go(self) -> None:
+        radio, _live, playback = player()
+        playback.interrupted = True
+        assert radio.let_go_of_a_lost_device() is False
+        assert playback.stops == 0
