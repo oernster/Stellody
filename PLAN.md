@@ -19,7 +19,7 @@ Nothing is open.
   sitemap submission and Rich Results validation are browser work outside this
   repository; the existing markup stays but reach is not chased.
 - **Monkey's Audio, Musepack, DSD, TAK, CAF, `.m4b` and `.tta`.** Reported via
-  `UNPLAYABLE_SUFFIXES` rather than played; `FORMATS.md` section 1.4 gives each
+  `UNPLAYABLE_SUFFIXES` rather than played; `FORMATS.md` section 1 gives each
   reason.
 - **Streaming services, ripping, device syncing and tag writing.** Non-goals;
   tag writing is excluded by invariant 1. Public internet radio is the
