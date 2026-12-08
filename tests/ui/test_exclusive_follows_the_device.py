@@ -70,6 +70,8 @@ def on(made: MainWindow, player: RecordingPlayer, rates) -> MainWindow:
     """The window over that album, on a device taking those rates."""
     made._model.set_albums((rates_apart(),))
     player.rates = rates
+    # A device's rates change only with the device, which the window hears of.
+    made.device_changed()
     return made
 
 
@@ -156,6 +158,37 @@ def test_a_move_of_the_output_asks_again(
     assert switch(made).isEnabled()
 
 
+TICKS = 8
+
+
+def test_the_device_is_asked_on_events_never_on_the_tick(
+    window: MainWindow, player: RecordingPlayer, monkeypatch
+) -> None:
+    """Asking talks to the driver; after a move it lists PortAudio again.
+
+    Asked four times a second, that listing ran beside a stream being closed
+    on the station's thread: Oliver's crash of 2026-12-08. Now a tick reuses
+    the answer; a move asks again, as does a different song loaded.
+    """
+    asked: list[int] = []
+    rates = type(player).exclusive_rates
+    monkeypatch.setattr(
+        type(player),
+        "exclusive_rates",
+        property(lambda own: asked.append(1) or rates.fget(own)),
+    )
+    made = on(window, player, BATHYS)
+    played(made, CD_ROW)
+    before = len(asked)
+    for _ in range(TICKS):
+        made._poll_transport()
+    assert len(asked) == before, "the tick asked the device"
+    made.output_moved(left=False)
+    assert len(asked) == before + 1
+    played(made, STUDIO_ROW)
+    assert len(asked) == before + 2
+
+
 def held(made: MainWindow, *albums: Album) -> MainWindow:
     """The window told the library holds these, as a load or a scan tells it."""
     made.show_library(albums, ())
@@ -185,6 +218,7 @@ class TestWithNothingSelected:
     ) -> None:
         made = held(window, cd_album())
         player.rates = BATHYS
+        made.device_changed()
         made._show_transport()
         assert not switch(made).isEnabled()
         assert switch(made).toolTip() == NOT_FOR_THIS_LIBRARY.format(rates="48 kHz")
@@ -196,6 +230,7 @@ class TestWithNothingSelected:
         """One lossless song it can take is enough to offer the switch."""
         made = held(window, rates_apart())
         player.rates = BATHYS
+        made.device_changed()
         made._show_transport()
         assert switch(made).isEnabled()
 
@@ -219,6 +254,7 @@ class TestWithNothingSelected:
         )
         made = held(window, cd_album(), lossy_studio)
         player.rates = BATHYS
+        made.device_changed()
         made._show_transport()
         assert not switch(made).isEnabled()
 
@@ -243,6 +279,7 @@ class TestWithNothingSelected:
         """Before the first load there is no answer; nothing lossless gives none."""
         made = held(window)
         player.rates = BATHYS
+        made.device_changed()
         made._show_transport()
         assert switch(made).isEnabled()
 

@@ -95,6 +95,8 @@ class ChoosingOutputs:
     @Slot()
     def outputs_changed(self) -> None:
         """Take the list again: a device connected, else one went. FR-O13."""
+        self._note("the list of sound outputs changed")
+        self.device_changed()
         changes: list[OutputChange] = []
         self._drive(
             lambda: changes.append(self._transport.outputs_listed(self._list_outputs()))
@@ -119,6 +121,7 @@ class ChoosingOutputs:
         (`RADIO.md` FR-R73).
         """
         before = self._transport.device_in_use
+        self.device_changed()
         self._drive(lambda: self._transport.choose_output(choice))
         if self._transport.device_in_use != before:
             self.follow_output()

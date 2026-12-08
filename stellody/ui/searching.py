@@ -139,6 +139,15 @@ class Searching:
             self.restore_pane(was_open)
         self._say_hidden(hidden(self._prepared, asked, self._search))
 
+    def quiet_hidden(self) -> None:
+        """Take the pulse and the words away, whatever the phrase says.
+
+        Radio mode does this on entry: its Filter button narrows stations, so
+        a pulse or a sentence about the library's filter would point at the
+        wrong thing (RADIO.md FR-R68).
+        """
+        self._say_hidden(0)
+
     def _say_hidden(self, count: int, again: bool = False) -> None:
         """Say what the filter is keeping from the phrase; else unsay it.
 

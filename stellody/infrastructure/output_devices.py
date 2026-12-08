@@ -131,8 +131,9 @@ class OutputDevices(QObject):
     ) -> tuple[int, ...] | None:
         """Which rates the device takes exclusively, kept until the output moves.
 
-        Each answer is six questions to the driver while the window asks four
-        times a second, so it is kept. After a move the list is taken again
+        Each answer is six questions to the driver, so it is kept; the window
+        asks only when the output or the song changes (OUTPUTS.md FR-O22).
+        After a move the list is taken again
         first, since until then PortAudio still means the old device; that
         closes any stream open, so with one open the answer is None, unknown,
         until the next stream opens and takes the list itself. Unknown stands

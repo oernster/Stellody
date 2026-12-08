@@ -12,6 +12,7 @@ from PySide6.QtCore import Slot
 
 from stellody.domain.equalising import Equalisation, as_text, from_text
 from stellody.domain.playback import OutputMode, RepeatMode
+from stellody.domain.track import Track
 from stellody.ui.settings_keys import (
     FALSE,
     SETTING_EQ_ENABLED,
@@ -78,6 +79,35 @@ def rates_text(rates: tuple[int, ...]) -> str:
 class Switches:
     """The window's switches, each set, shown and remembered together."""
 
+    # The device's exclusive rates as last asked, with the song they were
+    # asked beside; see `_device_rates`.
+    _rates_asked = False
+    _rates_for: Track | None = None
+    _rates_answer: tuple[int, ...] | None = None
+
+    def device_changed(self) -> None:
+        """Ask the device again: it moved, another was chosen, the list changed.
+
+        Its rates are asked on these and when the song loaded changes, never
+        on the transport's tick. Asking talks to the driver; after a move it
+        lists PortAudio's devices again, which once ran four times a second
+        beside a stream being closed on another thread (2026-12-08).
+        """
+        self._rates_asked = False
+
+    def _device_rates(self) -> tuple[int, ...] | None:
+        """The rates the device takes exclusively, asked only when they can differ.
+
+        A song loaded is a stream opened, which is when an answer held back
+        while the output was moving can be given.
+        """
+        current = self._transport.current
+        if not self._rates_asked or current != self._rates_for:
+            self._rates_answer = self._transport.exclusive_rates
+            self._rates_for = current
+            self._rates_asked = True
+        return self._rates_answer
+
     def follow_song(self) -> None:
         """Offer exclusive output only for a song the device in use can take.
 
@@ -102,7 +132,7 @@ class Switches:
         so a highlighted song is judged before it is pressed. An unanswered
         question about the device is not a no, so it stands nothing down.
         """
-        rates = self._transport.exclusive_rates
+        rates = self._device_rates()
         if rates is not None and not rates:
             return NO_RATES_AT_ALL
         track = self._transport.current or self._model.track_at(self.highlighted())

@@ -43,6 +43,16 @@ class RadioListening:
         """True while the radio area shows the station playing."""
         return self._radio_area.currentWidget() is self._station_view
 
+    def follow_sizing(self) -> None:
+        """Hold the size button while the station playing fills the area.
+
+        Asked of the mode as well as the page: the radio area keeps its page
+        behind Player mode, where the sleeves are sized as ever.
+        """
+        self._bottom_tray.showing.set_sizing_held(
+            self.radio_mode and self.showing_station
+        )
+
     def show_place(self, position: PlaybackPosition | None) -> None:
         """The library's place along the groove; the radio's time heard."""
         if self.radio_mode:

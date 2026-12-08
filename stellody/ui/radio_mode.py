@@ -97,6 +97,9 @@ class RadioMode:
         )
         self._library_page = library
         self._mode_area = _stack(self, library, self._radio_page)
+        # Every way a page changes, so no route past the rule is left over.
+        self._radio_area.currentChanged.connect(self.follow_sizing)
+        self._mode_area.currentChanged.connect(self.follow_sizing)
         return self._mode_area
 
     @property
@@ -133,6 +136,7 @@ class RadioMode:
         if not self._discovery_let_go():
             return
         self.stop_playback()
+        self.quiet_hidden()
         self._left_behind = LeftBehind(searching=self._tray.searching)
         self._in_radio = True
         self._mode_area.setCurrentWidget(self._radio_page)
@@ -161,6 +165,8 @@ class RadioMode:
     def leave_radio(self) -> None:
         """Stop the station and go back to the library as it was left."""
         self.stop_station()
+        # The station's stream is closed, so the device can be asked again.
+        self.device_changed()
         self._in_radio = False
         self._mode_area.setCurrentWidget(self._library_page)
         self._show_furniture()

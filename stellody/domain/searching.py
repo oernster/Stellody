@@ -138,7 +138,9 @@ def hidden(
     a phrase found something the filter took away. Asking for nothing hides
     nothing: clearing the box is not a search.
     """
-    if search.is_open:
+    if search.is_open or len(kept) == len(everything):
+        # Nothing was taken away, which is every keystroke with no filter on:
+        # the common case pays for no second pass.
         return 0
     return sum(matches(one, search) for one in everything) - sum(
         matches(one, search) for one in kept

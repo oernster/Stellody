@@ -9,6 +9,7 @@ from __future__ import annotations
 
 import pytest
 from PySide6.QtWidgets import QApplication, QDialog
+from radio_support import StandInRadio, settled
 from recording_player import RecordingPlayer
 from tray_support import RememberingStore, build, track
 
@@ -204,6 +205,21 @@ class TestSayingWhatTheFilterHides:
         window._tray.filter_pulse.stop()
         window.search_again()
         assert window._tray.filter_pulse.running
+
+    def test_radio_mode_takes_both_away(self, application) -> None:
+        """The Filter button filters stations in Radio mode, so a pulse and a
+        sentence about the library's filter would point at the wrong thing."""
+        made = build(RememberingStore(), RecordingPlayer(), radio=StandInRadio())
+        made.show_library(LIBRARY, ART)
+        self._ask(made, Narrowing(wanted=("Rock",)))
+        made.search_changed("Untagged")
+        made.enter_radio()
+        try:
+            assert not made._tray.filter_pulse.running
+            assert self._said(made) != filter_hides(1, "Untagged")
+        finally:
+            settled(made)
+            made.close()
 
     def test_the_words(self) -> None:
         assert filter_hides(1, "cheat") == (

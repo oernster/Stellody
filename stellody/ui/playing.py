@@ -174,6 +174,10 @@ class Playing:
         state here rather than at the next poll, so their faces change as the
         music stops.
         """
+        # Said in the diary, since a crash following a device going and coming
+        # back left no word of either there (2026-12-08).
+        self._note(f"the system's sound output moved; the one left is gone: {left}")
+        self.device_changed()
         follow = (
             self._transport.output_moved if left else self._transport.output_switched
         )

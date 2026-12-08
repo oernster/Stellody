@@ -74,6 +74,14 @@ class WasapiPlayback(SessionReadings):
         self._volume = UNITY_VOLUME
         self._equalisation = Equalisation()
         self._session: Session | None = None
+        # Held across every change to the stream: an open, a start, a stop, a
+        # close. Listing the devices again frees every stream PortAudio holds,
+        # so it must never run while another thread is part way through one.
+        # Measured 2026-12-08: a close in progress on the station's thread
+        # while the window's thread listed again, then a write into freed
+        # memory inside Pa_CloseStream (`test_device_relisting.py`). Re-entrant, since a
+        # load stops what it replaces first.
+        self._changing = threading.RLock()
         self._closed = False
         self._meter = Meter(block_frames)
         self.dropouts = DropoutWatch() if dropouts is None else dropouts
@@ -85,8 +93,16 @@ class WasapiPlayback(SessionReadings):
         Asked of the device this player would open rather than of the
         system's, so a listener who has moved their output gets the
         answer for where the music is actually going.
+
+        Never waits: while another thread is changing the stream the answer
+        is None, unknown, which stands nothing down.
         """
-        return self._rates(self._device, self._session is not None)
+        if not self._changing.acquire(blocking=False):
+            return None
+        try:
+            return self._rates(self._device, self._session is not None)
+        finally:
+            self._changing.release()
 
     def use_device(self, device: OutputDevice | None) -> None:
         """Open later streams on `device`; None is the system default."""
@@ -94,14 +110,16 @@ class WasapiPlayback(SessionReadings):
 
     def load(self, source: TrackSource, request: OutputRequest) -> OutputReport:
         """Open `source` on a device and report what was actually opened."""
-        self.stop()
-        stream, report, dtype = self._opener(request, self._device)
-        try:
-            reader = opened_to_fit(source, dtype, report.request.channels)
-        except Exception:
-            stream.close()
-            raise
-        return self._begin(reader, stream, as_delivered(report, reader, dtype), dtype)
+        with self._changing:
+            self.stop()
+            stream, report, dtype = self._opener(request, self._device)
+            try:
+                reader = opened_to_fit(source, dtype, report.request.channels)
+            except Exception:
+                stream.close()
+                raise
+            delivered = as_delivered(report, reader, dtype)
+            return self._begin(reader, stream, delivered, dtype)
 
     def load_live(self, reader: AudioSource, request: OutputRequest) -> OutputReport:
         """Feed a source already open, a station, exactly as a track is fed.
@@ -110,12 +128,13 @@ class WasapiPlayback(SessionReadings):
         the device is opened for it afterwards. Everything after the read is
         the path every track takes (RADIO.md FR-R24).
         """
-        self.stop()
-        stream, report, dtype = self._opener(request, self._device)
-        if dtype != reader.dtype:
-            stream.close()
-            raise DecodeError(LIVE_TYPE_REFUSED.format(dtype=dtype))
-        return self._begin(reader, stream, report, dtype)
+        with self._changing:
+            self.stop()
+            stream, report, dtype = self._opener(request, self._device)
+            if dtype != reader.dtype:
+                stream.close()
+                raise DecodeError(LIVE_TYPE_REFUSED.format(dtype=dtype))
+            return self._begin(reader, stream, report, dtype)
 
     def _begin(
         self,
@@ -143,33 +162,37 @@ class WasapiPlayback(SessionReadings):
 
     def play(self) -> None:
         """Start or resume. Does nothing when no source is loaded."""
-        session = self._session
-        if session is None or session.finished.is_set() or session.failure:
-            return
-        session.stream.start()
-        # Read on the stream's first start only, when nothing is queued yet.
-        # A queue survives a stop: measured 374 frames free on a restart
-        # against 8633 on a fresh start, which read as a far smaller buffer.
-        if session.capacity is None:
-            session.capacity = session.stream.write_available
-        self.dropouts.started(session.capacity)
-        session.resume.set()
+        with self._changing:
+            session = self._session
+            if session is None or session.finished.is_set() or session.failure:
+                return
+            session.stream.start()
+            # Read on the stream's first start only, when nothing is queued
+            # yet. A queue survives a stop: measured 374 frames free on a
+            # restart against 8633 on a fresh start, which read as a far
+            # smaller buffer.
+            if session.capacity is None:
+                session.capacity = session.stream.write_available
+            self.dropouts.started(session.capacity)
+            session.resume.set()
 
     def pause(self) -> None:
         """Hold position without releasing the device."""
-        session = self._session
-        if session is None:
-            return
-        session.resume.clear()
-        session.stream.stop()
+        with self._changing:
+            session = self._session
+            if session is None:
+                return
+            session.resume.clear()
+            session.stream.stop()
 
     def stop(self) -> None:
         """End playback and release the device."""
-        session = self._session
-        self._session = None
-        if session is None:
-            return
-        session.end()
+        with self._changing:
+            session = self._session
+            self._session = None
+            if session is None:
+                return
+            session.end()
 
     def seek(self, frame: int) -> None:
         """Move to a frame offset within the loaded source, clamped to it."""

@@ -54,6 +54,10 @@ class ShowingControls(QWidget):
         super().__init__(parent)
         # A container is never a stop, so it is said rather than assumed.
         self.setFocusPolicy(Qt.FocusPolicy.NoFocus)
+        # Two reasons the size button can have nothing to size; it is live
+        # only while neither holds (`_follow`).
+        self._covers = False
+        self._held = False
         self.view_button = icon_button(
             self,
             resources.view_icon_path(),
@@ -83,7 +87,21 @@ class ShowingControls(QWidget):
         shows no border, which is how this application says not now.
         """
         self.view_button.setToolTip(LIST_TOOLTIP if covers else COVERS_TOOLTIP)
-        self.size_button.setEnabled(covers)
+        self._covers = covers
+        self._follow()
+
+    def set_sizing_held(self, held: bool) -> None:
+        """Hold the size button while one station fills Radio mode's area.
+
+        There is nothing there to size: the station is drawn at one size of
+        its own (RADIO.md FR-R82).
+        """
+        self._held = held
+        self._follow()
+
+    def _follow(self) -> None:
+        """Live over sleeves, flags or stations; otherwise not now."""
+        self.size_button.setEnabled(self._covers and not self._held)
 
     def set_next_cover_size(self, size: CoverSize) -> None:
         """Show the size a press would move to; say it in the tooltip too."""

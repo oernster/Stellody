@@ -84,6 +84,60 @@ class TestTheClock:
         assert window._position_bar.clock.text() == NO_POSITION_TEXT
 
 
+@pytest.fixture
+def covered(application: QApplication):
+    """A window showing sleeves, so the size button is live, then in Radio mode."""
+    window = build(RememberingStore(), RecordingPlayer(), radio=StandInRadio())
+    window._bottom_tray.showing.view_button.click()
+    assert window.showing_covers
+    window.enter_radio()
+    yield window
+    window.close()
+
+
+def _sizing(window) -> bool:
+    return window._bottom_tray.showing.size_button.isEnabled()
+
+
+class TestTheSizeButton:
+    """FR-R82: art sizes mean nothing while one station fills the area.
+
+    Reported by Oliver on 2026-12-08: pressing it there froze the window. The
+    freeze did not reproduce offscreen; the button is held there regardless,
+    since it has nothing to size.
+    """
+
+    def test_it_sizes_the_flags(self, covered) -> None:
+        assert _sizing(covered)
+
+    def test_it_is_held_while_a_station_fills_the_area(self, covered) -> None:
+        _play(covered)
+        assert covered.showing_station
+        assert not _sizing(covered)
+
+    def test_stop_lets_it_go(self, covered) -> None:
+        _play(covered)
+        covered.stop_station()
+        assert not covered.showing_station
+        assert _sizing(covered)
+
+    def test_the_globe_lets_it_go(self, covered) -> None:
+        _play(covered)
+        covered.show_flags(True)
+        assert _sizing(covered)
+
+    def test_player_mode_lets_it_go(self, covered) -> None:
+        _play(covered)
+        covered.leave_radio()
+        assert _sizing(covered)
+
+    def test_the_list_still_holds_it(self, covered) -> None:
+        """Held for the station view, never released over the list."""
+        covered.leave_radio()
+        covered._bottom_tray.showing.view_button.click()
+        assert not _sizing(covered)
+
+
 class TestTheView:
     """FR-R79 and FR-R80: the station playing fills the area."""
 
