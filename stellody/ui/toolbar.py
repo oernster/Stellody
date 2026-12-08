@@ -53,6 +53,7 @@ from PySide6.QtGui import QIcon
 from PySide6.QtWidgets import QLineEdit, QMenu, QPushButton, QWidget
 
 from stellody.shared import resources
+from stellody.ui.button_pulse import ButtonPulse
 from stellody.ui.discovery_progress import DiscoveryBars
 from stellody.ui.mode_buttons import ModeButtons
 from stellody.ui.shortfall import build_shortfall_button
@@ -117,6 +118,9 @@ class LibraryTray(QWidget):
         # is currently doing anything, which a narrowed library cannot say
         # for itself: it looks exactly like a small one.
         self.filter_button.setCheckable(True)
+        # Held down says a filter is on; the pulse says it is why a phrase
+        # came back short (`button_pulse.py`).
+        self.filter_pulse = ButtonPulse(self.filter_button, self)
         self.search_button = tray_button(
             self, resources.search_icon_path(), "Search the library", toggle_search
         )

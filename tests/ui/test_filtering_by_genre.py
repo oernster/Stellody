@@ -19,6 +19,7 @@ from stellody.domain.narrowing import Narrowing
 from stellody.ui.filter_dialog import FilterDialog
 from stellody.ui.filtering import UNSTATED_WORD, worded
 from stellody.ui.row_text import Column
+from stellody.ui.searching import filter_hides
 from stellody.ui.theme import Mode, stylesheet
 from stellody.ui.toolbar import FILTER_TOOLTIP
 
@@ -132,6 +133,85 @@ class TestTheLibraryIsNarrowed:
         window.search_changed("Awesome")
         window.search_changed("")
         assert shown(window) == ["Awesome"]
+
+
+class TestSayingWhatTheFilterHides:
+    """A phrase that finds nothing because of the filter says so.
+
+    Reported by Oliver on 2026-12-08: an untagged album the scan had just
+    named answered no phrase at all, since a genre filter left over from
+    earlier refuses an album with no genre. A filtered library looks exactly
+    like one that lacks the album.
+    """
+
+    def _said(self, window) -> str:
+        return window.statusBar().currentMessage()
+
+    def _ask(self, window, asked: Narrowing) -> None:
+        window._narrowing = asked
+        window.show_filtering()
+        window._narrow()
+
+    def test_a_match_the_filter_took_away_is_named(self, window) -> None:
+        self._ask(window, Narrowing(wanted=("Rock",)))
+        window.search_changed("Untagged")
+        assert shown(window) == []
+        assert self._said(window) == filter_hides(1, "Untagged")
+
+    def test_nothing_is_said_without_a_filter(self, window) -> None:
+        window.search_changed("Nowhere")
+        assert self._said(window) == ""
+
+    def test_nothing_is_said_when_the_filter_hid_no_match(self, window) -> None:
+        self._ask(window, Narrowing(wanted=("Rock",)))
+        window.search_changed("Awesome")
+        assert self._said(window) == ""
+
+    def test_clearing_the_phrase_takes_it_away(self, window) -> None:
+        self._ask(window, Narrowing(wanted=("Rock",)))
+        window.search_changed("Untagged")
+        window.search_changed("")
+        assert self._said(window) == ""
+
+    def test_another_message_is_left_alone(self, window) -> None:
+        """Only its own words are cleared; a scan or a song may own the bar."""
+        window.statusBar().showMessage("Something else")
+        window.search_changed("Nowhere")
+        assert self._said(window) == "Something else"
+
+    def test_the_filter_button_pulses_when_matches_are_hidden(self, window) -> None:
+        self._ask(window, Narrowing(wanted=("Rock",)))
+        window.search_changed("Untagged")
+        assert window._tray.filter_pulse.running
+
+    def test_it_does_not_pulse_without_hidden_matches(self, window) -> None:
+        self._ask(window, Narrowing(wanted=("Rock",)))
+        window.search_changed("Awesome")
+        assert not window._tray.filter_pulse.running
+
+    def test_typing_on_does_not_start_it_again(self, window) -> None:
+        """Once per finding rather than once per keystroke, which would keep
+        the ring flashing for as long as anybody types."""
+        self._ask(window, Narrowing(wanted=("Rock",)))
+        window.search_changed("Untag")
+        window._tray.filter_pulse.stop()
+        window.search_changed("Untagged")
+        assert not window._tray.filter_pulse.running
+
+    def test_return_pulses_it_again(self, window) -> None:
+        self._ask(window, Narrowing(wanted=("Rock",)))
+        window.search_changed("Untagged")
+        window._tray.filter_pulse.stop()
+        window.search_again()
+        assert window._tray.filter_pulse.running
+
+    def test_the_words(self) -> None:
+        assert filter_hides(1, "cheat") == (
+            'The filter is hiding 1 album that matches "cheat"'
+        )
+        assert filter_hides(2, "cheat") == (
+            'The filter is hiding 2 albums that match "cheat"'
+        )
 
 
 class TestTheButtonSaysWhetherAnythingIsAsked:

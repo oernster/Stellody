@@ -15,6 +15,7 @@ from stellody.domain.searching import (
     AlbumText,
     Found,
     Search,
+    hidden,
     hits,
     narrowed,
     prepared,
@@ -109,6 +110,26 @@ class TestNarrowing:
 
     def test_an_album_matching_nowhere_is_dropped(self) -> None:
         assert narrowed(prepared((PLANETS, SIMPLE)), Search(phrase="saturn")) == ()
+
+
+class TestHidden:
+    """What a phrase would have found that the filter took away first."""
+
+    def test_asking_for_nothing_hides_nothing(self) -> None:
+        everything = prepared((PLANETS, SIMPLE))
+        assert hidden(everything, everything[:1], Search()) == 0
+
+    def test_a_match_the_filter_left_out_is_counted(self) -> None:
+        everything = prepared((PLANETS, SIMPLE))
+        assert hidden(everything, everything[:1], Search(phrase="simple")) == 1
+
+    def test_a_match_the_filter_kept_is_not(self) -> None:
+        everything = prepared((PLANETS, SIMPLE))
+        assert hidden(everything, everything[1:], Search(phrase="simple")) == 0
+
+    def test_a_track_hit_counts_as_a_match(self) -> None:
+        everything = prepared((PLANETS, SIMPLE))
+        assert hidden(everything, everything[1:], Search(phrase="venus")) == 1
 
 
 class TestFound:

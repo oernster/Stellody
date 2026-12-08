@@ -23,10 +23,33 @@ from PySide6.QtCore import QModelIndex
 
 from stellody.application.artwork import AlbumArtSources
 from stellody.domain.album import Album, lossless_rates
-from stellody.domain.searching import AlbumText, Found, Search, narrowed, prepared
+from stellody.domain.searching import (
+    AlbumText,
+    Found,
+    Search,
+    hidden,
+    narrowed,
+    prepared,
+)
 from stellody.domain.track import Track
 from stellody.ui.flashing import RowFlash
+from stellody.ui.results_words import counted
 from stellody.ui.theme import palette_for
+
+# Said while a phrase matches albums the filter took away. Reported by Oliver
+# on 2026-12-08: an untagged album has no genre, so a genre filter left on
+# from earlier hid it from every phrase, while the button being down said
+# nothing to somebody looking at an empty answer.
+FILTER_HIDES = 'The filter is hiding {albums} "{phrase}"'
+ONE_MATCH = "album that matches"
+SEVERAL_MATCH = "albums that match"
+
+
+def filter_hides(count: int, phrase: str) -> str:
+    """What the bar says about matches the filter is keeping off screen."""
+    return FILTER_HIDES.format(
+        albums=counted(count, ONE_MATCH, SEVERAL_MATCH), phrase=phrase.strip()
+    )
 
 
 class Searching:
@@ -41,6 +64,9 @@ class Searching:
         self._prepared: tuple[AlbumText, ...] = ()
         self._search = Search()
         self._flash = RowFlash(self._model, self)
+        # The words last put on the bar about hidden matches, so taking them
+        # away never takes away anybody else's.
+        self._hidden_said = ""
 
     def show_library(
         self, albums: tuple[Album, ...], art: tuple[AlbumArtSources, ...]
@@ -91,7 +117,9 @@ class Searching:
         Only the pointing is redone. The phrase has not changed, so neither
         can the rows; replacing them would be a reset with nothing behind it.
         """
-        self._point_at(narrowed(self._asked(), self._search))
+        asked = self._asked()
+        self._point_at(narrowed(asked, self._search))
+        self._say_hidden(hidden(self._prepared, asked, self._search), again=True)
 
     def _narrow(self) -> None:
         """Show the albums that survive the phrase and nothing else.
@@ -102,12 +130,38 @@ class Searching:
         re-roots on the whole library and lists it down BOTH columns. Keeping
         it open is done by opening it again.
         """
-        found = narrowed(self._asked(), self._search)
+        asked = self._asked()
+        found = narrowed(asked, self._search)
         albums = tuple(one.album for one in found)
         was_open = self.pane_state()
         self._model.set_albums(albums)
         if not self._point_at(found):
             self.restore_pane(was_open)
+        self._say_hidden(hidden(self._prepared, asked, self._search))
+
+    def _say_hidden(self, count: int, again: bool = False) -> None:
+        """Say what the filter is keeping from the phrase; else unsay it.
+
+        Held on the bar rather than timed out, since it stays true for as long
+        as the phrase and the filter do. Only its own words are cleared.
+
+        The filter button pulses when matches first go missing, then again on
+        Return, which is somebody asking once more. Not on every keystroke:
+        typing on would keep it flashing for as long as anybody typed.
+        """
+        bar = self.statusBar()
+        pulse = self._tray.filter_pulse
+        if count:
+            if again or not self._hidden_said:
+                pulse.start()
+            self._hidden_said = filter_hides(count, self._search.phrase)
+            bar.showMessage(self._hidden_said)
+            return
+        if pulse.running:
+            pulse.stop()
+        if self._hidden_said and bar.currentMessage() == self._hidden_said:
+            bar.clearMessage()
+        self._hidden_said = ""
 
     def _point_at(self, found: tuple[Found, ...]) -> bool:
         """Select and flash the first track the phrase hit; True when it did.

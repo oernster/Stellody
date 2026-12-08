@@ -106,19 +106,40 @@ def hits(entry: AlbumText, search: Search) -> tuple[Track, ...]:
     )
 
 
+def matches(entry: AlbumText, search: Search) -> bool:
+    """Whether a phrase keeps this album: its own title or artist, else any
+    track inside it. Asking for nothing keeps everything."""
+    key = search.key
+    return key in entry.key or any(key in text for text in entry.track_keys)
+
+
 def narrowed(entries: tuple[AlbumText, ...], search: Search) -> tuple[Found, ...]:
     """The albums that survive, each kept whole, hit tracks named.
 
-    An album survives on its own title or artist, else on any track inside it.
     Asking for nothing keeps everything and points at nothing, which is what
     clearing the box has to do.
     """
     if search.is_open:
         return tuple(Found(album=entry.album) for entry in entries)
-    key = search.key
-    found = []
-    for entry in entries:
-        tracks = hits(entry, search)
-        if key in entry.key or tracks:
-            found.append(Found(album=entry.album, tracks=tracks))
-    return tuple(found)
+    return tuple(
+        Found(album=entry.album, tracks=hits(entry, search))
+        for entry in entries
+        if matches(entry, search)
+    )
+
+
+def hidden(
+    everything: tuple[AlbumText, ...], kept: tuple[AlbumText, ...], search: Search
+) -> int:
+    """How many albums the phrase matches that are not among those kept.
+
+    `kept` is what a filter left of `everything`. A filtered library looks
+    exactly like one that lacks the album, so this is what lets the window say
+    a phrase found something the filter took away. Asking for nothing hides
+    nothing: clearing the box is not a search.
+    """
+    if search.is_open:
+        return 0
+    return sum(matches(one, search) for one in everything) - sum(
+        matches(one, search) for one in kept
+    )

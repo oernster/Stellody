@@ -8,6 +8,7 @@ module's own insides rather than a second thing for anybody to learn.
 
 from __future__ import annotations
 
+from stellody.ui.button_pulse import PULSE_ON, PULSE_PROPERTY
 from stellody.ui.expanding import HEADING_PAD_PX
 from stellody.ui.palette import Mode, Palette, palette_for
 from stellody.ui.theme_metrics import (
@@ -281,6 +282,12 @@ def stylesheet(mode: Mode) -> str:
     }}
     QPushButton#TrayButton:disabled {{
         border: {FOCUS_WIDTH_PX}px solid {colour.danger};
+    }}
+    /* A pulse rather than a state: `button_pulse.py` sets the property for
+       a few turns, then clears it. As specific as the hover rule and after
+       it, so the tie goes to the pulse on a button the pointer rests on. */
+    QPushButton#TrayButton:enabled[{PULSE_PROPERTY}="{PULSE_ON}"] {{
+        border: {FOCUS_WIDTH_PX}px solid {colour.warning};
     }}
     QFrame#TraySeparator {{
         color: {colour.border};
