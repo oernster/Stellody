@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=c18eff5b9f">
+  <link rel="stylesheet" href="styles.css?v=3d1fb974e9">
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
 <script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -64,71 +64,57 @@
   <div class="section-label">Playing</div>
   <h2 class="section-title">Playing your music.</h2>
   <p style="max-width:65ch;">
-    How Stellody plays the collection on your disk in Player mode: starting and following a track,
-    where the sound goes and what happens when something gets in the way. Radio mode plays through the
-    same chain; what differs there is at the foot of this page.
+    How Player mode plays your collection and where the sound goes. Radio mode's differences are at the
+    foot of this page.
   </p>
   <div class="features-grid" style="margin-top:2rem;">
     <div class="feat">
       <h3>Start it however you like</h3>
-      <p>Double click a song, press Return, use the right click menu, the buttons across the top or an
-      open album's play button. Stellody carries on through the album by itself.</p>
+      <p>Double click, Return, the right click menu, the top buttons or an open album's play button.
+      Playback carries on through the album.</p>
     </div>
     <div class="feat">
       <h3>You can always see what is playing</h3>
-      <p>The playing song is marked on its row in the list and in the open album, even while another
-      is selected. Its title and artists sit at the foot of the window while it is loaded: pausing keeps
-      them, stopping clears them.</p>
-      <p>Click that name, choose Go to playing album on the View menu or press Ctrl+J: the album opens
-      with the track picked out. Where a search or the genre filter hides it, the foot says so and the
-      filter stays.</p>
+      <p>The playing song is marked on its row and named at the foot of the window until stopped.
+      Click the name, choose Go to playing album on the View menu or press Ctrl+J to open the album at
+      that track; if a search or filter hides it, the foot says so.</p>
     </div>
     <div class="feat">
       <h3>Back goes to the start first</h3>
-      <p>Back returns to the start of the song you are on, waiting there for play. Press it again for
-      the one before.</p>
+      <p>Back returns to the start of the current song; press again for the one before.</p>
     </div>
     <div class="feat">
       <h3>Volume, mute, shuffle and repeat</h3>
-      <p>The right end of the bottom strip holds volume, mute, the output device, exclusive output and
-      the equalizer, then shuffle and repeat. Volume, mute, shuffle and repeat are remembered. Repeat
-      has three settings: off, the album and the one song. Shuffle reorders the album afresh each time
-      round.</p>
-      <p>Every switch shows what pressing it would do, not what it is doing now.</p>
+      <p>The right of the bottom strip holds volume, mute, output device, exclusive output, equalizer,
+      shuffle and repeat. Volume, mute, shuffle and repeat are remembered. Repeat has three settings (off,
+      album, song); shuffle reorders the album afresh each time round. Each switch shows what pressing it would
+      do.</p>
     </div>
     <div class="feat">
       <h3>A song that will not play says why</h3>
-      <p>A drive not plugged in, a format this build cannot decode, a device another program holds
-      exclusively: Stellody names the song and the reason at the bottom of the window, hands the sound
-      device back and keeps the rest of your library working.</p>
+      <p>A missing drive, an undecodable format or a device held exclusively elsewhere: the song and
+      reason appear at the foot, the device is released and the library keeps working.</p>
     </div>
     <div class="feat">
       <h3>Albums that flow, flow</h3>
-      <p>Live recordings, concept albums and most dance records run straight through; Stellody plays
-      them with no silence added between the songs.</p>
+      <p>Live recordings, concept albums and most dance records play with no silence added between
+      songs.</p>
     </div>
     <div class="feat">
       <h3>See the shape of the song</h3>
-      <p>A picture of the whole track runs along the bottom with a line marking where you are, beside
-      the time reached and the length. Click anywhere on it to jump there. A track played before draws
-      at once; a new one is measured when highlighted, before you press play.</p>
+      <p>A waveform of the whole track runs along the bottom beside the time and length; click to jump.
+      A track played before draws at once; a new one is measured when highlighted.</p>
     </div>
     <div class="feat">
       <h3>No static on a busy computer</h3>
-      <p>Stellody keeps a generous reserve of sound queued at the output device, so a computer working
-      flat out (a large build using every core, say) does not break the music up into static. Measured
-      and heard on Windows; macOS and Linux ask their mixer for the same reserve.</p>
-      <p>Sound leaves the device a fraction of a second after decoding, which the position line and the
-      visualiser allow for.</p>
+      <p>A generous reserve queued at the device stops a computer working flat out from breaking the
+      music into static. Measured on Windows; macOS and Linux ask their mixer for the same.</p>
     </div>
     <div class="feat">
       <h3>When Windows holds it silent</h3>
-      <p>Windows keeps a volume and a mute for each program on each output device, in its Volume
-      mixer. Held at 0 there, Stellody plays nothing while its visualiser still moves.</p>
-      <p>So when a song starts, resumes or moves to another output device on Windows, Stellody reads
-      its own entry; if Windows has it at
-      0 or muted, the foot of the window says so and where to change it. Stellody only reads that
-      setting and never changes it; on macOS and Linux nothing is asked.</p>
+      <p>If Stellody's slider in the Windows Volume mixer is at 0 or muted, nothing plays though the
+      visualiser moves. Stellody checks that entry when a song starts, resumes or changes device and
+      says where to change it; it never changes it. macOS and Linux are not asked.</p>
     </div>
   </div>
 </section>
@@ -140,27 +126,24 @@
     <div class="features-grid pairs" style="margin-top:2rem;">
       <div class="feat">
         <h3>Choose where the music plays</h3>
-        <p>A button on the bottom strip (also Output device on the Sound menu) lists System default
-        then every device your computer can play through, two of one name numbered apart. Choose one and
-        the song moves there; a paused song stays paused. The choice is remembered; the list keeps up
-        as devices come and go.</p>
+        <p>A bottom strip button (or Output device on the Sound menu) lists System default and every
+        device, same-named ones numbered apart. The song moves to your choice, paused or not. The choice
+        is remembered; the list follows devices coming and going.</p>
       </div>
       <div class="feat">
         <h3>Headphones that leave</h3>
-        <p>Chosen headphones that disconnect pause the music; press play and it continues through the
-        system default. Reconnect them and the music moves back by itself. A device that will not open
-        leaves the music on the system default, with the reason shown. Tried on Windows, macOS and Linux
-        with every listed device.</p>
+        <p>Chosen headphones that disconnect pause the music; play continues on the system default and
+        reconnecting moves it back. A device that will not open leaves the music on the default with the
+        reason shown. Tried on Windows, macOS and Linux.</p>
       </div>
       <div class="feat">
         <h3>Headphones on, music follows</h3>
-        <p>With System default chosen, headphones that become the system output take the song with
-        them.</p>
+        <p>With System default chosen, headphones that become the system output take the song.</p>
       </div>
       <div class="feat">
         <h3>Switched off means paused</h3>
-        <p>Headphones switched off pause the music rather than switching to the speakers, with the
-        reason shown; press play to carry on through the new output from where you were.</p>
+        <p>Headphones switched off pause rather than switch to the speakers; play resumes on the new
+        output from where you were.</p>
       </div>
     </div>
   </section>
@@ -172,67 +155,56 @@
   <div class="features-grid" style="margin-top:2rem;">
     <div class="feat">
       <h3>Ten sliders, from deep bass to high treble</h3>
-      <p>Open it from its button at the right of the bottom strip or from the Sound menu, then hear the
-      change as you move each slider. A lift is given room rather than clipped: the whole curve is
-      lowered by its largest lift, which keeps a boost from clipping on ordinary material, though not on
-      every waveform.</p>
-      <p>So music plays quieter with a lift on; a curve that only cuts keeps its level. A separate on
-      and off switch compares it with the untouched sound without losing your settings.</p>
+      <p>Open it from the bottom strip or the Sound menu; each slider is heard as it moves. The curve
+      is lowered by its largest lift, which keeps a boost from clipping on ordinary material (not every
+      waveform); music plays quieter with a lift on. An on and off switch compares it with the untouched sound.</p>
     </div>
     <div class="feat">
       <h3>Switched off means genuinely untouched</h3>
-      <p>Many players process your music even with everything at zero. Turned off, Stellody's equalizer
-      hands each block back untouched rather than multiplying it by one; the volume at full does the
-      same.</p>
-      <p>By default the result then passes through your system's mixer, which converts it, so it is not
-      bit perfect. Exclusive output, beside it, bypasses the mixer.</p>
+      <p>Turned off, the equalizer hands each block back untouched rather than multiplying it by one;
+      full volume does the same. Your system's mixer still converts it, so it is not bit perfect
+      unless exclusive output bypasses the mixer.</p>
     </div>
     <div class="feat">
       <h3>Exclusive output, exactly as the file holds it</h3>
-      <p>One press on the bottom strip asks the sound device for the music with the system mixer out of
-      the way, the only way to be bit perfect. The song reopens where it was; a paused song stays
-      paused. A line beside the time says what the device took: the mode, the rate, the depth and "bit
-      perfect" where true. That also needs the volume at 100%, mute off and no equalizer curve (an
-      equalizer on with every slider at zero applies none).</p>
+      <p>One press takes the system mixer out of the way, the only way to be bit perfect; the song
+      reopens where it was, paused or not. Bit perfect also needs 100% volume, mute off and no
+      equalizer curve (an equalizer on with every slider at zero applies none).</p>
     </div>
     <div class="feat">
       <h3>Offered only where it can hold</h3>
-      <p>Exclusive output is offered only for a song the device can take untouched: not a lossy song
-      such as an MP3, nor one at a rate the device does not take, so a Bluetooth headphone taking 48 kHz
-      alone cannot have a 44.1 kHz CD rip that way. The switch then shows the reason and the rates the
-      device does take; your choice stands for the next song that can have it. With no song selected
-      the device is judged against your library.</p>
+      <p>Only for a song the device takes untouched: not a lossy MP3, nor a rate the device lacks, so
+      Bluetooth headphones taking 48 kHz alone cannot play a 44.1 kHz CD rip that way. The switch shows
+      the reason and the rates the device takes; your choice waits for the next song that qualifies.
+      With no song selected the device is judged against your library.</p>
     </div>
     <div class="feat">
       <h3>Each platform its own way</h3>
-      <p>A new output device is asked afresh. One that refuses (because another application holds it,
-      say) returns the switch to shared with the reason shown. On Windows the device is handed over
-      outright; on macOS it runs at the song's own rate and refuses to convert, though other
-      applications are still mixed in. Linux does not offer it.</p>
+      <p>A device that refuses (held by another application, say) returns to shared with the reason
+      shown. Windows hands the device over outright; macOS runs it at the song's
+      rate and refuses to convert, though other applications still mix in. Linux does not offer it.</p>
     </div>
     <div class="feat">
       <h3>A visualiser in ten styles</h3>
-      <p>The visualiser in the middle of the bottom strip measures twenty bands, two to each of the ten
-      sliders, so you can see which control owns the sound you hear. A button just after the two view
-      buttons lifts a list of ten styles, also Visualiser style on the View menu: Bars, Meter, Wave,
-      Flame, Mirror, Rainbow, Sunburst, Dot matrix, Scope and Bubbles.</p>
-      <p>A new install starts on Dot matrix; an update keeps your choice.</p>
+      <p>Twenty bands, two to each of the ten sliders, show which control owns the sound you hear.
+      Choose a style from the button after the view buttons or Visualiser style on the View menu: Bars,
+      Meter, Wave, Flame, Mirror, Rainbow, Sunburst, Dot matrix, Scope and Bubbles. A new install starts
+      on Dot matrix.</p>
     </div>
     <div class="feat">
       <h3>Every style measures the same</h3>
-      <p>Every style draws the same twenty bands, so a style changes how the music looks, never what is
-      measured. Turning the volume down does not shrink it, since it shows the music rather than the
-      volume; it measures after the equalizer, so with a lift on it mostly reads lower.</p>
+      <p>A style changes how the music looks, never what is measured. Volume does not shrink it; it
+      measures after the equalizer, so with a lift on it mostly reads lower.</p>
     </div>
     <div class="feat">
       <h3>It cannot change what you hear</h3>
-      <p>The visualiser watches the sound after it has gone to your speakers, so it cannot alter it. It
-      needs no switch and stops when the music does.</p>
+      <p>It watches the sound after it has left for your speakers, needs no switch and stops when the
+      music does.</p>
     </div>
     <div class="feat">
       <h3>The line beside the time</h3>
-      <p>The mode, rate and depth the device took are said as you play, updating as you move the
-      volume, the mute or the sliders, so "bit perfect" is shown only while it is true.</p>
+      <p>Shows the mode, rate and depth the device took, updating with volume, mute and sliders, so
+      "bit perfect" appears only while true.</p>
     </div>
   </div>
 </section>
@@ -244,25 +216,22 @@
     <div class="features-grid" style="margin-top:2rem;">
       <div class="feat">
         <h3>The same sound</h3>
-        <p>A station plays through the same equalizer, volume, mute, visualiser and output device as
-        your library. Switching mode stops the other mode's sound, since one chain plays one thing.</p>
+        <p>Same equalizer, volume, mute, visualiser and output device. Switching mode stops the other
+        mode's sound.</p>
       </div>
       <div class="feat">
         <h3>Play and Stop</h3>
-        <p>A broadcast is live, so there is no pause: while a station plays the button shows Play,
-        locked out. Play always joins a broadcast as it is now. Previous, next, shuffle and repeat stand
-        aside until you go back to your music.</p>
+        <p>A broadcast is live, so there is no pause. Play joins it as it is now, then stays locked out
+        while it plays. Previous, next, shuffle and repeat stand aside.</p>
       </div>
       <div class="feat">
         <h3>No shape to draw</h3>
-        <p>A station has no length and no end, so in Radio mode the waveform along the bottom lies flat
-        and the time beside it counts how long you have listened; no play count is shown. Back in
-        Player mode the library's return at once.</p>
+        <p>The waveform lies flat and the time counts how long you have listened; no play count is shown.
+        Back in Player mode both return at once.</p>
       </div>
       <div class="feat">
         <h3>Shared, never exclusive</h3>
-        <p>A station always plays through the system mixer; it arrives already compressed, so there is
-        nothing to keep bit perfect and exclusive output stands aside.</p>
+        <p>A station arrives already compressed, so it always plays through the system mixer.</p>
       </div>
     </div>
     <p style="text-align:center;margin-top:2rem;">

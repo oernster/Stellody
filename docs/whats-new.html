@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=c18eff5b9f">
+  <link rel="stylesheet" href="styles.css?v=3d1fb974e9">
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
 <script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -61,15 +61,11 @@
   <div class="section-label">Changelog</div>
   <h2 class="section-title">What's new.</h2>
   <p style="max-width:70ch;">
-    The newest release stays steady when the sound output is unplugged and plugged back in; it also
-    says when the library's filter is hiding what a search found. The one before
-    it let the station playing fill the window, found logos for far more stations and counted the
-    time you have listened. Before that came Stellody's second mode: internet
-    radio from around the world, chosen by country flag, with favourites, recent plays and a filter,
-    played through the same sound chain as your own music. The releases before those turned on discovery (finding the records you are missing by
-    year, by compilation series and by DJ mix), then added a backup of everything Stellody knows, a
-    choice of output device, exclusive output for bit perfect playback and a download less than half
-    its old size.
+    Newest first. The latest releases brought Radio mode (internet radio chosen by country flag,
+    through the same sound chain as your music), let the station playing fill the window and kept it
+    steady when the sound output comes and goes. Earlier ones added discovery of the records you are
+    missing, a library backup, a choice of output device, exclusive output and a download less than
+    half its old size.
   </p>
 
   <div class="changelog-grid">
@@ -78,11 +74,11 @@
       <div class="ver-tag">v<!--VERSION-->2.2.0<!--/VERSION--></div>
       <h3>Steady when the sound output comes and goes</h3>
       <ul>
-        <li>Unplugging the USB sound device while a station played, plugging it back in and then choosing a station could close Stellody outright. Every change to the sound stream now waits its turn, so the device list is never taken again while a stream is still being closed</li>
-        <li>A station whose sound output goes away stops by itself and stays on screen with Play offered; one press connects it again wherever the sound now goes, with no Stop and no trip to the flags first</li>
-        <li>Whether the device takes exclusive output is asked when the output moves, a device comes or goes, an output is chosen or a different song loads, rather than four times a second</li>
-        <li>The art size button is disabled while one station fills Radio mode's window, where there is nothing to size</li>
-        <li>A filter left on could hide an album from every search (an untagged album has no genre or year). Now, when what you type matches albums the filter is hiding, the status line says how many and the Filter button pulses an amber ring; Return pulses it again</li>
+        <li>Unplugging the USB sound device during a station, plugging it back then choosing a station could close Stellody; stream changes now wait their turn, so the device list is never taken while a stream closes</li>
+        <li>A station whose sound output goes stops and stays on screen with Play offered; one press reconnects it wherever the sound now goes</li>
+        <li>Exclusive output support is asked only when the output moves, a device comes or goes, an output is chosen or a new song loads, not four times a second</li>
+        <li>The art size button is disabled while a station fills Radio mode's window</li>
+        <li>When a search matches albums a filter is hiding (an untagged album has no genre or year), the status line gives the count and Filter pulses an amber ring, again on Return</li>
       </ul>
     </div>
 
@@ -90,12 +86,12 @@
       <div class="ver-tag">v2.1.0</div>
       <h3>The station playing fills the window</h3>
       <ul>
-        <li>While a station plays, its logo fills Radio mode's window with its name, what it says is playing, its country and language, its genres and its codec and bitrate; its homepage is a link that opens in your browser</li>
-        <li>The globe still shows the flags; click the station's name at the foot or choose View &gt; Go to playing station (Ctrl+J) to come back. Stop returns you to what you were looking at</li>
-        <li>Logos for far more stations: where the directory has none worth showing, Stellody looks on the station's own homepage, its icons first</li>
-        <li>The bar along the foot counts how long you have listened, since a broadcast has no length; it no longer draws a waveform with a marker creeping towards its end</li>
-        <li>While a station plays the play button stays Play, locked out, rather than becoming a Pause that could not be pressed</li>
-        <li>A station clicked in the grid or the sidebar keeps its green ring after the pointer leaves, so it is plain which one Play at the top starts</li>
+        <li>A playing station fills Radio mode's window: logo, name, what it says is playing, country, language, genres, codec, bitrate and a homepage link</li>
+        <li>The globe still shows the flags; the name at the foot or View &gt; Go to playing station (Ctrl+J) comes back; Stop returns to the previous view</li>
+        <li>Logos for far more stations: where the directory has none worth showing, Stellody looks on the station's homepage, icons first</li>
+        <li>The bar along the foot counts time listened instead of drawing a waveform, since a broadcast has no length</li>
+        <li>While a station plays the button stays Play, locked out, not a Pause that could not be pressed</li>
+        <li>A clicked station keeps its green ring, so it is plain which one Play starts</li>
       </ul>
     </div>
 
@@ -103,15 +99,15 @@
       <div class="ver-tag">v2.0.0</div>
       <h3>Radio mode: the world's radio beside your music</h3>
       <ul>
-        <li>A new button at the top left turns Stellody into a radio. Its stations come from Radio Browser, a free public directory; there is nothing to subscribe to or sign in to</li>
-        <li>Choose one of seventeen countries by its flag (or every country at once); its stations arrive a hundred at a time, the most popular first, each with its logo or else its initials</li>
-        <li>Favourites sit in a sidebar: add one from a right click or by dragging, put them in your own order and rename them. The fifty stations you played most recently sit beneath</li>
-        <li>Add a station of your own by its stream address; export or import your favourites as an M3U playlist. A station that keeps failing to start is drawn faint, never hidden</li>
-        <li>Filter narrows the stations by language, genre, codec and lowest bitrate until you clear it or close Stellody</li>
+        <li>A new button at the top left turns Stellody into a radio, with stations from Radio Browser, a free public directory: no subscription, no sign in</li>
+        <li>Choose one of seventeen countries by flag (or every country); stations arrive a hundred at a time, most popular first, with logo or initials</li>
+        <li>A favourites sidebar: add by right click or dragging, reorder and rename. The fifty most recent stations sit beneath</li>
+        <li>Add a station by its stream address; export or import favourites as M3U. A station that keeps failing to start is drawn faint, never hidden</li>
+        <li>Filter narrows stations by language, genre, codec and lowest bitrate until cleared or Stellody closes</li>
         <li>Stations play through the same equalizer, volume, visualiser and output device as your music. Play joins a broadcast live; a dropped stream reconnects by itself</li>
-        <li>One press takes you back to your library exactly as you left it. Stellody always opens in Player mode; a discovery search still running is stopped first only if you say so</li>
-        <li>Choose music folder has moved to the strip along the foot, beside Donate: it is used about once, so the top left now belongs to the button that switches modes</li>
-        <li>Playing a station adds one to its public count of plays in the directory; nothing about you is sent</li>
+        <li>One press returns your library as you left it. Stellody always opens in Player mode; a running discovery search is stopped only if you say so</li>
+        <li>Choose music folder moved to the foot, beside Donate, freeing the top left for the mode button</li>
+        <li>Playing a station adds one to its public play count in the directory; nothing about you is sent</li>
       </ul>
     </div>
 
@@ -119,9 +115,9 @@
       <div class="ver-tag">v1.20.0</div>
       <h3>A much smaller download</h3>
       <ul>
-        <li>On Windows the setup program is now about 107 MB rather than about 247 MB; Stellody itself takes about 56 MB instead of about 123 MB. The macOS and Linux builds shrink the same way</li>
-        <li>Nothing you can see or use has changed. The buttons were shipped as pictures about 1,250 pixels across; they now ship at the most pixels a button can fill at Windows' highest display scaling, so they look the same everywhere</li>
-        <li>The setup program no longer carries a second copy of every picture it never shows. Parts of the underlying libraries Stellody never loads are left out, such as readers for picture formats it never opens</li>
+        <li>Windows setup program: about 107 MB, was about 247 MB; Stellody itself about 56 MB, was about 123 MB. The macOS and Linux builds shrink alike</li>
+        <li>Nothing visible changed: buttons, once pictures about 1,250 pixels across, now ship at the most pixels a button can fill at Windows' highest display scaling</li>
+        <li>The setup program drops a second copy of every picture it never shows, plus library parts Stellody never loads, such as readers for picture formats it never opens</li>
       </ul>
     </div>
 
@@ -129,9 +125,9 @@
       <div class="ver-tag">v1.19.0</div>
       <h3>Stellody says when Windows is keeping it silent</h3>
       <ul>
-        <li>Windows keeps its own volume for every program on every output device. If Stellody's entry in the Volume mixer is at 0 or muted, nothing can be heard while the track counts on and the visualiser moves</li>
-        <li>On Windows Stellody now checks that entry whenever music starts, resumes or moves to another output device. If it is held at 0 or muted, the status line says so and where to change it</li>
-        <li>Stellody only reads the setting; it never changes it, since it is yours to set. Nothing is asked on macOS or Linux</li>
+        <li>Windows keeps a volume per program per device; at 0 or muted in the Volume mixer, Stellody is silent while the track counts on and the visualiser moves</li>
+        <li>Stellody checks it whenever music starts, resumes or changes device; if at 0 or muted, the status line says so and where to change it</li>
+        <li>Stellody only reads the setting, never changes it. Nothing is asked on macOS or Linux</li>
       </ul>
     </div>
 
@@ -139,9 +135,9 @@
       <div class="ver-tag">v1.18.0</div>
       <h3>Cover art pictures appear again</h3>
       <ul>
-        <li>Choosing cover art offered a grid of tiles that never filled in: the Cover Art Archive lists its pictures at plain http addresses, which Stellody refuses to open. Those addresses are now fetched over https, so the thumbnails draw and a picked picture is kept</li>
-        <li>MusicBrainz and the archive sometimes answer slowly or fail a request in passing. Stellody now waits longer and asks again, so a search usually answers on a second or third try. Quitting during a search can take a few seconds longer as a result</li>
-        <li>A search that could not be made at all now says so and to try again in a moment, rather than claiming the album has no art</li>
+        <li>The cover art grid fills in again: the Cover Art Archive's plain http addresses, which Stellody refuses, are fetched over https, so a picked picture is kept</li>
+        <li>Slow or failed MusicBrainz and archive answers are retried after a longer wait, usually answering on a second or third try; quitting mid search can take a few seconds longer</li>
+        <li>A search that could not be made says to try again in a moment, rather than claiming the album has no art</li>
       </ul>
     </div>
 
@@ -149,7 +145,7 @@
       <div class="ver-tag">v1.17.1</div>
       <h3>Go to playing album works at every cover size</h3>
       <ul>
-        <li>Changing the size of the covers could move the open album's sleeve out of view, after which Go to playing album (Ctrl+J) did nothing. It now scrolls back to the playing album at any size</li>
+        <li>Resizing the covers could move the open album out of view, leaving Go to playing album (Ctrl+J) doing nothing; it now works at any size</li>
       </ul>
     </div>
 
@@ -157,11 +153,11 @@
       <div class="ver-tag">v1.17.0</div>
       <h3>Long titles read whole; back to the playing album in one click</h3>
       <ul>
-        <li>A title or artist cut short on its tile in the wall of covers now shows in full when you rest the pointer on it</li>
-        <li>Click the playing track's name at the foot of the window, press Ctrl+J or choose View &gt; Go to playing album: the album opens with the playing track picked out. Where a search or the genre filter hides it, the foot says so</li>
-        <li>The Taste profiles list now sits flush with the right edge of its dialog rather than hanging part way across it</li>
-        <li>A discovery search run from a console no longer prints a socket warning while it rests between passes; nothing was ever lost</li>
-        <li>The notes beside 7digital and Boomkat in the shops list now say what each shop sells. A note you edited yourself keeps your wording</li>
+        <li>A title or artist cut short on its cover tile shows in full when you rest the pointer on it</li>
+        <li>The playing track's name at the foot, Ctrl+J or View &gt; Go to playing album opens its album with the track picked out; the foot says when a search or the genre filter hides it</li>
+        <li>The Taste profiles list sits flush with its dialog's right edge</li>
+        <li>A discovery search run from a console no longer prints a harmless socket warning between passes</li>
+        <li>The 7digital and Boomkat notes in the shops list say what each sells; a note you edited keeps your wording</li>
       </ul>
     </div>
 
@@ -169,9 +165,9 @@
       <div class="ver-tag">v1.16.0</div>
       <h3>Both genre filters take years</h3>
       <ul>
-        <li>The library's Filter by genre and the filter on a discovery answer now carry the same Released from and to fields as Discover. Years alone are enough to filter by; an album with no year is left out while years are set</li>
-        <li>Similar artists in an answer carry no year, so the years leave them alone</li>
-        <li>Choosing a taste profile in either filter now puts its years back along with its genres; saving offers the genres and the years together</li>
+        <li>Filter by genre and the discovery answer's filter gain Discover's Released from and to fields; years alone can filter, leaving out albums with no year</li>
+        <li>Similar artists carry no year, so years leave them alone</li>
+        <li>A taste profile chosen in either filter restores its years with its genres; saving offers both</li>
       </ul>
     </div>
 
@@ -179,7 +175,7 @@
       <div class="ver-tag">v1.15.0</div>
       <h3>Both genre filters offer to save a taste profile</h3>
       <ul>
-        <li>A taste profile could only be saved from Discover. Pressing Show or Filter with genres ticked that no profile holds now offers to keep them under a name in both genre filters too</li>
+        <li>Like Discover, both genre filters offer on Show or Filter to save ticked genres no profile holds as a named taste profile</li>
         <li>Not now carries on filtering with nothing saved</li>
       </ul>
     </div>
@@ -188,8 +184,8 @@
       <div class="ver-tag">v1.14.1</div>
       <h3>The Guide matches the screens again</h3>
       <ul>
-        <li>The Guide described parts of the previous release wrongly: what choosing a taste profile puts back, where Filter stands and where Cancel stands. Each now reads as the screen does</li>
-        <li>It now also covers the taste profiles in both genre filters, the way out on the left of each dialog and the visualiser styles under View</li>
+        <li>The Guide now matches the screens on what a taste profile puts back and where Filter and Cancel stand</li>
+        <li>It also covers taste profiles in both genre filters, the way out on the left of each dialog and the visualiser styles under View</li>
       </ul>
     </div>
 
@@ -197,13 +193,13 @@
       <div class="ver-tag">v1.14.0</div>
       <h3>Library backups, taste profiles and ten visualiser styles</h3>
       <ul>
-        <li>File &gt; Back up library writes one zip holding your ratings, play counts, corrections, stated tags, settings, taste profiles, the last discovery answer and your shop list. The music itself is yours to copy</li>
-        <li>Restore from backup checks the zip first, backs up the library as it is now, then restarts Stellody to put the restored one in place. Should that go wrong part way, the library you had is put back. A backup from this version on will still restore after Stellody changes how it stores things</li>
-        <li>Pressing Find on a new selection in Discover offers to keep its genres, Include boxes and years as a named taste profile. The Taste profiles button puts any of them back; the same list appears in both genre filters</li>
-        <li>Close or Cancel now stands alone on the left of Discover, the results, both genre filters and the shops windows</li>
-        <li>The visualiser draws in ten named styles, chosen from its own button or from View &gt; Visualiser style</li>
-        <li>Discover now opens at once on its first press; a run's estimate of the time left counts only the artists it actually has to ask about</li>
-        <li>On Windows, opening a dialog could leave File, Edit and View unable to be clicked for the rest of the session. That no longer happens</li>
+        <li>File &gt; Back up library zips your ratings, play counts, corrections, stated tags, settings, taste profiles, last discovery answer and shop list; the music is yours to copy</li>
+        <li>Restore from backup checks the zip, backs up the current library then restarts with the restored one, putting yours back if that fails part way; backups from this version on survive storage changes</li>
+        <li>Find on a new Discover selection offers to save its genres, Include boxes and years as a named taste profile; the Taste profiles button, also in both genre filters, puts any back</li>
+        <li>Close or Cancel stands alone on the left of Discover, the results, both genre filters and the shops windows</li>
+        <li>Ten named visualiser styles, from its own button or View &gt; Visualiser style</li>
+        <li>Discover opens at once on first press; the time left counts only artists it must ask about</li>
+        <li>On Windows a dialog could leave File, Edit and View unclickable for the session; no longer</li>
       </ul>
     </div>
 
@@ -211,9 +207,9 @@
       <div class="ver-tag">v1.13.3</div>
       <h3>Compilations sort together and read in order</h3>
       <ul>
-        <li>Albums tagged "Various" or "VA" are now shown and sorted as Various Artists beside the rest; the files themselves are left exactly as they are</li>
-        <li>Compilations are ordered by title, so the volumes of a series sit together. Each artist's own albums still run from first to latest</li>
-        <li>Numbers in an album title count as numbers, so #2 comes before #10</li>
+        <li>Albums tagged "Various" or "VA" show and sort as Various Artists; the files are untouched</li>
+        <li>Compilations sort by title, so a series' volumes sit together; each artist's own albums still run first to latest</li>
+        <li>Numbers in album titles sort as numbers: #2 before #10</li>
       </ul>
     </div>
 
@@ -221,8 +217,8 @@
       <div class="ver-tag">v1.13.2</div>
       <h3>A proper button for the artists discovery could not answer for</h3>
       <ul>
-        <li>The count of artists a discovery run could not answer for used to sit in a plain text button in the status bar. It is now a picture button beside Discover, with the count in a red badge; pressing it lists those artists under what went wrong. File &gt; Show unanswered artists offers the same list</li>
-        <li>On a machine where Stellody cannot work out your home folder, its activity log now gives up quietly instead of stopping the application</li>
+        <li>Artists discovery could not answer for move from a status bar text button to a picture button beside Discover with a red count badge, listed by what went wrong; also File &gt; Show unanswered artists</li>
+        <li>Where Stellody cannot find your home folder, its activity log gives up quietly instead of stopping the application</li>
       </ul>
     </div>
 
@@ -230,8 +226,8 @@
       <div class="ver-tag">v1.13.1</div>
       <h3>Ticking an album further down the results</h3>
       <ul>
-        <li>With the discovery results scrolled down, the first click on an album's box could throw the list back towards the top. It now ticks the box you clicked and the list stays where it was</li>
-        <li>The Guide and the site now say what Back really does: it goes to the start of the song (then to the one before) and waits there until you press play</li>
+        <li>In scrolled discovery results, the first click on an album's box ticks it instead of throwing the list towards the top</li>
+        <li>The Guide and site now say what Back does: it goes to the start of the song (then the one before) and waits for play</li>
       </ul>
     </div>
 
@@ -239,14 +235,14 @@
       <div class="ver-tag">v1.13.0</div>
       <h3>Mono plays; honest claims; nothing lost when something fails</h3>
       <ul>
-        <li>A mono file used to play silence; it now plays on both speakers. A file with more channels than the output can carry is refused with both channel counts named</li>
-        <li>Floating-point WAV and AIFF files now play in exclusive mode on Windows. They are no longer called bit perfect, since converting them for the device is not bit exact</li>
-        <li>Two songs join without a gap only when they share their depth and kind of sample, so a lossy song after a lossless one no longer inherits its bit perfect report</li>
-        <li>Switching off the chosen output just as a song ends now pauses the music rather than carrying the next song to the speakers</li>
-        <li>A database that will not open is set aside with its write-ahead log kept beside it, so your latest ratings are not lost from it; the message gives its full path</li>
-        <li>A folder Stellody cannot read is no longer reported as gone. A cue sheet or cover added to a folder later is noticed by a rescan; a rating that cannot be saved says so</li>
-        <li>Discovery, the cover search and the update check refuse a redirect to any other server and anything but a secure connection</li>
-        <li>A cue sheet saved as UTF-16 is read; a folder name ending in a disc marker such as SACD 2 no longer loses its last letters</li>
+        <li>A mono file plays on both speakers instead of silence; one with more channels than the output carries is refused, both counts named</li>
+        <li>Floating-point WAV and AIFF play in exclusive mode on Windows, no longer called bit perfect since converting them for the device is not bit exact</li>
+        <li>Songs join gaplessly only when they share depth and sample kind, so a lossy song after a lossless one no longer inherits its bit perfect report</li>
+        <li>Switching off the chosen output as a song ends pauses the music rather than sending the next song to the speakers</li>
+        <li>A database that will not open is set aside with its write-ahead log, keeping your latest ratings; the message gives its full path</li>
+        <li>An unreadable folder is no longer reported as gone; a rescan notices a cue sheet or cover added later; a rating that cannot be saved says so</li>
+        <li>Discovery, the cover search and the update check refuse redirects to other servers and anything but a secure connection</li>
+        <li>UTF-16 cue sheets are read; a folder name ending in a disc marker such as SACD 2 keeps its last letters</li>
       </ul>
     </div>
 
@@ -254,12 +250,12 @@
       <div class="ver-tag">v1.12.0</div>
       <h3>DJ mixes and the series behind them</h3>
       <ul>
-        <li>An artist's own list in the discovery results now offers their DJ mixes. A plain compilation or a greatest hits package is still left out</li>
-        <li>A compilation filed under its DJ, such as a Global Underground or fabric volume, now leads to the other volumes of its series</li>
-        <li>Include compilations is now three boxes, each remembered: Artists on compilations, Other volumes of series and DJ mixes</li>
-        <li>A Checking series bar sits between the other two. Filter the answer gains a Show row for Albums, DJ mixes, Series and Similar artists</li>
-        <li>Bit perfect is now claimed only with exclusive output at the file's own rate and depth, the volume at full, nothing muted and no equalizer curve applied</li>
-        <li>Select all no longer holds the Discover dialog still for several seconds</li>
+        <li>An artist's discovery list now offers their DJ mixes; plain compilations and greatest hits packages are still left out</li>
+        <li>A compilation filed under its DJ, such as a Global Underground or fabric volume, leads to the other volumes of its series</li>
+        <li>Include compilations becomes three remembered boxes: Artists on compilations, Other volumes of series and DJ mixes</li>
+        <li>A Checking series bar sits between the other two; Filter the answer gains a Show row for Albums, DJ mixes, Series and Similar artists</li>
+        <li>Bit perfect is claimed only with exclusive output at the file's own rate and depth, full volume, nothing muted and no equalizer curve</li>
+        <li>Select all no longer freezes the Discover dialog for several seconds</li>
       </ul>
     </div>
 
@@ -267,13 +263,13 @@
       <div class="ver-tag">v1.11.0</div>
       <h3>The other volumes of the compilations you hold</h3>
       <ul>
-        <li>With Include compilations ticked, discovery offers the volumes of a compilation series you do not hold yet. It finds them from MusicBrainz's own series and from titles that differ only by the volume number; albums you already hold are never offered back</li>
-        <li>An artist that turned up nothing is no longer shown as an empty heading</li>
-        <li>A genre filter now names the genres it is set to. A similar artist with no genre of its own is judged by the genres on your own albums by the artist it was suggested for</li>
-        <li>A genre now counts for an artist only with at least half the votes of their leading genre, so a single stray tag no longer puts an artist under a genre they hardly play</li>
-        <li>Electronic is split into Dance, Electronic, House and Techno &amp; Electro; Pop gains eight styles, making 57 genres in 21 categories. Many more of MusicBrainz's genre names are recognised</li>
-        <li>Every genre category folds away behind an arrow, with the boxes in three columns, so the list fits a laptop screen</li>
-        <li>The first run after updating asks MusicBrainz again what each similar artist plays; on a large answer that is roughly twenty minutes</li>
+        <li>With Include compilations ticked, discovery offers series volumes you lack, from MusicBrainz's series and titles differing only by volume number; never albums you hold</li>
+        <li>An artist that turned up nothing no longer shows as an empty heading</li>
+        <li>A genre filter names its genres; a similar artist with no genre is judged by your albums by the artist it was suggested for</li>
+        <li>A genre counts for an artist only with at least half the votes of their leading genre, so one stray tag no longer misfiles them</li>
+        <li>Electronic splits into Dance, Electronic, House and Techno &amp; Electro; Pop gains eight styles, making 57 genres in 21 categories; many more MusicBrainz genre names are recognised</li>
+        <li>Each genre category folds behind an arrow, boxes in three columns, so the list fits a laptop screen</li>
+        <li>The first run after updating asks MusicBrainz again what each similar artist plays: roughly twenty minutes on a large answer</li>
       </ul>
     </div>
 
@@ -281,7 +277,7 @@
       <div class="ver-tag">v1.10.1</div>
       <h3>A new donation page</h3>
       <ul>
-        <li>The Donate button now opens a new PayPal page that suggests £5 and lets you give any amount you choose. Nothing else has changed</li>
+        <li>Donate opens a new PayPal page that suggests £5 but takes any amount; nothing else changed</li>
       </ul>
     </div>
 
@@ -289,11 +285,11 @@
       <div class="ver-tag">v1.10.0</div>
       <h3>Artists who share their name are looked up</h3>
       <ul>
-        <li>Discovery used to skip any artist whose name MusicBrainz knows under more than one person, Anyma and Bonobo among them. Stellody now works out which one you mean from who is credited on the albums and tracks you hold; it never picks one on a guess</li>
-        <li>Names are matched with accents and typographic dashes set aside, so a tag typed on an ordinary keyboard finds Hernán Cattáneo</li>
+        <li>Discovery no longer skips names MusicBrainz holds for several people, such as Anyma and Bonobo; Stellody picks yours from the credits on what you hold, never by guess</li>
+        <li>Names match with accents and typographic dashes set aside, so a tag typed on an ordinary keyboard finds Hernán Cattáneo</li>
         <li>A name nobody is found under is asked about by the artists inside it, so a credit naming three DJs reaches all three</li>
-        <li>Electro house and ambient techno now count as House and Techno</li>
-        <li>The first discovery run after updating takes a few minutes longer while your artists are matched again</li>
+        <li>Electro house and ambient techno count as House and Techno</li>
+        <li>The first discovery run after updating takes a few minutes longer while artists are matched again</li>
       </ul>
     </div>
 
@@ -301,10 +297,10 @@
       <div class="ver-tag">v1.9.0</div>
       <h3>Discover music from the years you choose</h3>
       <ul>
-        <li>Discover has two optional fields, Released from and to. The years decide what is offered, never what is learned from: every album you hold still counts towards what the run understands about your taste</li>
-        <li>An album's year is the year it first came out; one whose year the catalogue does not state is left out while years are set. Suggested artists are offered only if they released something inside the years</li>
-        <li>Every album in the results now shows the year it first came out beside its title</li>
-        <li>An artist spelled with different capitals or spacing across your tags is now one artist, so an album you own under one spelling is no longer offered back under the other</li>
+        <li>Discover gains optional Released from and to fields. Years decide what is offered, never what is learned: every album you hold still informs your taste</li>
+        <li>An album's year is its first release; one with no stated year is left out while years are set; suggested artists must have released within them</li>
+        <li>Every album in the results shows its first release year beside its title</li>
+        <li>An artist spelled with different capitals or spacing across your tags is one artist, so an album you own is not offered back under the other spelling</li>
       </ul>
     </div>
 
@@ -312,7 +308,7 @@
       <div class="ver-tag">v1.8.4</div>
       <h3>Closing the shops clears the ticks</h3>
       <ul>
-        <li>Closing the shops window now clears every tick in the discovery results, including ticks under a rolled-up artist or hidden by a filter, so none of them goes to a shop by mistake next time</li>
+        <li>Closing the shops window clears every discovery tick, even under a rolled-up artist or a filter, so none reaches a shop by mistake</li>
       </ul>
     </div>
 
@@ -320,9 +316,9 @@
       <div class="ver-tag">v1.8.3</div>
       <h3>Find in shops opens only what is ticked now</h3>
       <ul>
-        <li>The shops dialog now follows the ticks as they change, so choosing a shop opens exactly the albums ticked at that moment. There is only ever one shops dialog</li>
-        <li>The controls for turning the discovery results a page at a time now sit in the middle of the window</li>
-        <li>For anybody running the tests: a plain pytest run now keeps every window off the screen</li>
+        <li>The shops dialog follows the ticks as they change, so a shop opens exactly the albums ticked then; there is only ever one shops dialog</li>
+        <li>The discovery results' page controls sit mid window</li>
+        <li>For anybody running the tests: a plain pytest run keeps every window off screen</li>
       </ul>
     </div>
 
@@ -330,7 +326,7 @@
       <div class="ver-tag">v1.8.2</div>
       <h3>The output device list closes on a second press</h3>
       <ul>
-        <li>Pressing the output device button a second time now closes its list and leaves it closed, rather than opening a fresh one a moment later</li>
+        <li>A second press on the output device button closes its list for good, rather than reopening it a moment later</li>
       </ul>
     </div>
 
@@ -338,7 +334,7 @@
       <div class="ver-tag">v1.8.1</div>
       <h3>No ring left behind after a popup</h3>
       <ul>
-        <li>A button could keep its green ring after a popup opened over it. Every button and field now redraws as the pointer leaves, so a ring stays only where the pointer or the keyboard actually is</li>
+        <li>A button could keep its green ring after a popup opened over it; every button and field now redraws as the pointer leaves</li>
       </ul>
     </div>
 
@@ -346,11 +342,11 @@
       <div class="ver-tag">v1.8.0</div>
       <h3>Choose where the music plays</h3>
       <ul>
-        <li>A new button on the bottom strip, also Sound &gt; Output device, lists System default and every device your system offers. Choosing one moves the song there at once; the choice is remembered</li>
-        <li>A chosen device that is missing is kept rather than forgotten: the music plays through the system default until it is back, pauses if it is disconnected mid-song and moves back by itself when it returns</li>
-        <li>While System default is your choice, headphones that connect and become the default take the song with them. A device going away still pauses the music</li>
+        <li>A new bottom strip button (also Sound &gt; Output device) lists System default and every device; a choice moves the song at once and is remembered</li>
+        <li>A missing chosen device is kept: music plays through the system default until it returns, pauses if it disconnects mid-song and moves back by itself</li>
+        <li>With System default chosen, headphones that connect and become the default take the song with them; a device going away still pauses the music</li>
         <li>Switching headphones off no longer skips a song</li>
-        <li>Every Stellody window now shows its tooltips whichever application is in front</li>
+        <li>Every Stellody window shows its tooltips whichever application is in front</li>
       </ul>
     </div>
 
@@ -358,12 +354,12 @@
       <div class="ver-tag">v1.7.0</div>
       <h3>Exclusive output</h3>
       <ul>
-        <li>A new switch on the bottom strip hands the sound device the music exactly as the file holds it, with the system mixer out of the way: WASAPI exclusive mode on Windows, the song's own rate through CoreAudio on macOS. Linux does not offer it</li>
-        <li>A new line beside the playing time says what the device took: the mode, the rate, the depth plus bit perfect where that is true</li>
+        <li>A new bottom strip switch hands the device the music exactly as the file holds it, past the system mixer: WASAPI exclusive mode on Windows, the song's own rate through CoreAudio on macOS; not on Linux</li>
+        <li>A line beside the playing time says what the device took: mode, rate, depth plus bit perfect where true</li>
         <li>The switch is offered only for a song the device can take untouched; otherwise it is shut off with the reason on it</li>
-        <li>Discovery requests no longer carry your computer's language. An artist with more than 100 albums is read to the end; two overlapping searches no longer throw away each other's answers</li>
-        <li>The playing song keeps its mark after a rescan. Play carries on from where it was paused under the sleeves; the lines between groups of buttons no longer vanish</li>
-        <li>A long album no longer crowds out the sleeves: they keep half the page and the listing scrolls</li>
+        <li>Discovery requests no longer carry your computer's language; an artist with more than 100 albums is read to the end; overlapping searches no longer discard each other's answers</li>
+        <li>The playing song keeps its mark after a rescan; Play resumes from a pause under the sleeves; lines between button groups no longer vanish</li>
+        <li>A long album leaves the sleeves half the page and scrolls its listing</li>
       </ul>
     </div>
 
@@ -371,7 +367,7 @@
       <div class="ver-tag">v1.6.1</div>
       <h3>A page of text is no longer outlined</h3>
       <ul>
-        <li>Tabbing onto a licence, About, the Guide or any other page of text no longer draws a green ring round the whole page. A long page can still be reached with Tab and read from the keyboard</li>
+        <li>Tabbing onto a licence, About, the Guide or any page of text no longer rings the whole page in green; a long page still reads from the keyboard</li>
       </ul>
     </div>
 
@@ -379,11 +375,11 @@
       <div class="ver-tag">v1.6.0</div>
       <h3>Discovery results that fit and work from the keyboard</h3>
       <ul>
-        <li>On a small high resolution display beside a wider monitor, the discovery results could open spread across every screen. Every dialog now opens at its own size inside the screen it opens on</li>
-        <li>Three columns of results now sit side by side on a 13 inch display</li>
-        <li>The results work from the keyboard: Up and Down move between rows, Right and Left open and close an artist, Enter or Space ticks and Tab moves between the lists and the buttons</li>
-        <li>A damaged shop list now goes straight back to the shops Stellody installs with</li>
-        <li>The Windows setup program now says that Stellody itself is dual licensed: its model under the GPL-3.0 and its user interface under the LGPL-3.0</li>
+        <li>Discovery results could spread across every screen from a small high resolution display beside a wider monitor; every dialog now opens at its own size inside its screen</li>
+        <li>Three columns of results fit side by side on a 13 inch display</li>
+        <li>Results work from the keyboard: Up and Down move rows, Right and Left open and close an artist, Enter or Space ticks; Tab moves between lists and buttons</li>
+        <li>A damaged shop list resets to the shops Stellody installs with</li>
+        <li>The Windows setup program states Stellody's dual licence: model under the GPL-3.0, user interface under the LGPL-3.0</li>
       </ul>
     </div>
 
@@ -391,11 +387,11 @@
       <div class="ver-tag">v1.5.0</div>
       <h3>Rate songs where you read them; every button on a menu</h3>
       <ul>
-        <li>Every song carries its rating in a column of its own beside its play count. Click a star to rate it, else press 1 to 5; 0 clears it</li>
+        <li>Each song's rating has its own column beside its play count: click a star or press 1 to 5; 0 clears it</li>
         <li>Volume, mute and the equalizer moved to the right end of the bottom strip, ahead of shuffle and repeat</li>
-        <li>New Edit and Control menus put everything a picture button does on the menu bar too, with a tick showing what is really on</li>
-        <li>A new application icon everywhere Stellody appears, plus new equalizer artwork</li>
-        <li>The play controls are centred on the window. Playback no longer breaks into static while the computer is busy, since about a fifth of a second of music is now kept queued</li>
+        <li>New Edit and Control menus repeat every picture button, ticked to show what is on</li>
+        <li>A new application icon everywhere, plus new equalizer artwork</li>
+        <li>The play controls are centred; about a fifth of a second of queued music stops static while the computer is busy</li>
       </ul>
     </div>
 
@@ -403,7 +399,7 @@
       <div class="ver-tag">v1.4.1</div>
       <h3>Play counts get a column of their own</h3>
       <ul>
-        <li>Play counts now stand in their own column, lined up at the right, rather than sharing one with the sample rate and bit depth</li>
+        <li>Play counts get their own right-aligned column, no longer shared with sample rate and bit depth</li>
       </ul>
     </div>
 
@@ -411,7 +407,7 @@
       <div class="ver-tag">v1.4.0</div>
       <h3>No more static with the equalizer on</h3>
       <ul>
-        <li>Raising an equalizer band could push a loud record into crackle. The equalizer now makes room for its own lift first, so a curve that lifts plays a little quieter without clipping; raise the volume to taste</li>
+        <li>A raised equalizer band could make a loud record crackle; the equalizer now leaves room for its lift, playing a little quieter without clipping; raise the volume to taste</li>
       </ul>
     </div>
 
@@ -419,8 +415,8 @@
       <div class="ver-tag">v1.3.0</div>
       <h3>Following your sound output; smaller covers</h3>
       <ul>
-        <li>Connecting headphones or switching the output in Windows now pauses the music and says why. Press play and it carries on through the new output</li>
-        <li>All three cover sizes are three quarters of what they were, so more of your collection fits on the screen</li>
+        <li>Connecting headphones or switching the output in Windows pauses the music and says why; play carries on through the new output</li>
+        <li>All three cover sizes shrink to three quarters, fitting more of your collection on screen</li>
       </ul>
     </div>
 
@@ -428,10 +424,10 @@
       <div class="ver-tag">v1.2.2</div>
       <h3>An album pane that fits; discovery fixes</h3>
       <ul>
-        <li>An open album takes the height its tracks need, growing only until a whole row of covers still shows above it</li>
-        <li>A value typed for one track of a cue sheet album now shows on that track</li>
-        <li>Quitting during a discovery run stops the run. A suggested artist the catalogue failed to describe is asked about again rather than remembered as playing nothing</li>
-        <li>Stopping a run and starting another straight away is safe; a cover search during a run keeps to MusicBrainz's pace</li>
+        <li>An open album takes the height its tracks need, while a whole row of covers still shows above it</li>
+        <li>A value typed for one track of a cue sheet album shows on that track</li>
+        <li>Quitting during a discovery run stops it; a suggested artist the catalogue failed to describe is asked again, not remembered as playing nothing</li>
+        <li>Starting a run straight after stopping one is safe; a cover search during a run keeps to MusicBrainz's pace</li>
       </ul>
     </div>
 
@@ -439,8 +435,8 @@
       <div class="ver-tag">v1.2.1</div>
       <h3>Stellody fits a 13 inch screen</h3>
       <ul>
-        <li>Everything is drawn at nine tenths of its old size, so the whole window fits a 13 inch 4K laptop at 300% scaling. Set the QT_SCALE_FACTOR environment variable to choose another size</li>
-        <li>The README and the home page now carry a donate button</li>
+        <li>Everything is drawn at nine tenths size, fitting a 13 inch 4K laptop at 300% scaling; the QT_SCALE_FACTOR environment variable sets another size</li>
+        <li>The README and home page carry a donate button</li>
       </ul>
     </div>
 
@@ -448,12 +444,12 @@
       <div class="ver-tag">v1.2.0</div>
       <h3>Discovery reaches further; edit the shop list</h3>
       <ul>
-        <li>A new box asks about the artists on your compilations, saying beforehand roughly how many minutes that adds</li>
-        <li>A long answer can be filtered by genre; Copy and Find in shops act only on the albums you can see</li>
-        <li>Add, edit, delete and reorder shops inside Stellody. Try opens a shop's search before you save it; one press puts the original shops back</li>
-        <li>The playing track is marked in the list and the open album; its title and artists sit along the foot of the window</li>
-        <li>Reset album takes back every correction accepted in one album in a single press</li>
-        <li>On Windows a fresh install opens maximised on the monitor the setup program was on</li>
+        <li>A new box asks about the artists on your compilations, first saying roughly how many minutes it adds</li>
+        <li>A long answer can be filtered by genre; Copy and Find in shops act only on visible albums</li>
+        <li>Add, edit, delete and reorder shops in Stellody; Try opens a shop's search before saving; one press restores the original shops</li>
+        <li>The playing track is marked in the list and open album, its title and artists along the foot</li>
+        <li>Reset album takes back every accepted correction in an album in one press</li>
+        <li>On Windows a fresh install opens maximised on the setup program's monitor</li>
       </ul>
     </div>
 
@@ -462,7 +458,7 @@
       <h3>The documents match the program</h3>
       <ul>
         <li>The scan report no longer blames an unplugged drive for missing albums; it names a folder renamed, moved or removed</li>
-        <li>Every document was checked against the code, correcting what the Linux download can read and how many parts of Stellody can reach the internet</li>
+        <li>Every document was checked against the code, correcting what the Linux download can read and how many parts of Stellody reach the internet</li>
       </ul>
     </div>
 
@@ -470,9 +466,9 @@
       <div class="ver-tag">v1.1.0</div>
       <h3>WMA, WavPack and AAC play</h3>
       <ul>
-        <li>Three more formats scan and play through the decoder already bundled, so the download does not grow. WMA and AAC are lossy and are never called bit perfect</li>
+        <li>The three formats scan and play through the bundled decoder, so the download does not grow; lossy WMA and AAC are never called bit perfect</li>
         <li>A rescan no longer reports the same albums arriving and leaving every time</li>
-        <li>Rescanning with the music drive unplugged changes nothing; it says the music folder cannot be reached</li>
+        <li>Rescanning with the music drive unplugged changes nothing and says the music folder cannot be reached</li>
       </ul>
     </div>
 
@@ -480,12 +476,12 @@
       <div class="ver-tag">v1.0.0</div>
       <h3>Find music you do not own</h3>
       <ul>
-        <li>Tick the genres worth looking in: a run asks MusicBrainz and ListenBrainz what the artists in them made that you do not hold, plus who sounds like them. Bars show how far it has got and how long is left</li>
-        <li>The answer names what it could not answer for. Every answer is written down as it arrives, so a stopped run keeps what it had already learned</li>
-        <li>Only the artist names in the genres you ticked leave your machine; tick nothing and nothing leaves</li>
-        <li>Tick albums to open a shop's own search for each in your browser, else copy them to the clipboard. Stellody takes nothing from any sale</li>
-        <li>The Guide now explains how to lay a library out; accepting corrections works on albums held as one file with a cue sheet</li>
-        <li>Logs sit in Stellody's own data folder; a fresh install opens maximised. The count of things that reach outside your computer is corrected to five, each written out</li>
+        <li>Tick genres and a run asks MusicBrainz and ListenBrainz what their artists made that you lack, plus who sounds like them; bars show progress and time left</li>
+        <li>The answer names what it could not answer for; each answer is saved as it arrives, so a stopped run keeps what it learned</li>
+        <li>Only the artist names in ticked genres leave your machine; tick nothing and nothing leaves</li>
+        <li>Tick albums to open a shop's search for each in your browser, else copy them to the clipboard; Stellody takes nothing from any sale</li>
+        <li>The Guide explains how to lay a library out; accepting corrections works on albums held as one file with a cue sheet</li>
+        <li>Logs sit in Stellody's own data folder; a fresh install opens maximised. The count of things reaching outside your computer is corrected to five, each written out</li>
       </ul>
     </div>
 
@@ -493,9 +489,9 @@
       <div class="ver-tag">v0.14.0</div>
       <h3>macOS and Linux</h3>
       <ul>
-        <li>The Windows setup program is joined by a signed disk image for macOS and a Flatpak for Linux. Each installs for one user; none asks for an administrator or root password</li>
-        <li>On macOS and Linux the sound goes through the system mixer, so playback there is not bit perfect; Stellody says so</li>
-        <li>The Flatpak is given your home folder read only, so on Linux the system itself stops Stellody writing to your music</li>
+        <li>The Windows setup program is joined by a signed macOS disk image and a Linux Flatpak; each installs for one user without an administrator or root password</li>
+        <li>On macOS and Linux sound goes through the system mixer, so playback is not bit perfect; Stellody says so</li>
+        <li>The Flatpak gets your home folder read only, so on Linux the system itself stops Stellody writing to your music</li>
       </ul>
     </div>
 
@@ -503,8 +499,8 @@
       <div class="ver-tag">v0.13.0</div>
       <h3>Stellody can show you around</h3>
       <ul>
-        <li>Help &gt; Guide names every button beside the picture the window draws, then states the rules no single screen can: your files are only read, folders make albums while tags name them, a correction is not a stated tag, ratings follow the album</li>
-        <li>The Guide, About, the licences and the health report now open on Close rather than with a green ring round the page</li>
+        <li>Help &gt; Guide names every button beside a picture of the window, then the rules no screen shows: files are only read, folders make albums while tags name them, a correction is not a stated tag, ratings follow the album</li>
+        <li>The Guide, About, the licences and the health report open on Close, not with a green ring round the page</li>
       </ul>
     </div>
 
@@ -512,11 +508,11 @@
       <div class="ver-tag">v0.12.0</div>
       <h3>State what an album is; filter by genre; videos play</h3>
       <ul>
-        <li>An album's artist, title, date and genre can be stated by hand without a file being touched. Give one folder the artist and title another carries and the two become one album</li>
-        <li>Genres come from a settled list of 34 boxes; the library can be narrowed to what you tick, with a box for albums that state no genre</li>
-        <li>Folders that name the same album are now one album</li>
+        <li>An album's artist, title, date and genre can be stated by hand, files untouched; a folder given another's artist and title joins it as one album</li>
+        <li>Genres come from a settled list of 34 boxes; narrow the library to those ticked, with a box for albums stating no genre</li>
+        <li>Folders that name the same album are one album</li>
         <li>Bonus video tracks scan and play inside their albums, keeping their shape and following the sound</li>
-        <li>Correcting an album leaves the library where you were; the keyboard reaches the whole window; a cover lookup gives up within a quarter of a second of you moving on</li>
+        <li>Correcting an album keeps your place; the keyboard reaches the whole window; a cover lookup gives up within a quarter of a second of you moving on</li>
       </ul>
     </div>
 
@@ -524,10 +520,10 @@
       <div class="ver-tag">v0.11.0</div>
       <h3>The waveform is a shape again</h3>
       <ul>
-        <li>The waveform draws how loud each slice is rather than its loudest single sample, as finely for a track cut from a cue sheet album as for one in its own file</li>
-        <li>Switching between the list and the sleeves lands on the playing album, unless you had browsed elsewhere</li>
+        <li>The waveform draws each slice's loudness, not its loudest sample, as finely for a cue sheet track as for one in its own file</li>
+        <li>Switching between list and sleeves lands on the playing album, unless you browsed elsewhere</li>
         <li>A chevron on the Title heading opens or closes every album at once</li>
-        <li>A window left filling the screen reopens maximised rather than just past its edge; Stellody now calls itself a music player rather than a FLAC player</li>
+        <li>A window left filling the screen reopens maximised, not just past its edge; Stellody calls itself a music player, not a FLAC player</li>
       </ul>
     </div>
 
@@ -535,11 +531,11 @@
       <div class="ver-tag">v0.10.0</div>
       <h3>Corrections you can keep; M4A plays</h3>
       <ul>
-        <li>The corrections Stellody works out can be accepted one at a time, an album at once or all together; accepted ones stop being reported. Every acceptance can be taken back and your files are never touched</li>
-        <li>M4A plays, whether it carries AAC or ALAC, covers included</li>
-        <li>Albums in a format Stellody cannot decode are named in the health report rather than simply missing</li>
-        <li>Where a lossless and a lossy copy of an album share a folder, each track is listed once and the lossless one plays</li>
-        <li>A track that will not play says why; play after pause carries on from where you stopped</li>
+        <li>Stellody's corrections can be accepted singly, per album or all at once, then stop being reported; any can be taken back; files are never touched</li>
+        <li>M4A plays, AAC or ALAC, covers included</li>
+        <li>Albums in a format Stellody cannot decode are named in the health report, not simply missing</li>
+        <li>Where lossless and lossy copies of an album share a folder, each track is listed once and the lossless one plays</li>
+        <li>A track that will not play says why; play after pause resumes where you stopped</li>
       </ul>
     </div>
 
@@ -547,9 +543,9 @@
       <div class="ver-tag">v0.9.0</div>
       <h3>It plays more than FLAC</h3>
       <ul>
-        <li>MP3, Ogg Vorbis, Opus, WAV and AIFF now play beside FLAC, with cover art and tags read from each</li>
-        <li>A lossy file is never claimed to be bit perfect</li>
-        <li>A finished scan opens a report naming the new albums and any that are no longer there</li>
+        <li>MP3, Ogg Vorbis, Opus, WAV and AIFF play beside FLAC, with their cover art and tags</li>
+        <li>A lossy file is never called bit perfect</li>
+        <li>A finished scan reports new albums and any now gone</li>
       </ul>
     </div>
 
@@ -557,11 +553,11 @@
       <div class="ver-tag">v0.8.0</div>
       <h3>Gapless playback, an equalizer and a visualiser</h3>
       <ul>
-        <li>The next track is opened while the current one plays, so an album mixed to play through now plays through</li>
-        <li>A ten-band equalizer under a new Sound menu; switched off or left flat it does nothing at all to the sound</li>
-        <li>A visualiser of twenty bars in the middle of the bottom strip, on the equalizer's own bands</li>
-        <li>The buttons are grouped by what they are about; the window opens about a fifth wider</li>
-        <li>The grid of sleeves slides rather than jumps; a checkbox shows the green ring when it has focus</li>
+        <li>The next track opens while the current one plays, so an album mixed to play through does</li>
+        <li>A ten-band equalizer under a new Sound menu; off or flat, it leaves the sound untouched</li>
+        <li>A twenty bar visualiser mid bottom strip, on the equalizer's bands</li>
+        <li>Buttons are grouped by purpose; the window opens about a fifth wider</li>
+        <li>The sleeve grid slides rather than jumps; a focused checkbox shows the green ring</li>
       </ul>
     </div>
 
@@ -569,8 +565,8 @@
       <div class="ver-tag">v0.7.0</div>
       <h3>Repeat holds one track</h3>
       <ul>
-        <li>Repeat steps through off, the album and the one track you are on, each with its own picture</li>
-        <li>Every switch now shows what pressing it would do</li>
+        <li>Repeat steps through off, album and one track, each with its own picture</li>
+        <li>Every switch shows what pressing it would do</li>
       </ul>
     </div>
 
@@ -578,9 +574,9 @@
       <div class="ver-tag">v0.6.0</div>
       <h3>Ratings, play counts and update checks</h3>
       <ul>
-        <li>Rate any track or any album out of five stars; neither ever reaches your music files</li>
-        <li>Play counts sit on each track's row; reaching the end of a track is what counts as a play</li>
-        <li>A Help menu carries Check for updates. Stellody asks GitHub shortly after opening then once a day, says nothing unless there is a newer version and sends nothing about you</li>
+        <li>Rate any track or album out of five stars; ratings never reach your music files</li>
+        <li>Play counts sit on each track's row; reaching a track's end counts as a play</li>
+        <li>Help &gt; Check for updates: Stellody asks GitHub shortly after opening then daily, speaks only of a newer version and sends nothing about you</li>
         <li>Stellody has a site, at stellody.co.uk</li>
       </ul>
     </div>
@@ -589,8 +585,8 @@
       <div class="ver-tag">v0.5.0</div>
       <h3>Search the library</h3>
       <ul>
-        <li>Type into the search box and the library narrows to matching album titles, artists and track titles as you type, with the matching track highlighted</li>
-        <li>Volume sits beside mute; tooltips arrive almost immediately</li>
+        <li>The search box narrows the library to matching album titles, artists and track titles as you type, highlighting the matching track</li>
+        <li>Volume sits beside mute; tooltips appear almost at once</li>
       </ul>
     </div>
 
@@ -598,8 +594,8 @@
       <div class="ver-tag">v0.4.0</div>
       <h3>Find cover art online</h3>
       <ul>
-        <li>Right click an album and choose Find cover art online for a grid of every picture MusicBrainz and the Cover Art Archive hold for it; the one you pick is kept</li>
-        <li>A refused search is asked again; one refused every time says so rather than claiming there is no art</li>
+        <li>Find cover art online (an album's right click menu) shows every picture MusicBrainz and the Cover Art Archive hold; your pick is kept</li>
+        <li>A refused search is asked again; one always refused says so rather than claiming there is no art</li>
         <li>A track shows its waveform before it plays, drawn as it is read</li>
       </ul>
     </div>
@@ -608,10 +604,10 @@
       <div class="ver-tag">v0.3.0</div>
       <h3>Album covers and a grid of sleeves</h3>
       <ul>
-        <li>Each album shows its cover, read from a file beside the music or from inside the audio itself; nothing reaches the network</li>
-        <li>The library can be shown as a wall of sleeves; picking one opens the album beneath the grid, its tracks in two columns</li>
-        <li>Sleeves come in three sizes; a bonus disc joins the album it belongs to</li>
-        <li>The window opens larger and comes back at the size you left it</li>
+        <li>Each album shows its cover from a file beside the music or inside the audio; nothing reaches the network</li>
+        <li>The library can show as a wall of sleeves; picking one opens the album beneath, its tracks in two columns</li>
+        <li>Sleeves come in three sizes; a bonus disc joins its album</li>
+        <li>The window opens larger and reopens at the size you left it</li>
       </ul>
     </div>
 
@@ -619,8 +615,8 @@
       <div class="ver-tag">v0.2.0</div>
       <h3>The track's own waveform</h3>
       <ul>
-        <li>The bar along the bottom draws the track's own waveform, with a line marking where playback has reached</li>
-        <li>Click anywhere along it to move there; the time is shown either side of it</li>
+        <li>The bar along the bottom draws the track's waveform, a line marking playback</li>
+        <li>Click along it to move there; the time shows either side</li>
       </ul>
     </div>
 
@@ -628,7 +624,7 @@
       <div class="ver-tag">v0.1.1</div>
       <h3>Tidier wording</h3>
       <ul>
-        <li>The README now calls the toolbar the toolbar, rather than using one word for it and the notification area. Nothing the application does has changed</li>
+        <li>The README no longer uses one word for the toolbar and the notification area; the application is unchanged</li>
       </ul>
     </div>
 
@@ -636,12 +632,12 @@
       <div class="ver-tag">v0.1.0</div>
       <h3>The first release</h3>
       <ul>
-        <li>Stellody reads a FLAC library, shows it, plays it and never writes to it; tests enforce that rather than leaving it to intention</li>
-        <li>A folder is one album; an album held as one file with a cue sheet behaves exactly like one ripped as separate tracks</li>
+        <li>Stellody reads, shows and plays a FLAC library and never writes to it; tests enforce that</li>
+        <li>A folder is one album; one held as a single file with a cue sheet behaves exactly like separate tracks</li>
         <li>Play, pause, stop, previous and next; volume, mute, shuffle and repeat are remembered between sessions</li>
         <li>Only one Stellody runs at a time; closing the window can leave it in the notification area</li>
-        <li>Everything can be reached from the keyboard, in light and dark appearances</li>
-        <li>A per-user setup program for Windows that never asks for administrator rights</li>
+        <li>Everything reachable from the keyboard, in light and dark appearances</li>
+        <li>A per-user Windows setup program that never asks for administrator rights</li>
       </ul>
     </div>
 

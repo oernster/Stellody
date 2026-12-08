@@ -41,7 +41,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=c18eff5b9f">
+  <link rel="stylesheet" href="styles.css?v=3d1fb974e9">
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
 <script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -69,8 +69,7 @@
   <div class="section-label">Player mode</div>
   <h2 class="section-title">Your library,<br>read once and read right.</h2>
   <p style="max-width:65ch;">
-    Player mode is the collection on your own disk: how Stellody reads it, how it copes with labelling
-    gone wrong, how it shows and searches it and how it keeps what you have told it. None of it is
+    How Stellody reads, corrects, shows, searches and keeps the collection on your disk. Nothing is
     ever written into a music file.
   </p>
 </section>
@@ -82,39 +81,33 @@
     <div class="features-grid">
       <div class="feat">
         <h3>Add music later without the wait</h3>
-        <p>Choose your music folder once. After adding an album, press Rescan: Stellody reads only what
-        changed, so it finishes in a moment.</p>
+        <p>Choose your music folder once. After adding an album, Rescan reads only what changed and
+        finishes in a moment.</p>
       </div>
       <div class="feat">
         <h3>It tells you what it found</h3>
-        <p>A finished scan gives a report: the new albums by name, how many tracks came with them and
-        the totals for your whole collection. Albums no longer found are listed too, since a renamed
-        folder looks just like a deleted one. A scan that finds nothing new says so.</p>
+        <p>Each scan names new albums with their track count and your totals, plus albums no longer
+        found (a renamed folder looks deleted).</p>
       </div>
       <div class="feat">
         <h3>One folder, one album</h3>
-        <p>Stellody trusts how your music is filed. Grouping by the labels inside the files split one
-        Mozart recording into five albums, so folders decide.</p>
+        <p>Folders decide. Grouping by the labels inside the files split one Mozart recording into five
+        albums.</p>
       </div>
       <div class="feat">
         <h3>Box sets come back together</h3>
-        <p>A release filed as CD1 and CD2 (else Disc 1 and Disc 2) shows as the one record it is.</p>
+        <p>A release filed as CD1 and CD2 (else Disc 1 and Disc 2) shows as one record.</p>
       </div>
       <div class="feat">
         <h3>Nothing goes missing quietly</h3>
-        <p>Stellody skips only a short, fixed list of folders that operating systems, network drives and
-        version control tools create. It never guesses that something looks unimportant: an early
-        version did and swallowed two real albums.</p>
+        <p>Only a short, fixed list of system, network drive and version control folders is skipped;
+        nothing is skipped on a guess.</p>
       </div>
       <div class="feat">
         <h3>Every format alike, videos too</h3>
-        <p>FLAC, MP3, Ogg, Opus, WAV, AIFF, M4A, WMA, WavPack and AAC: a folder of MP3s becomes an album
-        exactly as a folder of FLACs does. Cover art inside a FLAC, MP3, WAV, AIFF or M4A file is read
-        too; Monkey's Audio and a handful of rarer formats are named in the health report rather than
-        skipped.</p>
-        <p>A video shipped with an album scans as one of its tracks and plays like any other. WMA,
-        WavPack and AAC are proved against files the test suite encodes; WMA and AAC are lossy and state
-        no bit depth, WavPack is lossless and keeps its depth.</p>
+        <p>FLAC, MP3, Ogg, Opus, WAV, AIFF, M4A, WMA, WavPack and AAC all become albums alike; embedded
+        art in FLAC, MP3, WAV, AIFF and M4A is read. Monkey's Audio and a few rarer formats are named in
+        the health report. A video shipped with an album plays as one of its tracks. WMA and AAC are lossy with no bit depth; WavPack is lossless and keeps its depth.</p>
       </div>
     </div>
   </section>
@@ -124,44 +117,37 @@
   <div class="section-label">When the labelling is muddled</div>
   <h2 class="section-title">It tells you,<br>then leaves it alone.</h2>
   <p style="max-width:65ch;">
-    Every music file carries labels: the track name, its number, the album, the artist. On a collection
-    built over years some go wrong. Stellody works out what was meant so the album reads correctly,
-    tells you what looked odd and leaves your file untouched.
+    When a file's track name, number, album or artist label is wrong, Stellody works out what was meant,
+    tells you what looked odd and leaves the file untouched.
   </p>
   <div class="features-grid">
     <div class="feat">
       <h3>Two songs claiming to be track 4</h3>
-      <p>The number at the front of the file name wins; file names stay right where labels go
-      wrong.</p>
+      <p>The number at the front of the file name wins.</p>
     </div>
     <div class="feat">
       <h3>A disc number that disagrees with the folder</h3>
-      <p>The folder wins: a person named it, while software wrote the label. One real folder holds
-      songs claiming three different discs.</p>
+      <p>The folder wins: a person named it; software wrote the label.</p>
     </div>
     <div class="feat">
       <h3>The same song title twice</h3>
-      <p>The file name wins again; bulk relabelling tends to copy the title along with the number.</p>
+      <p>The file name wins again.</p>
     </div>
     <div class="feat">
       <h3>The full list, kept or taken back</h3>
-      <p>Everything Stellody worked around is listed in one place, so you can fix it properly in
-      whichever program you like. Or accept the whole list in one press or an album at a time; those
-      corrections then stop being reported. Take back one group of files, one album or the lot in a
-      single press and the findings return.</p>
+      <p>Everything worked around is listed in one place. Accept it all or an album at a time and it
+      stops being reported; take back files, an album or the lot and it returns.</p>
     </div>
     <div class="feat">
       <h3>Or say what it should have been</h3>
-      <p>Where a label is simply wrong, state the album artist, title, date or genre yourself; what you
-      state overrides both the labels and anything Stellody works out. One track can be corrected the
-      same way (its title, artist, disc number or track number), even on an album held as one file
-      with a cue sheet. Any of it can be taken back.</p>
+      <p>State an album's artist, title, date or genre yourself; it overrides the labels and Stellody's
+      own reading. A single track's title, artist, disc or track number can be corrected too, even on a
+      one-file album with a cue sheet. Any of it can be taken back.</p>
     </div>
     <div class="feat">
       <h3>Joining two folders by hand</h3>
-      <p>A stated label is what an album is recognised by, so giving one folder the artist and title
-      another carries makes them one album: the way to join a release held in two places under two
-      spellings. The joined album keeps the rating held against the one it joined.</p>
+      <p>Give one folder the artist and title another carries and they become one album, keeping the
+      rating held against the one it joined.</p>
     </div>
   </div>
 </section>
@@ -173,42 +159,37 @@
     <div class="features-grid">
       <div class="feat">
         <h3>A list, else a wall of covers</h3>
-        <p>Read your collection as a list or browse it as covers in three sizes. Click a cover and the
-        album opens beneath it, its songs in two columns, without losing your place; click again to
-        close it. A title too long for its tile ends in an ellipsis; rest the pointer on it to see the
-        whole.</p>
+        <p>A list or covers in three sizes. Click a cover to open the album beneath it, songs in two
+        columns; click again to close. Rest the pointer on a cut-off title to see it whole.</p>
       </div>
       <div class="feat">
         <h3>Switching keeps your place</h3>
-        <p>Moving between the list and the covers lands you where you were, with whatever is playing
-        picked out and its album open. A trip to Radio mode and back keeps it too.</p>
+        <p>Moving between list and covers lands you where you were with the playing album open; so does
+        a trip to Radio mode and back.</p>
       </div>
       <div class="feat">
         <h3>Open every album at once</h3>
-        <p>The list shows one row per album, opened to its songs by the chevron beside it. The chevron
-        at the left of the Title heading opens or closes them all at once.</p>
+        <p>The list shows one row per album, opened by its chevron. The chevron left of the Title heading
+        opens or closes them all.</p>
       </div>
       <div class="feat">
         <h3>Albums in the order you would expect</h3>
-        <p>Each artist's albums run from first to latest. A leading The is set aside, so The Police
-        files under P. Compilations marked Various, VA or Various Artists show as Various Artists, run
-        by title with numbers counted as numbers, so #2 comes before #10. Sort Z to A on the View menu
-        reverses the order.</p>
+        <p>Each artist's albums run first to latest; The Police files under P. Various, VA and Various
+        Artists show as Various Artists, sorted by title with #2 before #10. Sort Z to A on the View menu
+        reverses it.</p>
       </div>
       <div class="feat">
         <h3>It narrows as you type</h3>
-        <p>Open the search box and your collection narrows with every letter; close it and everything
-        returns. Over eight thousand songs are searched in about a millisecond and a third, with nothing
-        to wait for.</p>
+        <p>The collection narrows with every letter. Over eight thousand songs are searched in about a
+        millisecond and a third.</p>
       </div>
       <div class="feat">
         <h3>Albums stay whole while you search</h3>
-        <p>Find one song and its album stays whole around it; the song lights up and flashes so your eye
-        goes straight to it.</p>
+        <p>A found song keeps its album around it and flashes so your eye goes straight to it.</p>
       </div>
     </div>
     <div class="shot" style="margin-top:2.5rem;">
-      <img src="screenshots/screenshot2.png" width="1720" height="695" alt="Stellody's list view in its light appearance: one row per album with its cover, its title and its artist, then a detail column giving the year, the genres the album states and the track count, with Plays, Rating and Length headings at the right. Each row carries the chevron that opens it, with one at the left of the Title heading for opening every album at once. One album is open at the foot of the list, showing its tracks with a row of rating stars, a length and a play count where a track has been played; the track playing is painted on its row and named at the foot of the window. Along the top the tray holds the Radio mode button, Filter and Search, the play controls and discovery; along the bottom the strip holds donate, Choose music folder, rescan and repair, the view buttons, the visualiser and the sound controls.">
+      <img src="screenshots/screenshot2.png" width="1720" height="695" alt="Stellody's list view in its light appearance: one row per album with cover, title, artist, year, genres and track count, plus Plays, Rating and Length columns. One album is open at the foot, showing its tracks with rating stars, lengths and play counts; the playing track is highlighted. The top tray holds Radio mode, Filter, Search, the play controls and discovery; the bottom strip holds donate, the music folder, rescan, the views, the visualiser and the sound controls.">
     </div>
     <p class="shot-caption">The list view, with the play controls across the top and your settings along the bottom.</p>
   </section>
@@ -218,46 +199,38 @@
   <div class="section-label">Narrowing it down</div>
   <h2 class="section-title">Genres from a settled list.</h2>
   <p style="max-width:65ch;">
-    Left alone a collection states dozens of genre labels, many spelling one idea different ways.
-    Stellody offers a fixed list instead, so a tick means the same thing every time.
+    A fixed list replaces clashing genre labels, so a tick always means the same thing.
   </p>
   <div class="features-grid">
     <div class="feat">
       <h3>Twenty-one genres, thirty-six styles</h3>
-      <p>Fifty-seven boxes in all, the genres in alphabetical order with each one's styles beneath it;
-      an album can carry several. Names follow Discogs' spellings where it has them, so a label written
-      by another program has a chance of matching. Electronic music splits into Dance, Electronic,
-      House and Techno &amp; Electro. Each genre's styles fold away behind an arrow; every dialog
-      remembers which you left open.</p>
+      <p>Fifty-seven boxes, genres alphabetical with their styles folded beneath; an album can carry
+      several. Names follow Discogs' spellings where it has them. Electronic music splits into Dance,
+      Electronic, House and Techno &amp; Electro. Every dialog remembers which genres you left open.</p>
     </div>
     <div class="feat">
       <h3>Ticking more shows more</h3>
-      <p>Rock and Jazz together gives you both, so every tick widens what is on screen. A narrowed
-      collection can still be searched and a search can still be narrowed; the two simply compose.
-      Where a search matches albums the filter is hiding, the status line says how many and the Filter
-      button pulses amber, so a filter left on never passes for an album gone missing.</p>
+      <p>Rock and Jazz together shows both. Filter and search compose. When a search matches albums the
+      filter hides, the status line says how many and the Filter button pulses amber.</p>
     </div>
     <div class="feat">
       <h3>A style means that style</h3>
-      <p>Tick Deep House for deep house alone; tick House for every kind, deep house included.</p>
+      <p>Tick Deep House for deep house alone; tick House for every kind.</p>
     </div>
     <div class="feat">
       <h3>Albums with no genre are reachable</h3>
-      <p>More than a tenth of a real collection states no genre, so those albums have a box of their
-      own. An album labelled with something off the list lands there too.</p>
+      <p>More than a tenth of a real collection states no genre; those albums, plus any labelled off the
+      list, have a box of their own.</p>
     </div>
     <div class="feat">
       <h3>Years too</h3>
-      <p>Below the genres sit two year fields, released from and to. Only albums dated within them are
-      shown; an undated album is left out while years are set. Years alone are enough. A year that
-      cannot be used is flagged beneath the fields and Show waits until it is fixed; Clear empties them
-      with the ticks.</p>
+      <p>Two year fields, released from and to, show only albums dated within them; years alone are
+      enough. An unusable year is flagged and Show waits; Clear empties them with the ticks.</p>
     </div>
     <div class="feat">
       <h3>Your taste profiles here too</h3>
-      <p>A Taste profiles button beside Clear offers the profiles kept in Discover, ticking their genres
-      and setting their years. Pressing Show with genres no profile holds offers to keep them as a new
-      one. It is one shared list, so a profile deleted here is gone there too.</p>
+      <p>Taste profiles, beside Clear, applies a profile kept in Discover. Show with genres no profile
+      holds offers to save a new one. The list is shared: delete one here and it is gone there.</p>
     </div>
   </div>
 </section>
@@ -269,26 +242,24 @@
     <div class="features-grid pairs">
       <div class="feat">
         <h3>Five stars for a song</h3>
-        <p>Stars sit in a Rating column beside each song's play count, in the list and the open album
-        alike, so you can read a record's ratings at a glance and rate without listening first. Press a
-        star to rate; press the same star to clear. With a song highlighted, keys 1 to 5 rate it and 0
+        <p>A Rating column sits beside each song's play count, so you can rate without listening first.
+        Press a star to rate; press it again to clear. With a song highlighted, keys 1 to 5 rate it and 0
         clears it.</p>
       </div>
       <div class="feat">
         <h3>Albums get their own rating</h3>
-        <p>Set from the album's own labelled stars. Neither rating is calculated from the other, because
-        one weak track does not make a bad record.</p>
+        <p>Set from the album's own stars. Neither rating is calculated from the other: one weak track
+        does not make a bad record.</p>
       </div>
       <div class="feat">
         <h3>Only a finished song counts</h3>
-        <p>Skipping adds nothing, so the numbers mean something. Each song shows its own count, so you
-        can see what you keep coming back to.</p>
+        <p>Skipping adds nothing to a song's play count.</p>
       </div>
       <div class="feat">
         <h3>Your ratings survive a tidy-up</h3>
-        <p>Rename or move a folder and ratings and play counts follow the album. Album edits and track
-        corrections stay with the folder path, so a moved folder shows its automatic values until it
-        returns or the edits are restated. None of it is written into your files.</p>
+        <p>Ratings and play counts follow a renamed or moved album. Album edits and track corrections
+        stay with the folder path until it returns or they are restated. None of it touches your
+        files.</p>
       </div>
     </div>
   </section>
@@ -300,25 +271,23 @@
   <div class="features-grid pairs">
     <div class="feat">
       <h3>It uses the artwork you already have</h3>
-      <p>Whether the cover is a picture file beside your music or inside the songs, Stellody finds it.
-      An album with no artwork gets a plain square.</p>
+      <p>A cover beside your music or inside the songs is found; an album with none gets a plain
+      square.</p>
     </div>
     <div class="feat">
       <h3>You choose, it never guesses</h3>
-      <p>For an album with no artwork, ask Stellody to look. It shows every cover found, labelled by
-      edition; you pick. It never attaches a sleeve on its own. A cover you chose stays chosen:
-      rescanning will not put the old one back.</p>
+      <p>Ask Stellody to look and pick from every cover found, labelled by edition. It never attaches
+      one on its own; your choice survives a rescan.</p>
     </div>
     <div class="feat">
       <h3>Busy is not the same as nothing</h3>
-      <p>The public archives are often busy or slow. A search, a listing or a picture that fails in
-      passing (a server error, a refusal or a timeout) is asked again, waiting longer each go. An
-      archive saying a release has no picture is an answer; that is never asked twice.</p>
+      <p>A lookup that fails in passing (a server error, a refusal or a timeout) is retried, waiting
+      longer each go. An archive saying a release has no picture is never asked twice.</p>
     </div>
     <div class="feat">
       <h3>Unanswered says so</h3>
-      <p>A search still refused or never answered says so plainly rather than claiming your album has
-      no artwork. Quitting while a lookup runs can take a few seconds longer as it winds down.</p>
+      <p>A search still refused or unanswered says so, never claiming there is no artwork. Quitting
+      mid-lookup can take a few seconds longer.</p>
     </div>
   </div>
 </section>
@@ -328,43 +297,38 @@
     <div class="section-label">Keeping it safe</div>
     <h2 class="section-title">Back it up,<br>put it back.</h2>
     <p style="max-width:65ch;">
-      Ratings, play counts, corrections and radio favourites cannot be recovered by rescanning. Back up
-      library on the File menu keeps them; Restore from backup puts them back. The Guide walks through
-      both.
+      What rescanning cannot rebuild is kept by Back up library and Restore from backup on the File
+      menu; the Guide covers both.
     </p>
     <div class="features-grid">
       <div class="feat">
         <h3>One zip holds what Stellody knows</h3>
-        <p>A backup holds the library's records (ratings, play counts, corrections, stated tags, settings,
-        taste profiles, radio favourites and recent plays) with what discovery has learned: the catalogue
-        memory, the last answer, the genre cache and the shop list.</p>
+        <p>Ratings, play counts, corrections, stated tags, settings, taste profiles, radio favourites and
+        recent plays, plus discovery's catalogue memory, last answer, genre cache and shop list.</p>
       </div>
       <div class="feat">
         <h3>What it leaves out</h3>
-        <p>The music, which is yours to copy; the cover and waveform pictures, which Stellody redraws;
-        station logos, which are fetched again.</p>
+        <p>Your music; the cover and waveform pictures, which are redrawn; station logos, which are
+        fetched again.</p>
       </div>
       <div class="feat">
         <h3>Wherever you keep it</h3>
-        <p>You choose the folder: Downloads the first time, then wherever the last backup went. Each is
-        named for the minute it was made, so none replaces another. Music keeps playing while it is
-        written.</p>
+        <p>You choose the folder: Downloads at first, then wherever the last went. Each is named for the
+        minute it was made, so none replaces another; music keeps playing meanwhile.</p>
       </div>
       <div class="feat">
         <h3>Restoring asks first</h3>
-        <p>Restore from backup checks the zip, then asks before replacing your library. It first backs
-        up the library as it stands, then restarts Stellody to put the restored one in place; if that
-        fails part way, the library you had is put back.</p>
+        <p>The zip is checked, you are asked and your current library is backed up before Stellody
+        restarts with the restored one. If that fails part way, yours is put back.</p>
       </div>
       <div class="feat">
         <h3>Old backups always restore</h3>
-        <p>A backup from an older version always restores, brought up to date as it goes in. One holding
-        a file in a shape newer than this version understands is refused, with the reason.</p>
+        <p>Older backups are brought up to date as they go in. One newer than this version understands is
+        refused, with the reason.</p>
       </div>
       <div class="feat">
         <h3>Moving to another computer</h3>
-        <p>Restored on a computer whose music sits somewhere else, Stellody says the music folder is not
-        there and offers to choose one.</p>
+        <p>If the music folder is not there, Stellody says so and offers to choose one.</p>
       </div>
     </div>
   </section>

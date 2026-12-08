@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=c18eff5b9f">
+  <link rel="stylesheet" href="styles.css?v=3d1fb974e9">
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
 <script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -61,8 +61,8 @@
     <div class="section-label">Get Stellody</div>
     <h2 class="section-title">Download Stellody</h2>
     <p class="section-sub">
-      Free, with no adverts and nothing to sign up for. Your music is only ever read, never changed;
-      everything Stellody learns about it stays on your computer.
+      Free, with no adverts or sign up. Your music is only read, never changed; what Stellody learns
+      about it stays on your computer.
     </p>
     <span class="dl-version" id="dl-version">Latest release</span>
     <div class="downloads">
@@ -74,9 +74,9 @@
           Download for Windows</a>
         <p class="meta" data-asset="StellodySetup.exe">Setup program (.exe)</p>
         <p class="meta">Windows may show a SmartScreen warning when you run this: <a href="https://ernster.dev/windows-smartscreen.html">here's why</a>.</p>
-        <p class="how">Run the file and follow the screens. It installs just for you, so Windows asks for
-        no administrator password. It can add a desktop shortcut, a Start menu entry and Stellody waiting
-        by the clock when you sign in. Run it again later to update, repair or remove it.</p>
+        <p class="how">Run it and follow the screens. It installs just for you, so needs no administrator
+        password; it can add a desktop shortcut, a Start menu entry and Stellody by the clock at sign
+        in. Run it again to update, repair or remove it.</p>
       </div>
       <div class="dl-card">
         <div class="ico">🍎</div>
@@ -86,9 +86,9 @@
           Download for macOS</a>
         <p class="meta" data-asset="stellody.dmg">Disk image (.dmg)</p>
         <p class="meta">Signed and notarized with Apple, so it opens without argument.</p>
-        <p class="how">Open the disk image and drag Stellody to Applications. The first time you point it
-        at music in Documents, on the Desktop or on an external drive, macOS asks you to allow it; your
-        Music folder needs no permission.</p>
+        <p class="how">Open it and drag Stellody to Applications. macOS asks permission the first time
+        you point it at music in Documents, on the Desktop or on an external drive; your Music folder
+        needs none.</p>
       </div>
       <div class="dl-card">
         <div class="ico">🐧</div>
@@ -99,8 +99,8 @@
         <p class="meta" data-asset="stellody.flatpak">Flatpak bundle (.flatpak)</p>
         <p class="meta">Installs for one user; no root password needed.</p>
         <p class="how">Install it with <code>flatpak install --user stellody.flatpak</code>, then run it
-        from your applications menu. It can read your home folder and removable drives but write to none
-        of them: Stellody never writes to a music file, so it is not given the means to.</p>
+        from your applications menu. It can read your home folder and removable drives but not write to
+        them: Stellody never writes to a music file.</p>
       </div>
     </div>
     <p class="dl-links">
@@ -117,39 +117,37 @@
   <div class="features-grid">
     <div class="feat">
       <h3>Show it your music folder</h3>
-      <p>Press the folder button at the bottom left (beside Donate) to point Stellody at your music. It remembers, so you
-      do this once. Bought a new album later? Press Rescan; Stellody reads only what changed.</p>
+      <p>Press the folder button at the bottom left (beside Donate) and choose your music; it is
+      remembered. After adding an album, press Rescan: only what changed is read.</p>
     </div>
     <div class="feat">
       <h3>Or listen to the radio</h3>
-      <p>The button at the far left of the top tray turns Stellody into a radio. Pick a country by its flag
-      and double click a station to play it; while it plays the station fills the window. The button in
-      the same place takes you back to your music.</p>
+      <p>The far left button of the top tray turns Stellody into a radio. Pick a country by its flag
+      and double click a station; it fills the window while it plays. The same button takes you back
+      to your music.</p>
     </div>
     <div class="feat">
       <h3>Ask it what you are missing</h3>
-      <p>Choose File then Discover new music, tick the genres worth looking in and let it run: it
-      returns albums by your artists that you do not hold, plus artists close to them. It takes
-      minutes, because the public catalogues ask to be questioned slowly.</p>
+      <p>Choose File, Discover new music, tick the genres to search and let it run: it finds albums by
+      your artists that you lack, plus artists close to them. It takes minutes, as the public
+      catalogues ask to be questioned slowly.</p>
     </div>
     <div class="feat">
       <h3>Check your music is a format it reads</h3>
       <p>FLAC, MP3, Ogg, Opus, WAV, AIFF, M4A, WMA, WavPack and AAC are read; Monkey's Audio, Musepack,
-      DSD, TAK, TrueAudio, CAF and M4B audiobooks are not. WMA, WavPack and AAC were proved against
-      files the test suite encodes, so if one of yours reads wrongly please report it.</p>
-      <p>Anything Stellody cannot decode is named in its health report, so an album it cannot play says
-      so instead of vanishing.</p>
+      DSD, TAK, TrueAudio, CAF and M4B audiobooks are not. WMA, WavPack and AAC were proved
+      against files the test suite encodes; please report one that reads wrongly. The health report
+      names anything Stellody cannot decode, so no album silently vanishes.</p>
     </div>
     <div class="feat">
       <h3>Keep a backup</h3>
-      <p>Once you have rated and corrected a few albums or kept a few stations, choose File then Back
-      up library. One zip keeps your ratings, play counts, corrections, settings and radio favourites;
-      Restore from backup puts them back, even on another computer.</p>
+      <p>File, Back up library saves your ratings, play counts, corrections, settings and radio
+      favourites in one zip; Restore from backup puts them back, even on another computer.</p>
     </div>
     <div class="feat">
       <h3>It tells you about new versions</h3>
-      <p>Stellody says when a newer version is out and nothing otherwise. The check sends nothing about
-      you or your music, not even your version: it names the program and asks for one public page.</p>
+      <p>Stellody says only when a newer version is out. The check sends nothing about you, your music
+      or even your version: it names the program and asks for one public page.</p>
     </div>
   </div>
 </section>

@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=c18eff5b9f">
+  <link rel="stylesheet" href="styles.css?v=3d1fb974e9">
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
 <script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -60,18 +60,15 @@
   <div class="section-label">Why</div>
   <h2 class="section-title">A player broke a library.</h2>
   <p style="max-width:65ch;">
-    Someone spent years turning a shelf of CDs into files: ripping each one, checking track names,
-    fixing compilation artists, finding the right covers. Then a well known music player rewrote the
-    information stored inside those files.</p>
-  <p style="max-width:65ch;">It duplicated and overwrote the details on 33 albums. The music still
-    played. Every album was put right in the end; a player should never have touched them.
+    Someone spent years ripping a shelf of CDs, checking track names and finding the right covers.
+    Then a well known music player rewrote the information inside those files.</p>
+  <p style="max-width:65ch;">It duplicated and overwrote the details on 33 albums. Every one was put
+    right in the end; a player should never have touched them.
   </p>
   <p style="max-width:65ch;">
-    Stellody was written because of that afternoon. One rule underlies everything else:
+    Stellody was written because of that. One rule underlies everything:
     <strong>your files are opened to be read and never to be changed</strong>. If an album is
-    muddled, Stellody tells you and leaves the file alone; what to do about it stays your decision.
-    Radio mode came later and keeps the same manners: it adds stations beside your music without
-    touching any of it.
+    muddled, Stellody tells you and the decision stays yours. Radio mode keeps the same manners.
   </p>
 </section>
 
@@ -80,32 +77,30 @@
     <div class="section-label">The promise</div>
     <h2 class="section-title">Not a promise.<br>A rule the program cannot break.</h2>
     <p style="max-width:65ch;">
-      Anybody can write "we never touch your files" on a website, then quietly stop meaning it. In
-      Stellody it is checked by the test suite every time the checks run; if it stopped being true the
-      suite would fail.
+      Anybody can write "we never touch your files" on a website. In Stellody the test suite checks
+      it; if it stopped being true the suite would fail.
     </p>
     <div class="features-grid pairs" style="margin-top:2rem;">
       <div class="feat">
         <h3>Your music files are only ever read</h3>
-        <p>The part of Stellody that could write to a file is kept out of reach of every part that
-        opens your music. Not by care, by construction.</p>
+        <p>The code that could write a file is kept out of reach of every part that opens your music.
+        Not by care, by construction.</p>
       </div>
       <div class="feat">
         <h3>Nothing is put in your music folder</h3>
-        <p>No stray database, no hidden cache, nothing left behind. What Stellody learns, your radio
-        favourites included, is kept in its own place, away from your music.</p>
+        <p>No database, no hidden cache. What Stellody learns, radio favourites included, is kept in
+        its own place.</p>
       </div>
       <div class="feat">
         <h3>Nothing quietly reaches the internet</h3>
-        <p>Only four parts of Stellody reach the internet themselves: album art search, the update
-        check, discovery and Radio mode. Two buttons and a station's homepage link only hand an
-        address to your browser. All seven are below; playing your own music uses none of them.</p>
+        <p>Four parts reach the internet themselves: album art search, the update check, discovery and
+        Radio mode. Two buttons and a station's homepage link hand an address to your browser. Your
+        own music uses none of them.</p>
       </div>
       <div class="feat">
         <h3>Your library survives a mistake</h3>
-        <p>An unplugged drive or a half finished scan never makes Stellody forget your albums; missing
-        files are flagged, not thrown away. Back up library on the File menu keeps everything a rescan
-        cannot recover in one zip.</p>
+        <p>An unplugged drive or half finished scan never makes Stellody forget your albums; missing
+        files are flagged. Back up library keeps what a rescan cannot recover in one zip.</p>
       </div>
     </div>
   </section>
@@ -115,20 +110,14 @@
   <div class="section-label">The other question it answers</div>
   <h2 class="section-title">Your own shelves,<br>asking the question.</h2>
   <p style="max-width:65ch;">
-    Playing a collection is the easy half. The harder half is what is not in it: the album an artist you
-    love made while you were not looking; the artist two steps sideways from one you have played for
-    twenty years. That question used to need a friend with better records than yours.
+    Playing a collection is the easy half; the harder half is what is missing from it. Stellody
+    answers from what you own. It asks MusicBrainz what your artists in the ticked genres
+    released and ListenBrainz who resembles them, then lists what you lack. No profile, listening
+    history or account is needed: just your files and the public record.
   </p>
   <p style="max-width:65ch;">
-    Stellody answers it from what you own. It reads your artists in the genres you tick, asks
-    MusicBrainz what else they released and ListenBrainz who resembles them, then lists what you do not
-    hold. There is no profile, no listening history and no account, because nothing needs them: the
-    question is asked from your own files and the public record alone.
-  </p>
-  <p style="max-width:65ch;">
-    A recommender tells you what people like you played next, learned from watching you. This is your
-    collection asking what is missing from itself. Where a catalogue cannot answer for an artist,
-    Stellody says so rather than quietly shortening the list.
+    A recommender learns from watching you; this is your collection asking what it lacks. Where a
+    catalogue cannot answer, Stellody says so.
   </p>
   <p style="margin-top:1.75rem;">
     <a class="btn-secondary" href="discovery.html">How the search works</a>
@@ -140,73 +129,61 @@
     <div class="section-label">Your privacy, in plain words</div>
     <h2 class="section-title">Nothing about you<br>ever leaves this program.</h2>
     <p style="max-width:60ch;">
-      Stellody does not know who you are: no account, no profile, no newsletter and no listening
-      history sent anywhere. Only searches you ask for name any of your music: a cover search names one
-      album's artist and title; a discovery search names artists and titles from the genres you
-      ticked. Your own music plays with the internet switched off.
+      No account, profile, newsletter or listening history. Only searches you ask for name your music:
+      a cover search names one album's artist and title; a discovery search names artists and titles
+      from the genres you ticked. Your own music plays offline.
     </p>
     <p style="max-width:60ch;">
-      Seven things reach outside your computer at all. Here are all seven; a station's homepage link
-      sits with the radio.
+      Seven things reach outside your computer; a station's homepage link sits with the radio.
     </p>
     <div class="features-grid" style="margin-top:2rem;">
       <div class="feat">
         <h3>Looking for album art</h3>
-        <p>Only when you ask, one album at a time. Stellody asks MusicBrainz which releases the album
-        has and the Cover Art Archive for their pictures, then shows the covers found so you can pick
-        one. Every picture comes over a secure connection, even where the archive lists a plain
-        address.</p>
+        <p>Only when you ask, one album at a time. Stellody asks MusicBrainz for the album's releases
+        and the Cover Art Archive for their pictures, then lets you pick one. Every picture comes over
+        a secure connection.</p>
       </div>
       <div class="feat">
         <h3>Checking for a new version</h3>
-        <p>A few seconds after starting, then once a day while running, Stellody asks whether a newer
-        version exists. It sends nothing about you or your music, not even your version; it asks for
-        one small public page and compares on your own machine.</p>
-        <p>It stays quiet unless there is something new. Then Download hands your browser the file for
-        your platform (the release page when there is none). You can skip a version for good.</p>
+        <p>A few seconds after starting, then daily while running, Stellody fetches one small public
+        page and compares on your machine. It sends nothing about you or your music, not even your
+        version.</p>
+        <p>If something is new, Download hands your browser the file for your platform (or the release
+        page); you can skip a version for good.</p>
       </div>
       <div class="feat">
         <h3>Looking for music you do not own</h3>
-        <p>Only when you ask. You tick the genres; Stellody asks MusicBrainz and ListenBrainz what
-        those artists released that you do not hold and who else sounds like them.</p>
-        <p>What goes out: those artist names; the MusicBrainz identifiers the catalogue gives back for
-        them and for the similar artists it suggests; the fixed settings each request states (the
-        answer's format, how many results, where a following page starts, which release types to list,
-        which details to include and which similarity algorithm to use); a user agent naming Stellody,
-        its version and the project's contact address. Where the catalogue holds several artists under
-        one of your names, up to three titles of albums or tracks you hold under that name go too, so it
-        can tell which is yours. While Other volumes of series is ticked, the titles of compilations you
-        hold in those genres go too (a DJ mix among them), with each one's series name, to find the
-        volumes you lack. The language asked for is fixed at any. Nothing else: not your collection as a
-        whole, not a count of it, not a word about you or your machine. Tick nothing and nothing
-        leaves.</p>
+        <p>Only when you ask. Stellody asks MusicBrainz and ListenBrainz what the artists in your ticked
+        genres released that you lack and who sounds like them.</p>
+        <p>What goes out: those artist names; the MusicBrainz identifiers returned for them and their
+        similar artists; each request's fixed settings (format, result count, page start, release
+        types, details and similarity algorithm); a user agent naming Stellody, its version and the
+        project's contact address. Where several artists share one of your names, up to three of your
+        album or track titles under it go too, to tell which is yours. With Other volumes of series
+        ticked, your compilation titles in those genres (DJ mixes included) go with their series names to find
+        missing volumes.
+        The language is fixed at any. Nothing else: not your collection, not a count of it, nothing
+        about you or your machine. Tick nothing and nothing leaves.</p>
       </div>
       <div class="feat">
         <h3>Listening to the radio</h3>
-        <p>Only while you use Radio mode. The Radio Browser directory is sent the country, the filter
-        and the page of stations you asked for. Playing a station tells the directory that station's
-        identity, which adds one to its public count of plays; that is how it knows what is popular.</p>
-        <p>The station is sent the request for its stream, with a user agent naming Stellody, its
-        version and the project's contact address (the directory is sent the same); its logo is
-        fetched from the address the directory gives. Nothing names you, your library or your machine; like any
-        website, a station's server sees that somebody visited.</p>
-        <p>Where the directory gives no logo worth showing, Stellody reads the station's homepage for
-        the pictures it names and fetches one; the request names Stellody as above. The homepage,
-        shown while a station plays, is also a link: clicking it hands that address to your
-        browser.</p>
+        <p>Only in Radio mode. The Radio Browser directory is sent the country, filter and page of
+        stations you asked for. Playing a station tells the directory which one, adding one to its
+        public count of plays.</p>
+        <p>The station and the directory get the same user agent as discovery; the logo comes from the
+        address the directory gives; failing that, from a picture the station's homepage names.
+        Nothing names you, your library or your machine; a station sees only that somebody visited.
+        The homepage link hands its address to your browser.</p>
       </div>
       <div class="feat">
         <h3>Reaching a shop</h3>
-        <p>Tick albums a search found, choose a shop and Stellody hands your browser that shop's own
-        search address for each. Stellody connects to no shop and has no affiliation, referral or
-        affiliate tag; what happens next is between you and the shop.</p>
+        <p>Tick albums, choose a shop and your browser gets that shop's own search for each. Stellody
+        connects to no shop; no affiliation, referral or affiliate tag.</p>
       </div>
       <div class="feat">
         <h3>The donation button</h3>
-        <p>Its tooltip offers to buy the author a drink. One person writes and looks after Stellody;
-        that button is how the work gets paid for and the whole of the asking. Pressing it hands the
-        address to your browser; Stellody itself connects to nothing. Nothing prompts or reminds you and
-        nothing changes if you never press it.</p>
+        <p>Its tooltip offers to buy the author a drink. Pressing it hands the address to your browser;
+        Stellody connects to nothing and never reminds you.</p>
       </div>
     </div>
   </section>
@@ -217,24 +194,20 @@
   <h2 class="section-title">What it is not.</h2>
   <p style="max-width:65ch;">
     Stellody plays FLAC, MP3, Ogg, Opus, WAV, AIFF, M4A, WMA, WavPack and AAC. It does not read
-    Monkey's Audio, Musepack, DSD, TAK, TrueAudio, CAF or M4B audiobooks: the one thing worth checking
-    before you download. A file in one of those formats is named in its health report rather than left
-    out without a word, as is one whose details cannot be read.
+    Monkey's Audio, Musepack, DSD, TAK, TrueAudio, CAF or M4B audiobooks; check before you download.
+    The health report names such files as well as any whose details cannot be read.
   </p>
   <p style="max-width:65ch;">
-    WMA, WavPack and AAC rest on weaker evidence: with no such file here to test, each is proved
-    against one the test suite encodes. That exercises the whole path through Stellody but says nothing
-    about what an old Windows Media ripper wrote. If one of yours reads wrongly, please report it.
+    WMA, WavPack and AAC are tested only against files the test suite encodes, not real rips. If one of
+    yours reads wrongly, please report it.
   </p>
   <p style="max-width:65ch;">
-    It is a player and a radio, nothing more. It offers no subscription catalogue and does not rip CDs,
-    sync to a phone or reorganise your collection by rewriting files. It tidies muddled labelling in its
-    own view and keeps that if you say so; it never rewrites the files themselves. A control that cannot
-    act just now is greyed out.
+    It is a player and a radio, nothing more: no subscription catalogue, CD ripping, phone syncing or
+    rewriting files to reorganise them. Muddled labels are tidied in its own view only.
   </p>
   <p style="max-width:65ch;">
-    Windows, macOS and Linux. On Windows it installs for one user; on macOS it is dragged into
-    Applications; on Linux it installs for one user too.
+    Windows, macOS and Linux. It installs for one user on Windows and Linux; on macOS it is dragged
+    into Applications.
   </p>
 </section>
 
@@ -243,8 +216,8 @@
     <div class="section-label">For anyone who wants the detail</div>
     <h2 class="section-title">Under the bonnet.</h2>
     <p style="max-width:65ch;">
-      You do not need any of this to use Stellody. The working behind the claims above has a page of
-      its own: how each rule is held by a test and the measurements behind the design.
+      Not needed to use Stellody: how each rule is held by a test and the measurements behind the
+      design.
     </p>
     <p style="margin-top:1.75rem;">
       <a class="btn-secondary" href="technical.html">Read the technical detail</a>

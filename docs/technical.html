@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=c18eff5b9f">
+  <link rel="stylesheet" href="styles.css?v=3d1fb974e9">
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
 <script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -64,82 +64,75 @@
   <div class="section-label">For anyone who wants the detail</div>
   <h2 class="section-title">Under the bonnet.</h2>
   <p style="max-width:65ch;">
-    You do not need any of this to use Stellody. The claims on the <a href="why.html">Why</a> page are
-    easy to make and hard to check, so this is the working behind them. The code is public.
+    You need none of this to use Stellody. It is the working behind the claims on the
+    <a href="why.html">Why</a> page, which are easy to make and hard to check. The code is public.
   </p>
   <div class="features-grid" style="margin-top:2rem;">
     <div class="feat">
       <h3>Every guarantee is a test</h3>
-      <p>The rules on the Why page are enforced by tests that stop the checks passing. Each test was
-      itself checked by breaking the rule and watching it fail, because a guard nobody has seen fail is
-      not yet a guard.</p>
+      <p>Each rule on the Why page has a test that fails the checks, itself proven by breaking the rule
+      and watching it fail.</p>
     </div>
     <div class="feat">
       <h3>The rules stay clean</h3>
-      <p>The part of Stellody that decides what an album is, which tracks belong to it and what it is
-      called never touches your disk, the internet or even the clock. It works from what it is handed
-      alone, so it can be tested completely; every one of those decisions is tested each time the checks
-      run.</p>
+      <p>The code deciding what an album is, its tracks and its name never touches your disk, the
+      internet or the clock, so it is tested completely on every run of the checks.</p>
     </div>
     <div class="feat">
       <h3>A track is a slice of a file</h3>
-      <p>In the collection Stellody was built against, many albums come from a cue sheet, most of them
-      a single file holding the whole album. That is a main path, so it is captured once in the core
-      idea rather than special-cased throughout.</p>
+      <p>Many albums in the collection Stellody was built against come from a cue sheet, most over one whole
+      album file. So that is the core idea, not a special case.</p>
     </div>
     <div class="feat">
       <h3>Folders group, tags name</h3>
-      <p>Grouping albums by their tags was tried on a real collection and split one Mozart folder into
-      five albums. A folder boundary is what a ripper actually recorded, so that is what is
-      trusted.</p>
+      <p>Grouping by tags split one Mozart folder in a real collection into five albums. A folder is
+      what a ripper actually recorded, so it is trusted.</p>
     </div>
     <div class="feat">
       <h3>Search has no index</h3>
-      <p>A full text index was the first plan; measurement refused it. With the text prepared once at
-      load, reading all of it on every keystroke takes about a millisecond and a third, a small
-      fraction of the gap between keystrokes. An index would also have held the wrong text.</p>
+      <p>Measurement refused a full text index: with the text prepared at load, reading all of it per
+      keystroke takes about a millisecond and a third, a small fraction of the gap between keystrokes.
+      An index would also have held the wrong text.</p>
     </div>
     <div class="feat">
       <h3>What a file does not say is not invented</h3>
-      <p>A FLAC states its bit depth; an MP3 states none. Where a file says nothing, Stellody records
-      that rather than a likely number, because an invented figure cannot later be told from a real
-      one. That is what lets it refuse to call a lossy track bit perfect.</p>
+      <p>A FLAC states its bit depth; an MP3 states none. Stellody records the silence, not a likely
+      number, since an invented figure cannot later be told from a real one; so it can refuse to call
+      a lossy track bit perfect.</p>
     </div>
     <div class="feat">
       <h3>Measured rather than assumed</h3>
-      <p>Drawing the waveform once took over three seconds for a long track; the same arithmetic done
-      another way takes under one, with an identical picture. That is the rule here: time it, then keep
-      the quicker way only where the answer is exactly the same.</p>
+      <p>A long track's waveform once took over three seconds to draw; the same arithmetic done
+      another way takes under one, with an identical picture. A quicker way is kept only where the
+      answer is exactly the same.</p>
     </div>
     <div class="feat">
       <h3>Only what it uses is shipped</h3>
-      <p>Each build carries its pictures at the most pixels a screen draws them and leaves out the Qt
-      plugins and numpy parts nothing reaches; the setup program no longer carries a second copy of
-      the application inside itself. Measured on Windows, that took the setup program from 246.5 MB
-      to 83.1 MB.</p>
+      <p>Pictures are carried at the most pixels a screen draws them; Qt plugins and numpy parts
+      nothing reaches are left out; the setup program no longer holds a second copy of the
+      application. On Windows it fell from 246.5 MB to 83.1 MB.</p>
     </div>
     <div class="feat">
       <h3>The radio never holds the window</h3>
-      <p>Every wait on the network, from the directory to a station connecting, runs on a thread of its
-      own. A station's sound is buffered by its own thread too; when the buffer runs short the player is
-      handed silence at once rather than kept waiting.</p>
+      <p>Every network wait runs on its own thread, as does a station's sound buffer; when it runs
+      short the player gets silence at once.</p>
     </div>
     <div class="feat">
       <h3>The radio reaches only where it should</h3>
-      <p>The directory client may talk only to Radio Browser's own servers. A station may be reached
-      over web addresses alone and a redirect to anything else is refused; only an address the directory
-      or one of your favourites gave is ever opened. Tests hold each of those.</p>
+      <p>The directory client talks only to Radio Browser's servers. Stations are reached over web
+      addresses alone, redirects elsewhere refused; only an address the directory or a favourite gave
+      is opened. Tests hold each of those.</p>
     </div>
     <div class="feat">
       <h3>A stream is closed by its own thread</h3>
-      <p>Freeing a station's decoder from another thread while it decoded ended the whole program,
-      measured on a real station. So a stop asks the stream to end and its own thread closes it.</p>
+      <p>Freeing a station's decoder from another thread mid decode ended the whole program, measured
+      on a real station. So a stop asks the stream to end; its own thread closes it.</p>
     </div>
     <div class="feat">
       <h3>Quitting while a station connects</h3>
-      <p>A station still connecting cannot be stopped part way. Leaving the ordinary way then ended
-      Stellody with an error; the quickest way out on Windows crashed in fifteen of thirty tries. The way
-      out now used ran cleanly in thirty of thirty.</p>
+      <p>A connecting station cannot be stopped part way. Quitting normally then ended with an error;
+      the quickest way out on Windows crashed in fifteen of thirty tries. The way out now used ran
+      cleanly in thirty of thirty.</p>
     </div>
   </div>
 </section>

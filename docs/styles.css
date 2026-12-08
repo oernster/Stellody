@@ -293,7 +293,9 @@ h1 .accent { color: var(--accent); }
   .features-grid > .feat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 @media (min-width: 1020px) {
-  .features-grid > .feat:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+  .features-grid:not(.pairs) > .feat:last-child:nth-child(3n+1) { grid-column: 1 / -1; }
+  /* A pairs grid keeps two columns here, so it spans by the two column rule. */
+  .features-grid.pairs > .feat:last-child:nth-child(odd) { grid-column: 1 / -1; }
 }
 .feat {
   background: var(--mantle);
