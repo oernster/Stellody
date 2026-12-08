@@ -77,8 +77,8 @@ A listener who knows devices by the system's names.
 
 ### 2.3 Operating environment
 
-The reference machine is a Windows 11 AMD desktop; also a Framework 13 (AMD)
-running the Linux Flatpak and an M4 MacBook Air.
+The reference machine is a Windows 11 AMD desktop; also an M4 MacBook Air and a
+Framework 13 (AMD) running the Linux Flatpak.
 
 ### 2.4 Constraints
 
@@ -225,6 +225,20 @@ All Must (section 4).
   reinstall; a run from source is `python.exe` and has its own. Elsewhere
   nothing is asked.
 - Verified by: `tests/domain/test_system_volume.py`, `tests/application/test_system_silence.py`, `tests/ui/test_output_messages.py::test_windows_holding_stellody_silent_is_said`, plus reading a real setting off the reference machine.
+
+**FR-O22 The device list is never taken again beside a stream being changed**
+- Requirement: Every open, start, stop and close of the output stream shall
+  wait for any other in progress, whichever thread asks. While one is in
+  progress, the question of which rates the device takes exclusively shall be
+  answered unknown rather than wait or take PortAudio's list again. That
+  question shall be asked when the output moves, when the list of devices
+  changes, when an output is chosen, when Radio mode is left and when a
+  different song loads; never on the transport's tick. The output moving and
+  the list changing shall each be written in the diary. Reported by Oliver on
+  2026-12-08 and reproduced with the installed build: a station playing, the
+  USB device unplugged and plugged back, a station chosen, then a crash inside
+  `Pa_CloseStream` writing to memory the listing had freed.
+- Verified by: `tests/infrastructure/test_device_relisting.py`, `tests/ui/test_exclusive_follows_the_device.py::test_the_device_is_asked_on_events_never_on_the_tick`, plus the unplug repeated on a build carrying the change.
 
 ### 3.2 Non-functional
 

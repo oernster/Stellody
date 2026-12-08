@@ -351,6 +351,19 @@ filter.
 **An album is kept whole.** A hit is selected and its row flashed; Return asks
 the same phrase again.
 
+**A match the filter hides is said, not silent.** `matches` in
+`stellody/domain/searching.py` is the one rule for whether a phrase keeps an
+album; `narrowed` uses it and `hidden` counts the matches the filter took away.
+`_say_hidden` in `stellody/ui/searching.py` holds `filter_hides` on the status
+bar and clears only its own words; the tray's `filter_pulse` (`ButtonPulse`,
+`stellody/ui/button_pulse.py`) rings the Filter button in the palette's
+`warning` colour `PULSES` times when matches first go missing and again on
+Return. It is a signal with an end, not a fourth ring state. Entering Radio
+mode takes both away (`quiet_hidden`), since its Filter narrows stations. Held
+by `tests/domain/test_searching.py::TestHidden`,
+`tests/ui/test_filtering_by_genre.py::TestSayingWhatTheFilterHides` and
+`tests/ui/test_button_pulse.py::TestThePulse`.
+
 **A keystroke resets the model**, as do inverting the order and rescanning. So
 the pane under the sleeves is reopened; the delegate in
 `stellody/ui/covering.py` paints the flash itself (Qt never asks a selected row
@@ -385,8 +398,9 @@ The candidate genre cache file is renamed whenever the rule changes.
 **The filter is pure and takes a field.** `Narrowing` and `narrowed_to` live in
 `stellody/domain/narrowing.py`; `Narrowing.years` carries the years (FR-D99).
 Any, not all (Oliver's ruling): each tick widens. A ticked style means that
-style alone. "Not stated" is a box. The filter runs before the phrase; neither
-knows about the other.
+style alone. "Not stated" is a box. The filter runs before the phrase (`_asked`
+in `stellody/ui/searching.py`); neither domain module knows about the other.
+The window alone compares them, through `hidden` (see Searching).
 
 ## Ratings and play counts
 
@@ -566,7 +580,8 @@ so leaving the library touches nothing in it; the mode is never saved.
   `station_stream.py` (a station's stream, its logo and the homepage read for
   one where the favicon gives nothing), `live_reader.py` (the
   buffer the engine's feeder drains through `WasapiPlayback.load_live`),
-  `logo_cache.py` and `radio_rows.py` (tables in the library database).
+  `logo_cache.py` (logos kept as files under Stellody's own data directory)
+  and `radio_rows.py` (tables in the library database).
 - **UI.** `radio_mode.py`, `mode_buttons.py`, `radio_stations.py`,
   `radio_favourites.py`, `radio_own_stations.py` (stations added by address,
   M3U), `radio_filtering.py`, `radio_words.py`, `radio_listening.py` (the
@@ -695,6 +710,17 @@ answer until the output moves or the list changes. PortAudio's list is retaken
 only while no stream is open, since retaking closes it; until then the answer
 is unknown, which stands nothing down. A Mac is not asked.
 
+**One change to the stream at a time.** Retaking the list frees every stream
+PortAudio holds, so it must never run beside a stream being closed on another
+thread: a station starts on its own thread while the window asks from its own.
+`WasapiPlayback` holds one re-entrant lock across every open, start, stop and
+close; its `exclusive_rates` takes the lock only if it is free and answers
+unknown otherwise. The window asks only on events (`Switches.device_changed`:
+the output moving, the list changing, an output chosen, Radio mode left) and
+when a different song loads, never on the transport's tick (OUTPUTS.md FR-O22).
+Held by `tests/infrastructure/test_device_relisting.py` and
+`tests/ui/test_exclusive_follows_the_device.py::test_the_device_is_asked_on_events_never_on_the_tick`.
+
 **An unforeseen refusal takes the switch back to shared**:
 `follow_output_refusal` calls `Transport.stand_down_to_shared`, leaving the
 stream alone.
@@ -729,8 +755,9 @@ the stream first; the feeder marks the session interrupted rather than ended
 **Underruns and buffering.** `stellody/infrastructure/dropouts.py` watches the
 room in the buffer (PortAudio's underflow flag is blind on shared WASAPI) and
 writes each dry spell to the diary; `stellody/infrastructure/buffering.py`
-asks every stream for `BUFFER_BLOCKS` blocks of queue and `lead_frames` counts
-it for position and pictures; metering is in
+asks every stream for `BUFFER_BLOCKS` blocks of queue;
+`WasapiPlayback.lead_frames` (`stellody/infrastructure/session_readings.py`)
+counts it for position and pictures; metering is in
 `stellody/infrastructure/metering.py`. Held by
 `tests/infrastructure/test_dropouts.py` and
 `tests/infrastructure/test_buffering.py`.

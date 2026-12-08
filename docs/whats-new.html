@@ -4,14 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>What's new in Stellody: release history</title>
-  <meta name="description" content="Stellody's release history: the station playing in view with logos for far more stations, internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
+  <meta name="description" content="Stellody's release history: no crash when the sound output is unplugged, a search that says when the filter is hiding what it found, the station playing in view with logos for far more stations, internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
   <link rel="canonical" href="https://stellody.co.uk/whats-new.html">
   <meta name="theme-color" content="#0d1220">
   <meta property="og:type" content="website">
   <meta property="og:site_name" content="Stellody">
   <meta property="og:url" content="https://stellody.co.uk/whats-new.html">
   <meta property="og:title" content="What's new in Stellody: release history">
-  <meta property="og:description" content="Stellody's release history: the station playing in view with logos for far more stations, internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
+  <meta property="og:description" content="Stellody's release history: no crash when the sound output is unplugged, a search that says when the filter is hiding what it found, the station playing in view with logos for far more stations, internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.">
   <meta property="og:image" content="https://stellody.co.uk/stellody-512.png">
   <meta property="og:image:alt" content="Stellody app icon">
   <meta property="og:locale" content="en_GB">
@@ -21,7 +21,7 @@
     "@context": "https://schema.org",
     "@type": "WebPage",
     "name": "What's new in Stellody: release history",
-    "description": "Stellody's release history: the station playing in view with logos for far more stations, internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.",
+    "description": "Stellody's release history: no crash when the sound output is unplugged, a search that says when the filter is hiding what it found, the station playing in view with logos for far more stations, internet radio from around the world, a much smaller download, a warning when Windows keeps it silent, cover art that appears again, taste profiles, library backups, discovery by year and by series, a choice of output device, exclusive output and every release before them.",
     "url": "https://stellody.co.uk/whats-new.html",
     "primaryImageOfPage": "https://stellody.co.uk/stellody-512.png",
     "isPartOf": {"@type": "WebSite", "@id": "https://stellody.co.uk/#site",
@@ -36,7 +36,7 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:opsz,wght@14..32,300;14..32,400;14..32,500;14..32,600;14..32,700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="styles.css?v=8cd5ec520a">
+  <link rel="stylesheet" href="styles.css?v=c18eff5b9f">
 <script>window.goatcounter = {path: function (p) { return location.host + p }}</script>
 <script data-goatcounter="https://oernster.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </head>
@@ -61,8 +61,10 @@
   <div class="section-label">Changelog</div>
   <h2 class="section-title">What's new.</h2>
   <p style="max-width:70ch;">
-    The newest release lets the station playing fill the window, finds logos for far more stations
-    and counts the time you have listened. The one before it gave Stellody a second mode: internet
+    The newest release stays steady when the sound output is unplugged and plugged back in; it also
+    says when the library's filter is hiding what a search found. The one before
+    it let the station playing fill the window, found logos for far more stations and counted the
+    time you have listened. Before that came Stellody's second mode: internet
     radio from around the world, chosen by country flag, with favourites, recent plays and a filter,
     played through the same sound chain as your own music. The releases before those turned on discovery (finding the records you are missing by
     year, by compilation series and by DJ mix), then added a backup of everything Stellody knows, a
@@ -73,7 +75,20 @@
   <div class="changelog-grid">
 
     <div class="cl-entry">
-      <div class="ver-tag">v<!--VERSION-->2.1.0<!--/VERSION--></div>
+      <div class="ver-tag">v<!--VERSION-->2.2.0<!--/VERSION--></div>
+      <h3>Steady when the sound output comes and goes</h3>
+      <ul>
+        <li>Unplugging the USB sound device while a station played, plugging it back in and then choosing a station could close Stellody outright. Every change to the sound stream now waits its turn, so the device list is never taken again while a stream is still being closed</li>
+        <li>Whether the device takes exclusive output is asked when the output moves, a device comes or goes, an output is chosen or a different song loads, rather than four times a second</li>
+        <li>The art size button is disabled while one station fills Radio mode's window, where there is nothing to size</li>
+        <li>The genre and year filter is applied before a search, so an album it leaves out answers no search at all. A genre filter leaves out an album with no genre unless that box is ticked; any year range leaves out an album with no year. So a filter left on from earlier could make an untagged album the last scan had just named look missing</li>
+        <li>Now, when what you type matches albums the filter is hiding, the status line says how many and the Filter button pulses an amber ring three times. Pressing Return in the search box pulses it again</li>
+        <li>Clearing the filter brings the album back; so does ticking the box for albums with no genre</li>
+      </ul>
+    </div>
+
+    <div class="cl-entry">
+      <div class="ver-tag">v2.1.0</div>
       <h3>The station playing fills the window</h3>
       <ul>
         <li>While a station plays, its logo fills Radio mode's window with its name, what it says is playing, its country and language, its genres and its codec and bitrate; its homepage is a link that opens in your browser</li>
@@ -663,7 +678,7 @@
     </div>
     <div class="footer-bottom">
       <p>A free, quiet music player for the collection you already own, with the world's radio beside it. No cloud, no account.
-      Version <!--VERSION-->2.1.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
+      Version <!--VERSION-->2.2.0<!--/VERSION-->, model under GPL-3.0, user interface under LGPL-3.0.
       A commercial licence for my own code is also available, separately from the open-source licences: see <a href="https://ernster.dev/commercial-licensing.html">commercial licensing</a>.
       &copy; Oliver Ernster</p>
     </div>

@@ -42,7 +42,8 @@ at a shop selling what you are missing; it sells nothing itself.
 
 - **Library** ([page](https://stellody.co.uk/library.html)): a wall of covers
   or a plain list; search as you type; albums split across files, folders or
-  bonus discs gathered into one; a genre and year filter; your own statement of
+  bonus discs gathered into one; a genre and year filter that says when it is
+  hiding what a search found; your own statement of
   what an album or song is, kept by Stellody and never written to the file;
   corrections you can keep then undo; album art from your files or a search
   you choose from; stars, play counts and album ratings; bonus videos played

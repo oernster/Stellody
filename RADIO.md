@@ -14,7 +14,7 @@ item in section 9 is changed only once Oliver has ruled on it.
 | Audio | soundfile (libsndfile) and PyAV (FFmpeg) to decode; sounddevice (PortAudio) to play; numpy between them |
 | Tags | mutagen |
 | Storage | SQLite through `sqlite3`; JSON files for discovery and shops |
-| Network | `PySide6.QtNetwork` (`fetching.py`, the DNS record in `radio_browser.py`), `urllib` (`cover_search.py`, `update_source.py`, `radio_browser.py`, `station_stream.py`) |
+| Network | `PySide6.QtNetwork` (`fetching.py`, the DNS record in `radio_browser.py`, the single-instance channel in `instance.py`), `urllib` (`cover_search.py`, `update_source.py`, `radio_browser.py`, `station_stream.py`) |
 | Tests | pytest, pytest-cov, pytest-qt; no mocking library, Qt never mocked (`TESTING.md`) |
 | Style | black (88, py313), flake8 (`setup.cfg`), ruff; all three run as assertions too (invariant 9) |
 | Gate | `gate.ps1`: black, flake8, ruff, then `pytest tests`, every step on `venv\Scripts\python.exe` |
@@ -879,7 +879,10 @@ the directory through `RadioService.facets`, off the interface thread.
 **FR-R68 A filter that is on says so**
 - Requirement: While a filter is on in Radio mode, the Filter button shall be
   held down with a tooltip naming what it asks for; Player mode's own filter
-  shall be shown again, unchanged, on the way back.
+  shall be shown again, unchanged, on the way back. The amber pulse and the
+  status line saying the library's filter is hiding what a search matched
+  belong to Player mode's search: Radio mode's filter never starts them and
+  entering Radio mode takes them away.
 - Verified by: `tests/ui/test_radio_filter.py::TestTheButton`
 
 **FR-R69 Nothing matching**
@@ -941,3 +944,11 @@ page is `StationView` (`ui/station_view.py`); the window's half is
   an apple touch icon, an icon of 192 pixels and one of 32, then `og:image`,
   is tried in that order.
 - Verified by: `tests/domain/test_station_icons.py`, `tests/infrastructure/test_logo_cache.py::TestTheHomepage`, `tests/infrastructure/test_station_stream.py::TestHomepages`
+
+**FR-R82 Nothing to size over one station**
+- Requirement: While Radio mode's area shows the station playing (FR-R79), the
+  art size button and its menu entries shall be disabled, since the station
+  is drawn at one size of its own. The flags, the stations, Stop, the globe
+  and Player mode give it back; over the list it stays disabled as ever
+  (Oliver's ruling, 2026-12-08).
+- Verified by: `tests/ui/test_radio_listening.py::TestTheSizeButton`

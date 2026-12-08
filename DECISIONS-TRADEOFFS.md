@@ -124,8 +124,11 @@ or rescan; a play counts only when a track reaches its end.
 ### Search is a plain pass over what is shown
 
 Search runs over the library as shown rather than SQLite's full-text index,
-which would hold raw tags while the screen shows corrected ones. It finds
-exactly what is on screen; the work grows with the library.
+which would hold raw tags while the screen shows corrected ones. A phrase
+searches what the filter left rather than reaching past it; where the filter
+hid a match, the status line says how many and the Filter button pulses, so a
+filter left on never passes for an album gone missing. It finds exactly what is
+on screen; the work grows with the library.
 
 ### Compilations are one artist, ordered by title; a settled genre list
 
@@ -187,6 +190,16 @@ offered only where the device can take the song. The readout says bit perfect
 only when exclusive output was granted at the file's format with volume full
 and no equalizer curve. No levelling is applied. No claim rests on an
 unhonoured request; the default is not bit-perfect.
+
+### The device is asked on events; its stream changes one at a time
+
+What the sound device takes is asked when something changes (the output
+moving, a device arriving or leaving, an output chosen, a different song
+loaded) rather than on a timer; every change to the stream waits for any
+other. A timer was simpler but kept the driver busy four times a second and
+let a device listing run beside a stream being closed on another thread, which
+crashed when a USB device was unplugged. The cost is a moment while a change is
+under way when the answer is unknown; unknown stands nothing down.
 
 ### The transport works by state, not timing
 

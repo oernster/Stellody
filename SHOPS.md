@@ -475,7 +475,8 @@ answers only whether the machine took the address (FR-S13).
 
 - `shops` is the list in use, in dialog order; `shipped` is the release list
   last settled against, which tells edited from untouched (FR-S32, FR-S33). A
-  missing or non-list `shipped` is read as settled against this release.
+  missing, empty or non-list `shipped` is read as settled against this
+  release.
 - `deleted` is the deleted record (FR-S25, FR-S26, FR-S36); `retired` the
   retired record (FR-S34, FR-S35).
 - `name` and `template` are required; a row missing either is kept in place
