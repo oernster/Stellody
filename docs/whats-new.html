@@ -79,6 +79,7 @@
       <h3>Steady when the sound output comes and goes</h3>
       <ul>
         <li>Unplugging the USB sound device while a station played, plugging it back in and then choosing a station could close Stellody outright. Every change to the sound stream now waits its turn, so the device list is never taken again while a stream is still being closed</li>
+        <li>A station whose sound output goes away stops by itself and stays on screen with Play offered; one press connects it again wherever the sound now goes, with no Stop and no trip to the flags first</li>
         <li>Whether the device takes exclusive output is asked when the output moves, a device comes or goes, an output is chosen or a different song loads, rather than four times a second</li>
         <li>The art size button is disabled while one station fills Radio mode's window, where there is nothing to size</li>
         <li>The genre and year filter is applied before a search, so an album it leaves out answers no search at all. A genre filter leaves out an album with no genre unless that box is ticked; any year range leaves out an album with no year. So a filter left on from earlier could make an untagged album the last scan had just named look missing</li>

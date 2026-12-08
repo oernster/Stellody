@@ -952,3 +952,16 @@ page is `StationView` (`ui/station_view.py`); the window's half is
   and Player mode give it back; over the list it stays disabled as ever
   (Oliver's ruling, 2026-12-08).
 - Verified by: `tests/ui/test_radio_listening.py::TestTheSizeButton`
+
+**FR-R83 A lost device stops the station, ready to play again**
+- Requirement: When the device a station plays on goes away, the station
+  shall be disconnected and read as stopped, staying in hand and in view; the
+  play button shall be offered for it and the status line shall say so. One
+  press of Play shall connect it again wherever the output now is. Nothing
+  shall start by itself when a device returns, as a library track's pause
+  stands (FR-O15). The engine tells of the device going from the feeder the
+  moment its write fails, which is before the system reports it, so no poll
+  is needed. Reported by Oliver on 2026-12-08: the station still read as
+  playing, so Play was locked out and replaying took a Stop (or the globe and
+  back). Oliver ruled on the behaviour the same day.
+- Verified by: `tests/application/test_radio_playing.py::TestALostDevice`, `tests/infrastructure/test_pausing_is_not_an_ending.py::TestADeviceThatFailsWhilePlaying`, `tests/ui/test_radio_listening.py::TestALostDevice`, `tests/ui/test_output_composition.py::test_the_device_going_reaches_the_window`, plus the unplug repeated on a build carrying the change.
