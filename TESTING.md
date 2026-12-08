@@ -11,13 +11,22 @@ and `RADIO.md` name the test behind each requirement.
 .\gate.ps1
 ```
 
-In order: `black --check .`, `flake8`, `ruff check .`, then `pytest tests`.
-Every step runs with `venv\Scripts\python.exe` under
+In order: `black --check .`, `flake8`, `ruff check .`, then
+`pytest tests -n auto`. Every step runs with `venv\Scripts\python.exe` under
 `QT_QPA_PLATFORM=offscreen`, so no window appears; the first failure stops the
 run.
 
-A full run takes about fourteen minutes. A run quiet for several minutes is not
-stuck; add `-v` to a pytest run by hand to watch it move.
+The suite runs in parallel through pytest-xdist: `-n auto` starts one worker
+per core the machine has, counted when the run starts. Coverage is gathered
+from every worker and the floor applies to their sum. On the reference
+machine's 24 cores a full run takes under two minutes, where one process took
+fourteen. `-n auto` lives in `gate.ps1` rather than in `pyproject.toml`, so a
+partial run by hand does not start a worker per core for one file.
+
+**A test that claims something machine-wide takes a name of its own.** A
+system semaphore, a shared memory segment and a local socket are named for the
+machine, so two workers using one name claim each other's.
+`tests/machine_names.py` adds the process id; use `own()` for any such name.
 
 ## Reading a result
 
@@ -59,8 +68,8 @@ the last line counts the tests without running them.
 
 - **Use the project's Python.** `tests/structural/test_environment.py` fails
   the run under any other interpreter.
-- **One run at a time.** `tests/infrastructure/test_instance.py` takes a
-  machine-wide claim, so a second concurrent run fails falsely.
+- **A large partial run goes faster in parallel.** Add `-n auto`, as the gate
+  does, to a run of a whole directory such as `tests\ui`.
 - `tests/conftest.py` sets the offscreen platform, refuses any test that tries
   to start `stellody.exe` and sends the diary to the test's own temporary
   folder.

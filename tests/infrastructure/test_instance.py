@@ -12,14 +12,15 @@ a local socket are the same three objects on Windows, Linux and macOS.
 from __future__ import annotations
 
 import pytest
+from machine_names import own
 from PySide6.QtNetwork import QLocalServer, QLocalSocket
 from PySide6.QtWidgets import QApplication
 
 from stellody.infrastructure.instance import SingleInstance
 
-GUARD = "Stellody.tests.guard"
-CLAIM = "Stellody.tests.claim"
-CHANNEL = "Stellody.tests.activation"
+GUARD = own("Stellody.tests.guard")
+CLAIM = own("Stellody.tests.claim")
+CHANNEL = own("Stellody.tests.activation")
 
 
 @pytest.fixture

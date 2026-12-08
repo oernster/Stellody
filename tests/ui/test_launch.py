@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import time
 
+from machine_names import own
 from PySide6.QtWidgets import QApplication
 from recording_player import RecordingPlayer
 
@@ -30,10 +31,11 @@ from stellody.ui.worker import ScanRunner
 
 ROOT = "H:/FLACMusic"
 # Names of this test's own, so a real copy of the application running
-# on this machine is neither consulted nor disturbed.
-TEST_GUARD = "Stellody.launch.tests.guard"
-TEST_CLAIM = "Stellody.launch.tests.claim"
-TEST_CHANNEL = "Stellody.launch.tests.activation"
+# on this machine is neither consulted nor disturbed; each test process's own,
+# so parallel workers do not claim each other's (`machine_names.py`).
+TEST_GUARD = own("Stellody.launch.tests.guard")
+TEST_CLAIM = own("Stellody.launch.tests.claim")
+TEST_CHANNEL = own("Stellody.launch.tests.activation")
 # More folders than a cancelled scan will get through; more than the test is
 # willing to wait for one that ignores the ask.
 FOLDERS_IN_A_LONG_SCAN = 200_000
