@@ -29,6 +29,7 @@ from stellody.domain.including import OWN_ALBUMS, Including
 from stellody.domain.release_years import ANY_YEAR, ReleaseYears
 from stellody.ui.results_words import plainly
 from stellody.ui.standing_in import say_nothing
+from stellody.ui.thread_keeper import ThreadKeeper, waited_out
 
 # Handed one line about a failure, for the log rather than for the screen.
 Note = Callable[[str], None]
@@ -115,6 +116,9 @@ class ExpansionRunner(QObject):
         # FR-D85, FR-D100.
         self._including = including
         self._asking: dict[str, tuple[QThread, ExpansionWorker]] = {}
+        # Questions given up on that did not end within the wait, each with
+        # its worker, until its thread ends. See `thread_keeper.py`.
+        self._keeper = ThreadKeeper(self)
 
     def asking_about(self, identifier: str) -> bool:
         """True while a question about this artist is in flight."""
@@ -147,7 +151,11 @@ class ExpansionRunner(QObject):
         for thread, worker in tuple(self._asking.values()):
             worker.cancel()
             thread.quit()
-            thread.wait(milliseconds)
+            if not thread.wait(milliseconds):
+                # Whatever it says now reaches nobody; it is held, not dropped.
+                worker.ready.disconnect()
+                worker.failed.disconnect()
+                self._keeper.hold(thread, worker)
         self._asking.clear()
 
     @Slot(str, object)
@@ -167,7 +175,6 @@ class ExpansionRunner(QObject):
         held = self._asking.pop(identifier, None)
         if held is None:
             return
+        # The worker stays held by this pair until its thread has ended.
         thread, _worker = held
-        thread.quit()
-        thread.wait()
-        thread.deleteLater()
+        waited_out(thread)

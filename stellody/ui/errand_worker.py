@@ -17,6 +17,8 @@ from collections.abc import Callable
 
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
+from stellody.ui.thread_keeper import waited_out
+
 Errand = Callable[[], object]
 
 
@@ -105,14 +107,10 @@ class ErrandRunner(QObject):
         callback(error)
 
     def _finish(self) -> None:
-        """Stop the thread and release both it and the worker."""
-        thread = self._thread
+        """Stop the thread, then release both it and the worker."""
+        waited_out(self._thread)
         self._thread = None
         self._worker = None
-        if thread is not None:
-            thread.quit()
-            thread.wait()
-            thread.deleteLater()
 
 
 def _ignored(_value: object) -> None:

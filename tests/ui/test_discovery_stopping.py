@@ -340,7 +340,7 @@ def test_an_abandoned_run_lets_go_of_its_thread_without_qt_complaining(
         assert briefly.began.wait(SETTLE_LIMIT_S), "the run is genuinely under way"
         runner.cancel()
         deadline = time.monotonic() + SETTLE_LIMIT_S
-        while time.monotonic() < deadline and runner._abandoned:
+        while time.monotonic() < deadline and runner._keeper.waiting:
             application.processEvents()
             time.sleep(SETTLE_SLICE_S)
         application.processEvents()
@@ -350,4 +350,4 @@ def test_an_abandoned_run_lets_go_of_its_thread_without_qt_complaining(
     assert [
         heard for heard in said if "wait on itself" not in heard
     ] == said, f"Qt complained about the thread being let go of: {said}"
-    assert not runner._abandoned, "and the thread was actually released"
+    assert not runner._keeper.waiting, "and the thread was actually released"

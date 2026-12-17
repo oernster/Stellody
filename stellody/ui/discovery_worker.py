@@ -19,6 +19,7 @@ from stellody.application.values import DiscoveryProgress, RunReport
 from stellody.domain.album import Album
 from stellody.domain.including import OWN_ALBUMS, Including
 from stellody.domain.release_years import ANY_YEAR, ReleaseYears
+from stellody.ui.thread_keeper import ThreadKeeper, waited_out
 
 # Long enough for the request in flight when the cancel arrives, short enough
 # that a run wedged on an unresponsive service cannot hold the quit for ever.
@@ -95,9 +96,11 @@ class DiscoveryRunner(QObject):
         super().__init__(parent)
         self._thread: QThread | None = None
         self._worker: DiscoveryWorker | None = None
-        # Runs somebody stopped, still winding down. Held so Qt does not
-        # destroy a thread that is still running, which ends the process.
-        self._abandoned: list[QThread] = []
+        # Runs somebody stopped, still winding down, each with its worker.
+        # Held so Qt does not destroy a thread that is still running, which
+        # ends the process; the worker too, since freeing one its thread could
+        # still start faulted it as well (see `thread_keeper.py`).
+        self._keeper = ThreadKeeper(self)
 
     @property
     def running(self) -> bool:
@@ -161,23 +164,8 @@ class DiscoveryRunner(QObject):
         # and caught by Qt saying "thread tried to wait on itself".
         worker.completed.connect(thread.quit)
         worker.failed.connect(thread.quit)
-        thread.finished.connect(self._abandoned_gone)
-        self._abandoned.append(thread)
+        self._keeper.hold(thread, worker)
         self.stopped.emit()
-
-    @Slot()
-    def _abandoned_gone(self) -> None:
-        """An abandoned thread has ended; let go of it.
-
-        Reached from the thread's own `finished`, so there is nothing left to
-        wait for: waiting was what went wrong, since the wait ran ON the thread
-        being waited for and Qt refused it. The list is touched here rather
-        than there for the same reason, as it belongs to the interface thread.
-        """
-        thread = self.sender()
-        if thread in self._abandoned:
-            self._abandoned.remove(thread)
-        thread.deleteLater()
 
     def wait(self, milliseconds: int = WAIT_MS) -> None:
         """Block until every run finishes, abandoned ones included.
@@ -199,11 +187,7 @@ class DiscoveryRunner(QObject):
         if thread is not None:
             thread.quit()
             thread.wait(milliseconds)
-        for abandoned in tuple(self._abandoned):
-            abandoned.quit()
-            abandoned.wait(milliseconds)
-            if abandoned in self._abandoned:
-                self._abandoned.remove(abandoned)
+        self._keeper.stop(milliseconds)
 
     @Slot(object)
     def _on_progress(self, progress: DiscoveryProgress) -> None:
@@ -223,12 +207,8 @@ class DiscoveryRunner(QObject):
         self.failed.emit(message)
 
     def _finish(self) -> None:
-        """Stop the thread and release both it and the worker."""
-        thread = self._thread
+        """Stop the thread, then release both it and the worker."""
+        waited_out(self._thread)
         self._thread = None
         self._worker = None
-        if thread is not None:
-            thread.quit()
-            thread.wait()
-            thread.deleteLater()
         self.stopped.emit()

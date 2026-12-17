@@ -43,6 +43,7 @@ from PySide6.QtCore import QObject, QThread, Signal, Slot
 from stellody.application.choosing_covers import ChooseCover
 from stellody.domain.cover_choice import CoverCandidate, CoverOffer
 from stellody.domain.identity import AlbumIdentity
+from stellody.ui.thread_keeper import ThreadKeeper
 
 # Longer than one read slice (`SLICE_S` in `infrastructure/cover_search.py`),
 # so a request noticing a cancel ends inside it. Only quitting waits on it;
@@ -168,61 +169,6 @@ class KeepWorker(QObject):
             self.kept.emit(self._key, kept)
 
 
-class ThreadKeeper(QObject):
-    """Holds threads that outlived the errands that started them.
-
-    Given to a runner by something long lived, the window, so that a thread
-    still in a request when its dialog closes is owned by an object that is
-    still there. Each is let go of the moment it finishes, so nothing is held
-    a second longer than the request it is waiting on.
-    """
-
-    def __init__(self, parent: QObject | None = None) -> None:
-        super().__init__(parent)
-        self._held: list[tuple[QThread, QObject]] = []
-
-    @property
-    def waiting(self) -> int:
-        """How many threads are still in a request nobody is waiting for."""
-        return len(self._held)
-
-    def hold(self, thread: QThread, worker: QObject) -> None:
-        """Take a thread over, with the worker whose run it is still in.
-
-        The worker is held too. It sits on that thread with no parent of its
-        own, so dropping the last reference to it would delete an object that
-        is in the middle of its own method.
-
-        Connected before the finished state is read, then read: a thread that
-        ends between the two would otherwise be held for ever, since its one
-        announcement had already been made when the connection was set up.
-        """
-        thread.setParent(self)
-        self._held.append((thread, worker))
-        thread.finished.connect(lambda: self._forget(thread))
-        if thread.isFinished():
-            self._forget(thread)
-
-    def stop(self) -> None:
-        """Ask everything held to end, then let go of whatever did."""
-        for thread, _worker in list(self._held):
-            thread.quit()
-            if thread.wait(WAIT_MS):
-                self._forget(thread)
-
-    def _forget(self, thread: QThread) -> None:
-        """Drop one thread that has finished, plus the worker it carried.
-
-        Asked twice for the same thread where it ended as it was handed over,
-        so it removes what is there rather than assuming anything is.
-        """
-        held = [pair for pair in self._held if pair[0] is not thread]
-        if len(held) == len(self._held):
-            return
-        self._held = held
-        thread.deleteLater()
-
-
 class CoverRunner(QObject):
     """Keeps one errand in flight and drops the answer to any it let go of."""
 
@@ -294,7 +240,7 @@ class CoverRunner(QObject):
     def stop(self) -> None:
         """Let go of everything on the way out."""
         self.cancel()
-        self._keeper.stop()
+        self._keeper.stop(WAIT_MS)
 
     def _begin(self, worker: SearchWorker | KeepWorker) -> None:
         """Put one errand on a thread of its own, after dropping the last."""
@@ -341,8 +287,10 @@ class CoverRunner(QObject):
         window sitting idle keeps a thread for every album ever looked up and
         the runner reports itself busy for the rest of the session.
         """
-        thread = self._thread
+        worker, thread = self._worker, self._thread
         self._worker = None
         self._thread = None
-        if thread is not None:
-            self._let_go(thread)
+        if thread is not None and worker is not None and not self._let_go(thread):
+            # Not ended within the wait, so held with its worker. See
+            # `thread_keeper.py` for what dropping the worker here cost.
+            self._keeper.hold(thread, worker)

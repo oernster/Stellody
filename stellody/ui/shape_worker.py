@@ -23,7 +23,8 @@ wait below, because `quit` cannot interrupt a decode: every step through the
 library froze the window. The measurement is now told to give up, which it does
 at the next block it reads; the thread is set aside rather than waited on.
 A thread that has not finished is held rather than forgotten, since Qt ends the
-process over a running thread that is destroyed.
+process over a running thread that is destroyed; its worker is held with it,
+since freeing one its thread could still start faulted the process.
 """
 
 from __future__ import annotations
@@ -33,6 +34,7 @@ from PySide6.QtCore import QObject, QThread, Signal, Slot
 from stellody.application.shapes import TrackShapes
 from stellody.domain.track import TrackSource
 from stellody.domain.waveform import Envelope
+from stellody.ui.thread_keeper import ThreadKeeper
 
 # Long enough for a measurement to notice it is not wanted, short enough that
 # shutting down never feels like a hang. A measurement is pure reading, so
@@ -71,7 +73,13 @@ class ShapeWorker(QObject):
         Nothing here may raise. It runs on a thread with nobody above it to
         catch anything; a picture that cannot be drawn is not a reason to
         take the application down.
+
+        A measurement let go of before it began is not begun at all, so
+        skipping through an album opens nothing it passes. Its worker is kept
+        until its thread ends, which means this is still reached for it.
         """
+        if self._cancelled:
+            return
         self._say(self._measurement())
 
     def _measurement(self) -> Envelope | None:
@@ -111,7 +119,8 @@ class ShapeRunner(QObject):
         self._thread: QThread | None = None
         self._worker: ShapeWorker | None = None
         self._wanted: TrackSource | None = None
-        self._retired: list[QThread] = []
+        # Measurements let go of, each with its worker, until its thread ends.
+        self._keeper = ThreadKeeper(self)
 
     @property
     def running(self) -> bool:
@@ -121,7 +130,7 @@ class ShapeRunner(QObject):
     @property
     def retired(self) -> int:
         """How many measurements were set aside before they had finished."""
-        return len(self._retired)
+        return self._keeper.waiting
 
     def measure(self, source: TrackSource) -> None:
         """Measure this track's file, dropping whatever was being measured.
@@ -152,14 +161,12 @@ class ShapeRunner(QObject):
         self._worker = None
         if worker is not None:
             worker.cancel()
-        if thread is not None:
-            thread.quit()
-            self._retired.append(thread)
+        self._hand_over(thread, worker)
 
     def stop(self) -> None:
         """Let go of everything and wait for it, on the way out."""
         self.let_go()
-        self._retired = [thread for thread in self._retired if not thread.wait(WAIT_MS)]
+        self._keeper.stop(WAIT_MS)
 
     def wait(self, milliseconds: int = WAIT_MS) -> None:
         """Block until the measurement finishes. For shutdown and for tests."""
@@ -189,10 +196,17 @@ class ShapeRunner(QObject):
         runner reports itself busy for the rest of the session and keeps a
         thread for every track ever measured.
         """
-        thread = self._thread
+        worker, thread = self._worker, self._thread
         self._thread = None
         self._worker = None
-        if thread is not None:
+        self._hand_over(thread, worker)
+
+    def _hand_over(self, thread: QThread | None, worker: ShapeWorker | None) -> None:
+        """Ask a thread to end, holding it with its worker until it has.
+
+        Never the worker alone: one dropped as its thread was still starting
+        was freed under the `started` delivery. See `thread_keeper.py`.
+        """
+        if thread is not None and worker is not None:
             thread.quit()
-            thread.wait(WAIT_MS)
-        self._retired = [held for held in self._retired if not held.wait(0)]
+            self._keeper.hold(thread, worker)

@@ -21,7 +21,8 @@ from PySide6.QtCore import Slot
 from stellody.application.choosing_covers import ChooseCover
 from stellody.domain.album import Album
 from stellody.ui.cover_chooser import CoverChooser
-from stellody.ui.cover_worker import ThreadKeeper
+from stellody.ui.cover_worker import WAIT_MS
+from stellody.ui.thread_keeper import ThreadKeeper
 
 
 class Choosing:
@@ -83,7 +84,7 @@ class Choosing:
         still in a request after it."""
         if self._cover_dialog is not None:
             self._cover_dialog.stop()
-        self._lookups.stop()
+        self._lookups.stop(WAIT_MS)
 
     @Slot(str, object)
     def _on_chosen(self, key: str, cover: object) -> None:

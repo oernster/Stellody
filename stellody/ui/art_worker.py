@@ -21,6 +21,7 @@ from collections import deque
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
 from stellody.application.artwork import AlbumArt, AlbumArtSources
+from stellody.ui.thread_keeper import ThreadKeeper
 
 # Long enough for a read in flight to finish, short enough that shutting down
 # never feels like a hang. Reading a cover is pure reading, so abandoning one
@@ -71,6 +72,8 @@ class ArtRunner(QObject):
         self._asked: set[str] = set()
         self._thread: QThread | None = None
         self._worker: ArtWorker | None = None
+        # Reads let go of, each with its worker, until its thread ends.
+        self._keeper = ThreadKeeper(self)
 
     @property
     def running(self) -> bool:
@@ -105,13 +108,21 @@ class ArtRunner(QObject):
         self._let_go(WAIT_MS)
 
     def _let_go(self, milliseconds: int) -> None:
-        """Release the thread in flight, if there is one."""
-        thread = self._thread
+        """Release the thread in flight, if there is one; then wait for it.
+
+        Held with its worker until it ends, rather than dropping the worker
+        at once: one freed as its thread was still starting faulted the
+        process (see `thread_keeper.py`). A read held that way may still
+        happen, so what it says reaches nobody.
+        """
+        worker, thread = self._worker, self._thread
         self._thread = None
         self._worker = None
-        if thread is not None:
+        if thread is not None and worker is not None:
+            worker.read.disconnect()
             thread.quit()
-            thread.wait(milliseconds)
+            self._keeper.hold(thread, worker)
+        self._keeper.stop(milliseconds)
 
     def _pump(self) -> None:
         """Start the next cover, when nothing else is being read."""

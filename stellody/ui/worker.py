@@ -14,6 +14,7 @@ from PySide6.QtCore import QObject, QThread, Signal, Slot
 
 from stellody.application.ports import ClosableStore
 from stellody.application.scan import ScanLibrary, ScanProgress, ScanReport
+from stellody.ui.thread_keeper import waited_out
 
 # Builds the scanner ON THE THREAD THAT CALLS IT, returning the store it opened
 # so the thread can give the handle back. SQLite refuses a connection used from
@@ -150,12 +151,8 @@ class ScanRunner(QObject):
         self.failed.emit(message)
 
     def _finish(self) -> None:
-        """Stop the thread and release both it and the worker."""
-        thread = self._thread
+        """Stop the thread, then release both it and the worker."""
+        waited_out(self._thread)
         self._thread = None
         self._worker = None
-        if thread is not None:
-            thread.quit()
-            thread.wait()
-            thread.deleteLater()
         self.stopped.emit()

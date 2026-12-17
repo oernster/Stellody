@@ -43,10 +43,11 @@ from PySide6.QtWidgets import (
 from stellody.application.choosing_covers import ChooseCover
 from stellody.domain.album import Album
 from stellody.domain.cover_choice import CoverCandidate, CoverOffer
-from stellody.ui.cover_worker import CoverRunner, ThreadKeeper
+from stellody.ui.cover_worker import CoverRunner
 from stellody.ui.covering import cover_pixmap, placeholder_for
 from stellody.ui.dialogs import FirstStopDialog
 from stellody.ui.theme import Mode
+from stellody.ui.thread_keeper import ThreadKeeper
 
 # Big enough to tell one sleeve from another, small enough that a dozen fit
 # without a scroll. The archive serves its smallest thumbnail at 250, so
