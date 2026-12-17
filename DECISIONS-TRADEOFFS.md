@@ -315,8 +315,8 @@ mocks could meet.
 **Small modules; every value has one home.** A line ceiling and one place each
 for name, version, colours and icons. The cost is many small files.
 
-**Threads are owned.** Each is held until it ends and a cancelled one stops
-where it stands; one stuck in a socket ends with the process rather than being
+**Threads are owned.** Each is held with the work on it until it ends and a
+cancelled one stops where it stands; one stuck in a socket ends with the process rather than being
 torn down beneath it.
 
 **Tests with real parts**: no mocking library, Qt never mocked, every guard

@@ -31,7 +31,8 @@ machine, so two workers using one name claim each other's.
 ## Reading a result
 
 **Read the exit code, never the last line.** The coverage gate fails the run
-on its own while the summary line says nothing about it. `gate.ps1` checks
+on its own: a run can end on a line saying every test passed and still exit
+with one. `gate.ps1` checks
 `$LASTEXITCODE` after every step and throws on anything but zero; by hand, do
 the same.
 
@@ -95,6 +96,9 @@ the last line counts the tests without running them.
 - **Audio.** No audio file of a widened format is committed;
   `m4a_support.py`, `video_support.py` and `widened_support.py` in
   `tests/infrastructure/` encode real files into the test's temporary folder.
+- **A press through QTest is released.** QTest sends every later event in the
+  worker with a button it pressed still held, so a later test's hover becomes
+  a drag; `press_over` in `tests/ui/mouse_support.py` presses and releases.
 - **The interface scale.** The suite runs at scale one; a defect that shows
   only at `INTERFACE_SCALE` needs a process started at it, as
   `tests/ui/test_every_rule_is_drawn.py` does with `tests/ui/rule_sweep.py`.

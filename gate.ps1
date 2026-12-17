@@ -7,8 +7,8 @@
 # was using. Naming the interpreter here is what stops the two coming apart.
 #
 # Each step reads its own exit code rather than its output. A coverage-gated
-# pytest prints a coverage table last and no summary line, so the text says
-# nothing useful about whether it passed.
+# pytest can end on a line saying every test passed while the coverage floor
+# fails the run: measured 2026-12-17, "1232 passed" with exit code 1.
 
 $ErrorActionPreference = "Stop"
 $env:QT_QPA_PLATFORM = "offscreen"

@@ -305,6 +305,18 @@ stopped, ready to play again (FR-R83).
 `ErrandRunner`. A quit while one runs leaves without unwinding (`left_with` in
 `unwinding.py`), since a thread destroyed while running ends the process.
 
+## Work off the interface thread
+
+**A worker lives exactly as long as its thread.** A runner that lets go of a
+thread before it ends hands it to a `ThreadKeeper` with its worker; one that
+waits drops the worker only once the wait is over. A worker freed while its
+thread could still start it faulted the process (`thread_keeper.py`;
+`tests/ui/test_workers_outlive_their_threads.py`).
+
+**The main thread's network manager belongs to the application.** Every other
+thread's is let go of when that thread finishes (`per_thread.py`;
+`tests/infrastructure/test_a_fetcher_on_the_main_thread.py`).
+
 ## Covers and the update check
 
 **Cover search: nothing found, refused and unreached are three answers.** A
@@ -316,7 +328,9 @@ listing is an answer. A passing failure is asked again up to its
 **The update check has three answers:** newer, newest, unreachable. A scheduled
 check speaks only when there is something to offer; one asked for always
 answers. An unreadable version is not newer. An answer whose controller has
-gone is dropped.
+gone is dropped. The launch check and the daily one are both timers the
+controller owns, stopped when the window leaves, so no check asks after it
+(`tests/ui/test_update_check_after_close.py`).
 
 ## Backing up and restoring
 

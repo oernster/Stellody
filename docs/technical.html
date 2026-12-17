@@ -129,6 +129,12 @@
       on a real station. So a stop asks the stream to end; its own thread closes it.</p>
     </div>
     <div class="feat">
+      <h3>Work outlives no thread</h3>
+      <p>Run under a crash recorder, the checks caught a thread starting work already freed. Each
+      thread now holds its work until it ends; twenty further runs of the whole suite under the
+      recorder crashed none.</p>
+    </div>
+    <div class="feat">
       <h3>Quitting while a station connects</h3>
       <p>A connecting station cannot be stopped part way. Quitting normally then ended with an error;
       the quickest way out on Windows crashed in fifteen of thirty tries. The way out now used ran
