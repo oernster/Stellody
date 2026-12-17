@@ -8,7 +8,6 @@ from __future__ import annotations
 
 from PySide6.QtCore import QEvent, QPoint, QPointF, Qt
 from PySide6.QtGui import QMouseEvent
-from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
 from test_shop_editing import BLEEP, JUNO, QOBUZ, dialog_over
 
@@ -22,6 +21,11 @@ NO_BUTTON = Qt.MouseButton.NoButton
 NUDGE_PX = 5
 # Both runs laid end to end, which outlasts either of them alone.
 SETTLE_MS = ROOM_MS + LAND_MS
+# How long a settle may take on a loaded machine before it counts as never.
+# The glides run on Qt's animation clock, which a machine busy with the
+# parallel suite can starve: waiting a fixed SETTLE_MS was measured failing
+# two runs in eight under full load, the rows not yet handed back.
+SETTLE_TIMEOUT_MS = SETTLE_MS * 20
 
 
 def _send(handle: Handle, kind: QEvent.Type, where: QPoint, button, buttons) -> None:
@@ -72,6 +76,11 @@ def _shown(dialog) -> list[str]:
     return list(dialog.shop_buttons)
 
 
+def _landed(qtbot, dialog) -> None:
+    """Wait until the let-go row is home and the layout has the rows again."""
+    qtbot.waitUntil(lambda: not dialog.drag.busy, timeout=SETTLE_TIMEOUT_MS)
+
+
 def test_the_held_row_follows_the_pointer(application) -> None:
     """It moves as the pointer moves, before anything is let go."""
     dialog, store, *_rest = dialog_over(QOBUZ, BLEEP, JUNO)
@@ -85,20 +94,24 @@ def test_the_held_row_follows_the_pointer(application) -> None:
     _release(handle, start)
 
 
-def test_the_other_rows_make_room_before_it_is_let_go(application) -> None:
+def test_the_other_rows_make_room_before_it_is_let_go(application, qtbot) -> None:
     """Carried over the first row, the first two glide down one place each."""
     dialog, store, *_rest = dialog_over(QOBUZ, BLEEP, JUNO)
     application.processEvents()
     tops = _tops(dialog)
     handle, over_first = _to_the_top(dialog)
-    QTest.qWait(SETTLE_MS)
+
+    def made_room() -> list[int]:
+        return [dialog.controls[0].holder.y(), dialog.controls[1].holder.y()]
+
+    qtbot.waitUntil(lambda: made_room() == tops[1:], timeout=SETTLE_TIMEOUT_MS)
     assert dialog.drag.target == 0
-    assert [dialog.controls[0].holder.y(), dialog.controls[1].holder.y()] == tops[1:]
+    assert made_room() == tops[1:]
     assert store.held.rows == (QOBUZ, BLEEP, JUNO)
     _release(handle, over_first)
 
 
-def test_dragging_the_handle_moves_the_shop(application) -> None:
+def test_dragging_the_handle_moves_the_shop(application, qtbot) -> None:
     """FR-S27: written the moment it is let go, then drawn where it landed."""
     dialog, store, *_rest = dialog_over(QOBUZ, BLEEP, JUNO)
     application.processEvents()
@@ -106,19 +119,19 @@ def test_dragging_the_handle_moves_the_shop(application) -> None:
     handle, over_first = _to_the_top(dialog)
     _release(handle, over_first)
     assert store.held.rows == (JUNO, QOBUZ, BLEEP)
-    QTest.qWait(SETTLE_MS)
+    _landed(qtbot, dialog)
     assert _shown(dialog) == ["Juno", "Qobuz", "Bleep"]
     assert _tops(dialog) == tops
 
 
-def test_a_move_the_file_refuses_glides_back(application) -> None:
+def test_a_move_the_file_refuses_glides_back(application, qtbot) -> None:
     """FR-S29: nothing is shown as moved when nothing was written."""
     dialog, store, *_rest = dialog_over(QOBUZ, BLEEP, JUNO, refuse=True)
     application.processEvents()
     handle, over_first = _to_the_top(dialog)
     _release(handle, over_first)
     assert "could not be saved" in dialog.said.text()
-    QTest.qWait(SETTLE_MS)
+    _landed(qtbot, dialog)
     assert store.held.rows == (QOBUZ, BLEEP, JUNO)
     assert _shown(dialog) == ["Qobuz", "Bleep", "Juno"]
     # The message takes room of its own, so the rows sit higher than they
@@ -128,7 +141,7 @@ def test_a_move_the_file_refuses_glides_back(application) -> None:
     assert dialog.controls[2].holder.y() == max(tops)
 
 
-def test_letting_go_where_it_was_taken_writes_nothing(application) -> None:
+def test_letting_go_where_it_was_taken_writes_nothing(application, qtbot) -> None:
     """A file that refuses every write says nothing, so none was tried."""
     dialog, _store, *_rest = dialog_over(QOBUZ, BLEEP, refuse=True)
     application.processEvents()
@@ -137,13 +150,13 @@ def test_letting_go_where_it_was_taken_writes_nothing(application) -> None:
     start = _middle(handle)
     _press(handle, start)
     _release(handle, start)
-    QTest.qWait(SETTLE_MS)
+    _landed(qtbot, dialog)
     assert dialog.said.text() == ""
     assert _tops(dialog) == tops
     assert not dialog.drag.busy
 
 
-def test_every_shop_can_be_dragged_to_the_bottom(application) -> None:
+def test_every_shop_can_be_dragged_to_the_bottom(application, qtbot) -> None:
     """Reported by Oliver on 2026-09-13: the last place could not be reached.
 
     Over the eight shipped shops, as a real list holds them. Measured before
@@ -163,7 +176,7 @@ def test_every_shop_can_be_dragged_to_the_bottom(application) -> None:
         assert dialog.drag.target == last, DEFAULT_SHOPS[index].name
         _release(handle, far_below)
         assert store.held.rows[-1] == DEFAULT_SHOPS[index]
-        QTest.qWait(SETTLE_MS)
+        _landed(qtbot, dialog)
         dialog.close()
 
 

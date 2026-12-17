@@ -79,6 +79,10 @@ class Leaving:
         """
         self._note("stopping the transport timer")
         self._transport_timer.stop()
+        # Its clock would otherwise ask after the library has closed.
+        self._note("stopping the update checks")
+        if self._updates is not None:
+            self._updates.stop()
         self._note("stopping the transport")
         self._transport.stop()
         # The radio plays through the same engine; stopping it here as well

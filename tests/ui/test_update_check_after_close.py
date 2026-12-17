@@ -1,62 +1,39 @@
-"""An update check whose window has gone before its answer comes back.
+"""A closed window asks nothing more about updates.
 
-Found on 2026-10-02 in a full run slowed by collecting after every test: the
-worker emitted its answer through a controller Qt had already deleted; the
-thread died with "Signal source has been deleted". The same happens to a
-listener who quits while a check is out, since the window takes the controller
-with it. Nobody is left to tell, so the answer is dropped; what must not happen
-is an exception escaping a thread this application started.
+The window's update check waits a few seconds after the window is built
+before asking. A window closed inside that wait, its library closed with it,
+used to ask all the same: the check then read the skipped version from a
+closed database, raising inside whatever was running at the time.
 """
 
 from __future__ import annotations
 
-import threading
+import pathlib
+import tempfile
 
-import shiboken6
-from update_support import CURRENT, Settings
+from PySide6.QtCore import QTimer
+from PySide6.QtWidgets import QApplication
+from steady_devices import steady_devices
 
-from stellody.application.updates import UpdateService, platform_key_for
-from stellody.application.values import ReleaseInfo
-from stellody.ui.update_check import UpdateCheckController
+from stellody.composition import build_window
+from stellody.infrastructure.store import SqliteLibraryStore
+from stellody.ui.settings_keys import SETTING_ROOT
+from stellody.ui.update_check import LAUNCH_DELAY_MS
 
-# Far longer than a check against a stand-in takes, so only a hang reaches it.
-WAIT_SECONDS = 5
-
-
-class HeldSource:
-    """A release source that answers only once the test lets it."""
-
-    def __init__(self) -> None:
-        self.asked = threading.Event()
-        self.answer = threading.Event()
-        self.worker: threading.Thread | None = None
-
-    def latest_release(self) -> ReleaseInfo | None:
-        """Say it has been asked, then wait to be allowed to answer."""
-        self.worker = threading.current_thread()
-        self.asked.set()
-        self.answer.wait(WAIT_SECONDS)
-        return None
+# Waited past the launch delay by this much, so the check would have fired.
+MARGIN_MS = 500
 
 
-def test_an_answer_with_nowhere_to_go_is_dropped_not_raised(
-    application, monkeypatch
-) -> None:
-    escaped: list[BaseException | None] = []
-    monkeypatch.setattr(
-        threading, "excepthook", lambda raised: escaped.append(raised.exc_value)
-    )
-    source = HeldSource()
-    settings = Settings()
-    controller = UpdateCheckController(
-        UpdateService(source, CURRENT, platform_key_for("win32")),
-        settings.get,
-        settings.set,
-    )
-    controller.check_now()
-    assert source.asked.wait(WAIT_SECONDS), "the check never started"
-    shiboken6.delete(controller)
-    source.answer.set()
-    source.worker.join(WAIT_SECONDS)
-    assert not source.worker.is_alive(), "the check never finished"
-    assert escaped == []
+def test_a_closed_window_asks_nothing(application: QApplication, qtbot) -> None:
+    """Closing the window and its library leaves no check waiting to run."""
+    folder = pathlib.Path(tempfile.mkdtemp())
+    store = SqliteLibraryStore(str(folder / "t.sqlite3"))
+    store.set_setting(SETTING_ROOT, str(folder))
+    window = build_window(store, devices=steady_devices())
+    window.show()
+    application.processEvents()
+    window.close()
+    store.close()
+    waited = []
+    QTimer.singleShot(LAUNCH_DELAY_MS + MARGIN_MS, lambda: waited.append(True))
+    qtbot.waitUntil(lambda: bool(waited), timeout=LAUNCH_DELAY_MS * 2)

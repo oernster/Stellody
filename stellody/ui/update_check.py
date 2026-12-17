@@ -76,7 +76,13 @@ class UpdateCheckController(QObject):
         self._get_setting = get_setting
         self._set_setting = set_setting
         self._result_ready.connect(self._show_result)
-        QTimer.singleShot(LAUNCH_DELAY_MS, self.check_quietly)
+        # Held rather than fired with QTimer.singleShot, which nothing can
+        # cancel: a window closed inside the delay must not ask afterwards.
+        self._launch = QTimer(self)
+        self._launch.setSingleShot(True)
+        self._launch.setInterval(LAUNCH_DELAY_MS)
+        self._launch.timeout.connect(self.check_quietly)
+        self._launch.start()
         self._daily = QTimer(self)
         self._daily.setInterval(DAILY_MS)
         self._daily.timeout.connect(self.check_quietly)
@@ -86,6 +92,17 @@ class UpdateCheckController(QObject):
     def check_quietly(self) -> None:
         """The check the clock asks for: it speaks only to offer something."""
         self._ask(manual=False)
+
+    def stop(self) -> None:
+        """Ask nothing more by the clock: the window is going for good.
+
+        Without this the launch check fired seconds after a window closed
+        inside its delay, reading the skipped version from a library that had
+        closed with it. A check already out still has its answer dropped by
+        `_run`.
+        """
+        self._launch.stop()
+        self._daily.stop()
 
     @Slot()
     def check_now(self) -> None:
