@@ -58,8 +58,9 @@ nothing itself.
 - **Discovery** ([page](https://stellody.co.uk/discovery.html),
   [DISCOVERY.md](DISCOVERY.md)): tick genres and Stellody asks two public music
   catalogues what those artists made that you do not hold, plus who sounds like
-  them; saved taste profiles; answers kept so a second run asks only for the
-  rest.
+  them; only full albums by default, with EPs and short albums when you ask;
+  saved taste profiles you can update; answers kept so a second run asks only
+  for the rest.
 - **Shops** ([SHOPS.md](SHOPS.md)): a ticked album opened as a search on a shop
   you choose, from a list you can edit.
 - **Formats** ([FORMATS.md](FORMATS.md)): FLAC, MP3, Ogg, Opus, WAV, AIFF, M4A

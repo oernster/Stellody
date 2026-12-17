@@ -204,6 +204,13 @@ of silences ends as unavailable, keeping the previous answer.
 match or nothing; a shared name is settled by held titles or reported. A few
 names go unanswered.
 
+**Only full albums are offered unless asked otherwise.** An album shorter than
+the minimum the listener sets is left out, judged by the length most of its
+editions share and raised to a longer deluxe edition; EPs and albums whose
+length the catalogue does not state are left out unless their boxes are ticked.
+A genuine short album is hidden until the minimum is lowered, as is one whose
+editions the catalogue never counted (Oliver's ruling).
+
 **Years narrow what is offered**, never who is asked; an undated album is hidden
 while years are set.
 
@@ -217,7 +224,9 @@ measured as it runs, so a long run is chosen knowingly.
 discards it; the answer on screen always matches what was asked.
 
 **A taste profile is the whole selection** (genres, Include choices and years)
-in one list shared by every genre chooser.
+in one list shared by every genre chooser. A changed selection can update the
+profile it came from rather than only start a new one, so refining a taste
+keeps its name; the cost is one more choice in the save offer.
 
 **The answer is read a page at a time**, capped at what a 13 inch display shows
 (Oliver's ruling).
@@ -265,7 +274,10 @@ ruling); a pointer travels further.
 so it cannot drift.
 
 **A window that does not fit is maximised** on its title bar's screen, never
-partly off screen.
+partly off screen. The Discover dialog instead stands centred on its screen,
+as tall as it needs up to that screen's height, its genres scrolling only
+beyond that, so its buttons stay in reach on any screen (Oliver's ruling). It
+moves as it grows.
 
 ## Building and installing
 

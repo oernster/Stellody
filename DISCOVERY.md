@@ -507,7 +507,10 @@ are not remembered between openings; a plausible year runs from `FIRST_YEAR` to
   were never saved, the earlier single compilations setting answers for both.
   The price prices only the first two that are ticked. The choices are written
   to the file and read back for expanding; a file without them reads as the
-  first two clear and mixes offered (Oliver's ruling). The box moved there after open folds pushed the buttons off a screen; the dialog stands centred on its screen, as tall as what it holds wants at its width up to that screen's height; only beyond that do the genres scroll, so every category open still leaves the buttons in reach on any screen (Oliver, 2026-12-17). `tests/ui/test_discovery_compilations.py`, `tests/ui/test_discovery_include_box.py`, `tests/ui/test_screen_room.py`, `tests/application/test_discovering_filed_compilations.py::test_series_need_no_credits`, `tests/application/test_discovering_filed_compilations.py::test_mixes_left_out_are_not_offered_under_their_dj`, `tests/application/test_expanding.py::test_a_run_that_left_mixes_out_leaves_them_out_on_expanding`, `tests/infrastructure/test_discovery_results.py::TestWhatTheRunTookIn`, `tests/domain/test_discovery_gaps.py::test_dj_mixes_left_out_are_not_offered`
+  first two clear and mixes offered. The dialog stands centred on its screen,
+  as tall as what it holds wants at its width up to that screen's height; only
+  beyond that do the genres scroll, so the buttons stay in reach on any screen
+  (Oliver's ruling). `tests/ui/test_discovery_compilations.py`, `tests/ui/test_discovery_include_box.py`, `tests/ui/test_screen_room.py`, `tests/application/test_discovering_filed_compilations.py::test_series_need_no_credits`, `tests/application/test_discovering_filed_compilations.py::test_mixes_left_out_are_not_offered_under_their_dj`, `tests/application/test_expanding.py::test_a_run_that_left_mixes_out_leaves_them_out_on_expanding`, `tests/infrastructure/test_discovery_results.py::TestWhatTheRunTookIn`, `tests/domain/test_discovery_gaps.py::test_dj_mixes_left_out_are_not_offered`
 - **FR-D86** Above the genres the results filter shall carry a "Show:" row, all
   ticked on first opening: Albums, DJ mixes, Series and Similar artists. Each
   kind shows only while its box is ticked (a DJ mix by DJ mixes, other albums by
@@ -582,7 +585,7 @@ asks: genres, Include boxes and years (Oliver's ruling).
   name the years after the genres. Rationale: profiles hold years (Oliver's
   ruling). `tests/domain/test_filtering_by_year.py`, `tests/ui/test_filter_years.py`
 - **FR-D100** Below the years the Discover dialog shall carry "Fewest tracks per
-  album", two digits, opening as last left and at `DEFAULT_FEWEST_TRACKS` (10)
+  album", two digits, opening as last left and at `DEFAULT_FEWEST_TRACKS`
   where never left; empty or 0 is no minimum. An album's length is the track
   count most of its editions share, a tie to the longer, raised to its longest
   deluxe edition (marked "deluxe" in title or note) where that is longer; an
@@ -595,15 +598,14 @@ asks: genres, Include boxes and years (Oliver's ruling).
   an artist as no placeholder. The minimum and the box are written to the file,
   to taste profiles and to the diary line; a file without them reads as no
   minimum. Remembered discographies without lengths are asked again. Rationale:
-  runs offered many EPs and albums of one to three tracks (Oliver's ruling,
-  2026-12-17). `tests/domain/test_album_length.py`, `tests/infrastructure/test_album_lengths_read.py`, `tests/application/test_discovering_by_length.py`, `tests/ui/test_discovery_length.py`, `tests/infrastructure/test_discovery_results.py::TestWhatTheRunTookIn`
+  an album of one to three tracks is not worth offering (Oliver's ruling). `tests/domain/test_album_length.py`, `tests/infrastructure/test_album_lengths_read.py`, `tests/application/test_discovering_by_length.py`, `tests/ui/test_discovery_length.py`, `tests/infrastructure/test_discovery_results.py::TestWhatTheRunTookIn`
 - **FR-D101** An album the catalogue types EP shall not be offered, whatever its
   length, unless FR-D85's "EPs" box is ticked; ticked, an EP is still held to
   FR-D100's minimum. It applies wherever FR-D100 does and is exempt where
   FR-D100 is. The box opens unticked where never left; it is written to the
   file, to taste profiles and to the diary line. A file without it reads as EPs
   offered, as such a run did. Remembered discographies without the EP mark are
-  asked again. Rationale: Oliver's ruling, 2026-12-17. `tests/domain/test_album_length.py::TestTheAlbumAndTheRun`, `tests/infrastructure/test_album_lengths_read.py::TestTellingAnEp`, `tests/application/test_discovering_by_length.py::TestARun::test_an_ep_is_left_out_by_default_and_offered_when_asked`, `tests/ui/test_discovery_length.py::TestTheEpsBox`
+  asked again (Oliver's ruling). `tests/domain/test_album_length.py::TestTheAlbumAndTheRun`, `tests/infrastructure/test_album_lengths_read.py::TestTellingAnEp`, `tests/application/test_discovering_by_length.py::TestARun::test_an_ep_is_left_out_by_default_and_offered_when_asked`, `tests/ui/test_discovery_length.py::TestTheEpsBox`
 - **FR-D102** Where any profile is saved, FR-D90 and FR-D98's offer shall also
   list the saved profiles with an Update button. The one shown first is the
   profile last chosen in that dialog while it is still saved; else one with
@@ -611,7 +613,7 @@ asks: genres, Include boxes and years (Oliver's ruling).
   it; Yes saves the selection under its name, No returns to the offer. From a
   genre filter the profile keeps its own Include boxes and takes the genres
   and years. Rationale: a profile put back then given years is the same taste
-  refined (Oliver, 2026-12-17). `tests/ui/test_taste_update.py`
+  refined (Oliver's ruling). `tests/ui/test_taste_update.py`
 
 ### 3.2 Non-functional requirements
 
