@@ -12,6 +12,7 @@ from collections.abc import Iterator
 
 import pytest
 from PySide6.QtCore import QPoint, Qt
+from PySide6.QtGui import QGuiApplication
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import (
     QApplication,
@@ -160,6 +161,10 @@ def _hovered_while_another_window_is_active(holder: QWidget) -> QWidget:
     other.activateWindow()
     waited_for(None, lambda: not holder.isActiveWindow(), TIP_WAIT_MS)
     assert not holder.isActiveWindow()
+    # A hover with a button held is a drag, which Qt never gives a tip; one
+    # left pressed by an earlier test in the worker failed this in the gate.
+    held = QGuiApplication.mouseButtons()
+    assert held == Qt.MouseButton.NoButton, "an earlier test left a button held"
     QTest.mouseMove(button, QPoint(1, 1))
     QTest.mouseMove(button, QPoint(2, 2))
     return other

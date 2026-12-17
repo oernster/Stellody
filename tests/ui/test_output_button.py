@@ -6,6 +6,7 @@ list says, FR-O06 its mark, FR-O18 the keyboard, FR-O19 the tooltip.
 
 from __future__ import annotations
 
+from mouse_support import press_over
 from output_support import (
     FOCUSRITE,
     SPEAKERS,
@@ -46,11 +47,6 @@ def test_a_press_opens_the_list(choosing) -> None:
     sound.output_button.click()
     assert sound.output_menu.isVisible()
     assert lines(sound.output_menu) == expected_lines()
-
-
-def press_over(popup, where: QPoint) -> None:
-    """A press inside the popup's window at a point given on the screen."""
-    QTest.mousePress(popup, Qt.MouseButton.LeftButton, pos=popup.mapFromGlobal(where))
 
 
 def test_a_second_press_closes_it(choosing) -> None:

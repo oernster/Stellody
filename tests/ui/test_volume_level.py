@@ -9,6 +9,7 @@ between runs; so is one written down and never read back.
 from __future__ import annotations
 
 import pytest
+from mouse_support import press_over
 from PySide6.QtCore import QPoint, Qt
 from PySide6.QtTest import QTest
 from PySide6.QtWidgets import QApplication
@@ -92,11 +93,6 @@ def test_the_popup_shows_the_level_as_a_number_above_the_slider(
     assert popup.reading.text() == f"{DEFAULT_PERCENT}%"
     popup.slider.setValue(QUIET_PERCENT)
     assert popup.reading.text() == f"{QUIET_PERCENT}%", "driven by the slider"
-
-
-def press_over(popup, where: QPoint) -> None:
-    """A press inside the popup's window at a point given on the screen."""
-    QTest.mousePress(popup, Qt.MouseButton.LeftButton, pos=popup.mapFromGlobal(where))
 
 
 def test_the_volume_button_puts_the_slider_up_and_takes_it_down(
