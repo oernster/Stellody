@@ -135,7 +135,7 @@ def test_a_fetcher_that_never_asked_has_nothing_to_let_go(
 ) -> None:
     fetcher = fetching(Clock())
     fetcher.let_go_if_idle()
-    assert fetcher._held == {}, "nothing made just to be let go of"
+    assert fetcher._threads._held == {}, "nothing made just to be let go of"
 
 
 def test_the_run_pause_lets_every_holder_go_before_each_wait() -> None:

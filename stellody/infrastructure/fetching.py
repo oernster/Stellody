@@ -48,13 +48,11 @@ sighting can then be read against the line above it.
 from __future__ import annotations
 
 import json
-import threading
 import time
 import urllib.parse
 from collections.abc import Callable
-from dataclasses import dataclass
 
-from PySide6.QtCore import QEventLoop, QThread, QTimer, QUrl
+from PySide6.QtCore import QEventLoop, QTimer, QUrl
 from PySide6.QtNetwork import QNetworkAccessManager, QNetworkReply, QNetworkRequest
 
 from stellody.application.choosing_covers import Wanted, always_wanted
@@ -72,6 +70,7 @@ from stellody.infrastructure.courtesy import (
     USER_AGENT,
     Gate,
 )
+from stellody.infrastructure.per_thread import PerThread
 from stellody.infrastructure.reach import DISCOVERY_REACH, Reach
 from stellody.infrastructure.resting import IDLE_LIMIT_S
 
@@ -122,40 +121,13 @@ def _said(body: bytes) -> str:
     return " ".join(spoken.split())[:SAID_LIMIT]
 
 
-@dataclass
-class _Held:
-    """One asking thread's access manager, with when it last asked.
-
-    The stamp lives with the manager because the connections it judges are
-    that manager's own: a manager just built holds none to have gone stale.
-    """
-
-    manager: QNetworkAccessManager
-    # When the last request went out, so the next can tell whether the
-    # connection it would reuse has been sitting there too long. None until
-    # one has, since there is nothing to reuse before that.
-    last_ask: float | None = None
-
-
 class Fetcher:
     """Asks one service for JSON, at the rate its terms allow.
 
     One fetcher stands in front of one service, because it carries that
-    service's gate and a gap owed to one says nothing about another.
-
-    Each thread that asks gets an access manager of its own, kept until that
-    thread ends. Qt objects belong to the thread that made them, while a
-    discovery runs on a thread of its own, so a manager has to live where the
-    requests are made rather than where the fetcher was.
-
-    **One manager per thread rather than one for whichever asked last.** A
-    stopped run is abandoned rather than waited for, so the next run can be
-    asking through this same fetcher before the old thread has ended. Measured
-    on 2026-09-14 against loopback services with one manager held: the new run
-    asking replaced the old run's manager and deleted its reply under it, so
-    the old thread never ended. The old thread ending let go of the new run's
-    manager mid-request, which lost that request or took the process down with
-    an access violation.
+    service's gate and a gap owed to one says nothing about another. Each
+    thread that asks does so through an access manager of its own; see
+    `per_thread.py` for why and for when each is let go of.
     """
 
     def __init__(
@@ -171,79 +143,19 @@ class Fetcher:
         self._reach = reach
         self._gate = gate if gate is not None else Gate()
         self._timeout_s = timeout_s
-        # Each asking thread's manager. Reached from every thread that asks
-        # and from the loop that hears one of them end, so it is only ever
-        # touched under the lock.
-        self._held: dict[QThread, _Held] = {}
-        self._holding = threading.Lock()
-        if manager is not None:
-            self._held[QThread.currentThread()] = _Held(manager)
+        self._threads = PerThread(QNetworkAccessManager, clock, idle_limit_s, manager)
         self._note = note
-        self._idle_limit_s = idle_limit_s
-        self._clock = clock
-
-    def _here(self) -> _Held:
-        """What belongs to the thread doing the asking; made where it is missing.
-
-        A manager just built holds no connection, so it starts with no stamp:
-        one carried over from another manager would throw away a cache that
-        was never filled.
-        """
-        here = QThread.currentThread()
-        with self._holding:
-            held = self._held.get(here)
-            if held is None:
-                held = _Held(QNetworkAccessManager())
-                self._held[here] = held
-                # Let go of it when its thread ends, naming that thread. See
-                # `_let_go` for why it has to be told.
-                here.finished.connect(lambda: self._let_go(here))
-        return held
 
     def _asking(self) -> QNetworkAccessManager:
         """An access manager belonging to the thread doing the asking."""
-        return self._here().manager
-
-    def _let_go(self, thread: QThread) -> None:
-        """Close one thread's connections once that thread has ended.
-
-        A run keeps its connections open between requests, which is what the
-        gap the terms ask for makes worth doing. Nothing closed them when the
-        run finished, so two idle sockets were left behind on a thread that
-        had ended; Qt tore them down half a minute later with nobody home.
-
-        Measured on 2026-09-08 from the diary, over two runs of different
-        lengths: `QIODevice::read (QSslSocket): device not open`, twice, at
-        29.914s and 29.877s after the last request, one for each host asked.
-        A delay that steady against runs that differ by a second is a fixed
-        idle timeout rather than anything about the run.
-
-        **Told which thread ended rather than working it out.** This is heard
-        on the interface thread through its loop, not on the thread that
-        ended: measured on 2026-09-14 for a bound method and for a closure
-        alike, which is the opposite of what was written here before. It used
-        to let go of whatever manager was held at the moment it was heard,
-        which by then could belong to the next run.
-        """
-        with self._holding:
-            held = self._held.pop(thread, None)
-        if held is not None:
-            held.manager.clearConnectionCache()
+        return self._threads.here().pool
 
     def let_go_if_idle(self) -> None:
         """Close this thread's connections once they have stood past the limit.
 
-        Asked from a run's pause (`resting.py`), on the run's own thread, so
-        the host never gets to close them first. Nothing is made here: a
-        thread that has not asked has nothing to let go of.
+        Asked from a run's pause (`resting.py`); see `PerThread` for the rest.
         """
-        with self._holding:
-            held = self._held.get(QThread.currentThread())
-        if held is None or held.last_ask is None:
-            return
-        if self._clock() - held.last_ask > self._idle_limit_s:
-            held.manager.clearConnectionCache()
-            held.last_ask = None
+        self._threads.let_go_if_idle()
 
     def json(
         self, address: str, parameters: dict[str, str], wanted: Wanted = always_wanted
@@ -287,19 +199,14 @@ class Fetcher:
         """Put the question, without waiting for the answer.
 
         On a connection this fetcher can still believe in: one left standing
-        longer than `IDLE_LIMIT_S` is thrown away first, since the host will
-        have let go of its end while nothing here was looking.
+        longer than `IDLE_LIMIT_S` is thrown away first (`PerThread.ready`).
         """
-        held = self._here()
-        now = self._clock()
-        if held.last_ask is not None and now - held.last_ask > self._idle_limit_s:
-            held.manager.clearConnectionCache()
-        held.last_ask = now
+        manager = self._threads.ready()
         request = QNetworkRequest(QUrl(url))
         request.setRawHeader(b"User-Agent", USER_AGENT.encode("utf-8"))
         request.setRawHeader(b"Accept-Language", ACCEPT_LANGUAGE.encode("utf-8"))
         request.setAttribute(REDIRECT_POLICY_ATTRIBUTE, VERIFIED_REDIRECTS)
-        reply = held.manager.get(request)
+        reply = manager.get(request)
         reply.redirected.connect(lambda target: self._judged(reply, target))
         return reply
 
