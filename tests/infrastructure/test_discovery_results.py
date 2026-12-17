@@ -15,10 +15,14 @@ from dataclasses import replace
 import pytest
 
 from stellody.application.values import Gaps, RunOutcome, RunReport
+from stellody.domain.album_length import ANY_LENGTH
 from stellody.domain.discovery import ReleaseGroup, SimilarArtist
-from stellody.domain.including import OWN_ALBUMS, Including
+from stellody.domain.including import Including
 from stellody.domain.matching import ReleaseKind
 from stellody.infrastructure import discovery_file, paths
+
+# What a file stating no choices reads as: the defaults, with no minimum.
+NO_MINIMUM = Including(fewest_tracks=ANY_LENGTH)
 
 
 @pytest.fixture(autouse=True)
@@ -232,13 +236,24 @@ class TestWhatTheRunTookIn:
         assert discovery_file.read().including == chosen
 
     def test_a_file_written_before_them_reads_as_the_defaults(self) -> None:
+        """With no minimum, since such a run applied none. FR-D100."""
         put({"gaps": {}})
-        assert discovery_file.read().including == OWN_ALBUMS
+        assert discovery_file.read().including == NO_MINIMUM
 
     def test_one_choice_of_the_wrong_shape_falls_back_alone(self) -> None:
         put({"gaps": {}, "including": {"credits": True, "mixes": "no"}})
-        assert discovery_file.read().including == Including(credits=True)
+        assert discovery_file.read().including == replace(NO_MINIMUM, credits=True)
 
     def test_choices_of_the_wrong_shape_state_nothing(self) -> None:
         put({"gaps": {}, "including": "everything"})
-        assert discovery_file.read().including == OWN_ALBUMS
+        assert discovery_file.read().including == NO_MINIMUM
+
+    def test_the_minimum_and_unstated_lengths_come_back(self) -> None:
+        """FR-D100: expanding later holds to the run's own minimum."""
+        chosen = Including(fewest_tracks=8, unstated=True)
+        discovery_file.write(replace(a_report(), including=chosen))
+        assert discovery_file.read().including == chosen
+
+    def test_a_minimum_that_is_no_length_reads_as_none(self) -> None:
+        put({"gaps": {}, "including": {"fewest_tracks": "ten", "unstated": 1}})
+        assert discovery_file.read().including == NO_MINIMUM

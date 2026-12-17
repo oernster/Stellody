@@ -20,6 +20,8 @@ from stellody.infrastructure.catalogue import (
     MOST_PAGES,
     RECORDING_URL,
     RELEASE_GROUP_URL,
+    RELEASE_INC,
+    RELEASE_URL,
     MusicBrainz,
 )
 from stellody.infrastructure.similarity import ALGORITHM, SIMILAR_URL, ListenBrainz
@@ -64,14 +66,28 @@ def fetching(body: object, *following: object) -> Answering:
     return Answering(body, *following)
 
 
-def page_of(count: int, first: int = 0) -> dict:
-    """One page of release groups, every one an album, numbered from `first`."""
+def released(*groups: dict) -> dict:
+    """An artist's editions as the release listing answers: one per group.
+
+    Each group carries the identifier its title gives it, so two groups stay
+    two albums; each edition states no track list. FR-D100.
+    """
     return {
-        "release-groups": [
-            {"title": f"Album {number}", "primary-type": "Album"}
-            for number in range(first, first + count)
+        "releases": [
+            {"release-group": {"id": str(group.get("title")), **group}, "media": []}
+            for group in groups
         ]
     }
+
+
+def page_of(count: int, first: int = 0) -> dict:
+    """One page of editions, each of its own album, numbered from `first`."""
+    return released(
+        *(
+            {"title": f"Album {number}", "primary-type": "Album"}
+            for number in range(first, first + count)
+        )
+    )
 
 
 class TestHandingTheQuestionDown:
@@ -192,66 +208,59 @@ class TestWhatAnArtistReleased:
 
     def test_albums_arrive_with_their_kinds_and_genres(self) -> None:
         """Kinds as data rather than words in a title."""
-        body = {
-            "release-groups": [
-                {
-                    "title": "Secret World Live",
-                    "primary-type": "Album",
-                    "secondary-types": ["Live"],
-                    "genres": [{"name": "Rock"}],
-                }
-            ]
-        }
+        body = released(
+            {
+                "title": "Secret World Live",
+                "primary-type": "Album",
+                "secondary-types": ["Live"],
+                "genres": [{"name": "Rock"}],
+            }
+        )
         fetch = fetching(body)
         found = MusicBrainz(fetch).albums_of("pg-id")
-        assert fetch.addresses == [RELEASE_GROUP_URL]
+        assert fetch.addresses == [RELEASE_URL]
+        assert fetch.parameters[0]["inc"] == RELEASE_INC
         assert found[0].title == "Secret World Live"
         assert found[0].kinds == (ReleaseKind.LIVE,)
         assert found[0].genres == ("Rock",)
 
     def test_a_kind_nobody_anticipated_is_carried_as_other(self) -> None:
         """Excluded by the offering rule rather than passing as a plain album."""
-        body = {
-            "release-groups": [
-                {
-                    "title": "An Interview",
-                    "primary-type": "Album",
-                    "secondary-types": ["Interview"],
-                }
-            ]
-        }
+        body = released(
+            {
+                "title": "An Interview",
+                "primary-type": "Album",
+                "secondary-types": ["Interview"],
+            }
+        )
         found = MusicBrainz(fetching(body)).albums_of("id")
         assert found[0].kinds == (ReleaseKind.OTHER,)
         assert not found[0].is_offered
 
     def test_a_single_is_not_a_record_somebody_goes_looking_for(self) -> None:
         """Only albums and EPs are offered."""
-        body = {
-            "release-groups": [
-                {"title": "A Single", "primary-type": "Single"},
-                {"title": "An EP", "primary-type": "EP"},
-                {"title": "", "primary-type": "Album"},
-            ]
-        }
+        body = released(
+            {"title": "A Single", "primary-type": "Single"},
+            {"title": "An EP", "primary-type": "EP"},
+            {"title": "", "primary-type": "Album"},
+        )
         found = MusicBrainz(fetching(body)).albums_of("id")
         assert [group.title for group in found] == ["An EP"]
 
     def test_a_genre_list_of_the_wrong_shape_states_nothing(self) -> None:
         """An album described oddly is kept and marked as undescribed."""
-        body = {
-            "release-groups": [
-                {"title": "A Record", "primary-type": "Album", "genres": "Rock"}
-            ]
-        }
+        body = released(
+            {"title": "A Record", "primary-type": "Album", "genres": "Rock"}
+        )
         assert MusicBrainz(fetching(body)).albums_of("id")[0].genres == ()
 
 
 class TestALongDiscography:
     """A full page means there is more; only then is the next one asked for.
 
-    The service answers at most GROUP_LIMIT release groups a request, so one
-    ask used to stop every artist there: measured on 2026-09-08, The Rolling
-    Stones carry 1474 release groups at MusicBrainz. Paging only past a full
+    The service answers at most GROUP_LIMIT editions a request, so one ask
+    used to stop every artist there: measured on 2026-12-17, The Rolling
+    Stones carry 2970 album and EP editions at MusicBrainz. Paging only past a full
     page leaves every artist who fits costing exactly what they always did.
     """
 
@@ -314,18 +323,16 @@ class TestWhatAnArtistPlays:
         assert MusicBrainz(fetching(body)).genres_of("id") == ("grunge",)
 
     def test_an_album_s_genres_are_held_to_the_same_rule(self) -> None:
-        body = {
-            "release-groups": [
-                {
-                    "title": "A Record",
-                    "primary-type": "Album",
-                    "genres": [
-                        {"name": "house", "count": 4},
-                        {"name": "rock", "count": 1},
-                    ],
-                }
-            ]
-        }
+        body = released(
+            {
+                "title": "A Record",
+                "primary-type": "Album",
+                "genres": [
+                    {"name": "house", "count": 4},
+                    {"name": "rock", "count": 1},
+                ],
+            }
+        )
         (album,) = MusicBrainz(fetching(body)).albums_of("id")
         assert album.genres == ("house",)
 

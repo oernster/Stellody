@@ -21,6 +21,7 @@ than a pile everything ever seen sinks into.
 found under whatever that run asked. Its albums carry their dates, so they are
 held to the years now asked for; its candidate artists were checked against
 the earlier years alone, so they come across only where those were the same.
+The run's fewest tracks is held the same way. FR-D100.
 """
 
 from __future__ import annotations
@@ -32,16 +33,29 @@ from stellody.domain.discovery import Gaps, LastRun
 
 
 def _kept_to_years(gaps: Gaps, report: RunReport, previous: LastRun) -> Gaps:
-    """An earlier answer as far as this run's years and DJ mixes allow it."""
+    """An earlier answer as far as this run's years, mixes and minimum allow.
+
+    The candidates were checked against the earlier run's years with its
+    minimum in front, so they come across only where both were the same.
+    A series' volumes come from a search stating no lengths, so the minimum
+    is never held to them, as it is not in the run. FR-D100.
+    """
+    including = report.including
+    same = (
+        previous.years == report.years
+        and previous.including.fewest_tracks == including.fewest_tracks
+        and previous.including.unstated == including.unstated
+    )
     return replace(
         gaps,
         albums=tuple(
             album
             for album in gaps.albums
             if report.years.admits(album.year)
-            and album.offered_with(report.including.mixes)
+            and album.offered_with(including.mixes)
+            and (gaps.series or including.long_enough(album))
         ),
-        artists=gaps.artists if previous.years == report.years else (),
+        artists=gaps.artists if same else (),
     )
 
 

@@ -20,6 +20,7 @@ from test_discovering_series import GU, SeriesCatalogue, run_over, the_series
 from stellody.application.discovering import Discovery
 from stellody.application.discovery_ports import NoSeries, SourceFailed
 from stellody.application.values import DiscoveryStage, RunOutcome
+from stellody.domain.album_length import DEFAULT_FEWEST_TRACKS
 from stellody.domain.discovery import ReleaseGroup, SimilarArtist
 from stellody.domain.including import OWN_ALBUMS, WIDEST, Including
 from stellody.domain.matching import ReleaseKind
@@ -32,7 +33,10 @@ WARREN = "Global Underground 046: Nick Warren in Shanghai"
 
 def numbered_series() -> SeriesCatalogue:
     """The numbered Global Underground series, placed by the catalogue's title."""
-    entries = (ReleaseGroup(title=TENAGLIA_CATALOGUED), ReleaseGroup(title=WARREN))
+    entries = (
+        ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title=TENAGLIA_CATALOGUED),
+        ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title=WARREN),
+    )
     return SeriesCatalogue(
         places={TENAGLIA_CATALOGUED: ("gu",)},
         series={"gu": Series(GU, entries)},
@@ -42,6 +46,7 @@ def numbered_series() -> SeriesCatalogue:
 def tenaglia(*identities: str) -> Catalogue:
     """Danny Tenaglia under these identities, the mix typed as one."""
     mix = ReleaseGroup(
+        tracks=DEFAULT_FEWEST_TRACKS,
         title=TENAGLIA_CATALOGUED,
         kinds=(ReleaseKind.COMPILATION, ReleaseKind.DJ_MIX),
     )
@@ -116,6 +121,7 @@ def test_series_need_no_credits() -> None:
 def test_mixes_left_out_are_not_offered_under_their_dj() -> None:
     """FR-D85: a DJ's own mix the library lacks stays out with the box clear."""
     balance = ReleaseGroup(
+        tracks=DEFAULT_FEWEST_TRACKS,
         title="Balance 025: Danny Tenaglia",
         kinds=(ReleaseKind.COMPILATION, ReleaseKind.DJ_MIX),
     )

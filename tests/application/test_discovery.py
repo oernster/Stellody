@@ -30,6 +30,7 @@ from stellody.application.discovery_ports import SourceFailed
 from stellody.application.gathering import REFUSED_EVERY_PASS
 from stellody.application.passing import PASS_PAUSE_SECONDS, QUIET_PASSES
 from stellody.application.values import DiscoveryProgress, RunOutcome
+from stellody.domain.album_length import DEFAULT_FEWEST_TRACKS
 from stellody.domain.discovery import (
     ReleaseGroup,
     SimilarArtist,
@@ -144,7 +145,13 @@ def test_albums_are_requested_with_genres() -> None:
     """The albums question is asked of the artist that was identified."""
     catalogue = Catalogue(
         identities={"U2": ("u2-id",)},
-        albums={"u2-id": (ReleaseGroup(title="Achtung Baby", genres=("Rock",)),)},
+        albums={
+            "u2-id": (
+                ReleaseGroup(
+                    tracks=DEFAULT_FEWEST_TRACKS, title="Achtung Baby", genres=("Rock",)
+                ),
+            )
+        },
     )
     run, source, _, _ = make_run(catalogue)
     report = run.run((make_album("U2", "The Joshua Tree"),), ROCK, nothing, never)
@@ -326,9 +333,9 @@ def test_one_artist_spelled_two_ways_is_asked_about_once() -> None:
     catalogue = Catalogue(
         albums={
             "dennis de laat": (
-                ReleaseGroup(title="First"),
-                ReleaseGroup(title="Second"),
-                ReleaseGroup(title="Third"),
+                ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="First"),
+                ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Second"),
+                ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Third"),
             )
         }
     )

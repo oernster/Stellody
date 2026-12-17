@@ -7,6 +7,7 @@ from PySide6.QtWidgets import QApplication, QWidget
 
 from stellody.application.compilation_cost import Cost
 from stellody.application.values import RunOutcome, RunReport
+from stellody.domain.album_length import ANY_LENGTH, DEFAULT_FEWEST_TRACKS
 from stellody.domain.estimating import SECONDS_PER_MINUTE
 from stellody.domain.genres import GENRES
 from stellody.domain.including import OWN_ALBUMS, WIDEST, Including
@@ -205,10 +206,19 @@ def test_the_runner_hands_the_choices_to_the_run(application) -> None:
 
 def test_the_diary_says_what_a_run_took_in() -> None:
     """Written down so a run can be placed against what it was asked."""
-    assert widened_by(OWN_ALBUMS) == ""
+    assert widened_by(Including(fewest_tracks=ANY_LENGTH)) == ""
     assert widened_by(Including(series=True, mixes=False)) == (
-        "; with other volumes of series, no DJ mixes"
+        "; with other volumes of series, no DJ mixes, albums of "
+        f"{DEFAULT_FEWEST_TRACKS} tracks or more"
     )
+
+
+def test_unstated_lengths_are_said_only_beside_a_minimum() -> None:
+    """FR-D100: with no minimum there is nothing for the box to change."""
+    assert widened_by(Including(fewest_tracks=8, unstated=True)) == (
+        "; with albums of 8 tracks or more, albums of unstated length"
+    )
+    assert widened_by(Including(fewest_tracks=ANY_LENGTH, unstated=True)) == ""
 
 
 def test_select_all_prices_once_rather_than_once_a_box() -> None:

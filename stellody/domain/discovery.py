@@ -22,6 +22,7 @@ from __future__ import annotations
 from dataclasses import dataclass
 
 from stellody.domain.album import Album
+from stellody.domain.album_length import long_enough
 from stellody.domain.genres import chosen_in
 from stellody.domain.including import OWN_ALBUMS, Including
 from stellody.domain.matching import ReleaseKind, ReleaseMatch, matched
@@ -54,17 +55,25 @@ class ReleaseGroup:
     same case and are handled once.
 
     `released` is the first release date the catalogue stated, as it stated
-    it; empty where it stated none. FR-D61.
+    it; empty where it stated none. FR-D61. `tracks` is how long the album
+    is by `album_length`; None where no edition said. FR-D100.
     """
 
     title: str
     kinds: tuple[ReleaseKind, ...] = ()
     genres: tuple[str, ...] = ()
     released: str = ""
+    tracks: int | None = None
 
     def __post_init__(self) -> None:
         if not self.title.strip():
             raise ValueError("an offered album needs a title")
+        if self.tracks is not None and self.tracks < 1:
+            raise ValueError("an album's stated length is at least one track")
+
+    def long_enough(self, fewest: int, unstated: bool = False) -> bool:
+        """Whether this album reaches the run's minimum length. FR-D100."""
+        return long_enough(self.tracks, fewest, unstated)
 
     @property
     def year(self) -> int | None:

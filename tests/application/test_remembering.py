@@ -39,6 +39,7 @@ from stellody.application.remembering import (
     stamp_for,
 )
 from stellody.application.values import RunOutcome, RunReport, SourceFailure
+from stellody.domain.album_length import DEFAULT_FEWEST_TRACKS
 from stellody.domain.credit_evidence import Evidence, EvidenceKind
 from stellody.domain.discovery import Gaps, LastRun, ReleaseGroup, SimilarArtist
 
@@ -143,7 +144,7 @@ class TestAskingOnlyWhatIsUnknown:
         assert kept.credited == {piece.question: ("anyma-id",)}
 
     def test_albums_already_known_are_not_asked_for(self) -> None:
-        held = (ReleaseGroup(title="Pop"),)
+        held = (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Pop"),)
         kept = _stamped(Recollection(albums={WOLF: held}), f"albums:{WOLF}")
         catalogue = Catalogue()
         assert RememberingCatalogue(catalogue, kept, _now).albums_of(WOLF) == held
@@ -151,7 +152,9 @@ class TestAskingOnlyWhatIsUnknown:
 
     def test_albums_not_known_are_asked_for_and_kept(self) -> None:
         kept = Recollection()
-        catalogue = Catalogue(albums={WOLF: (ReleaseGroup(title="Pop"),)})
+        catalogue = Catalogue(
+            albums={WOLF: (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Pop"),)}
+        )
         found = RememberingCatalogue(catalogue, kept).albums_of(WOLF)
         assert [group.title for group in found] == ["Pop"]
         assert kept.albums[WOLF] == found
@@ -220,7 +223,10 @@ class TestCarryingAnAnswerOver:
         ]
 
     def test_an_artist_that_failed_keeps_what_was_known_about_it(self) -> None:
-        known = Gaps(artist="U2", albums=(ReleaseGroup(title="Pop"),))
+        known = Gaps(
+            artist="U2",
+            albums=(ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Pop"),),
+        )
         report = RunReport(
             outcome=RunOutcome.COMPLETED,
             gaps=(Gaps(artist="Elbow"),),
@@ -257,7 +263,11 @@ class TestHowLongAnAnswerStands:
         """Otherwise a record released since would never be seen."""
         kept = Recollection(albums={WOLF: ()})
         kept.written_at[f"albums:{WOLF}"] = NOW - MEMORY_LIFE_S - 1
-        catalogue = Catalogue(albums={WOLF: (ReleaseGroup(title="New One"),)})
+        catalogue = Catalogue(
+            albums={
+                WOLF: (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="New One"),)
+            }
+        )
         found = RememberingCatalogue(catalogue, kept, _now).albums_of(WOLF)
         assert [group.title for group in found] == ["New One"]
         assert catalogue.albums_asked == [WOLF]
@@ -305,7 +315,7 @@ class TestAnAnswerIsKeptTheMomentItArrives:
 
     def test_an_albums_answer_is_noted_as_it_is_answered(self) -> None:
         keeper = Keeping()
-        held = (ReleaseGroup(title="Moanin'"),)
+        held = (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Moanin'"),)
         catalogue = Catalogue(albums={WOLF: held})
         RememberingCatalogue(catalogue, keeper.kept, _now, keeper).albums_of(WOLF)
         assert keeper.noted == [("albums", WOLF, held, NOW)]

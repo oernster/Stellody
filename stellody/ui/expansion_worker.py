@@ -25,6 +25,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QObject, QThread, Signal, Slot
 
 from stellody.application.expanding import Expansion
+from stellody.domain.including import OWN_ALBUMS, Including
 from stellody.domain.release_years import ANY_YEAR, ReleaseYears
 from stellody.ui.results_words import plainly
 from stellody.ui.standing_in import say_nothing
@@ -50,14 +51,14 @@ class ExpansionWorker(QObject):
         identifier: str,
         note: Note = say_nothing,
         years: ReleaseYears = ANY_YEAR,
-        mixes: bool = True,
+        including: Including = OWN_ALBUMS,
     ) -> None:
         super().__init__()
         self._expansion = expansion
         self._identifier = identifier
         self._note = note
         self._years = years
-        self._mixes = mixes
+        self._including = including
         self._cancelled = False
 
     def cancel(self) -> None:
@@ -74,7 +75,7 @@ class ExpansionWorker(QObject):
         """
         try:
             releases = self._expansion.releases_of(
-                self._identifier, lambda: self._cancelled, self._years, self._mixes
+                self._identifier, lambda: self._cancelled, self._years, self._including
             )
         except Exception as error:  # noqa: BLE001 - reported, never swallowed
             # The machine's account goes to the log and the person's account
@@ -102,7 +103,7 @@ class ExpansionRunner(QObject):
         parent: QObject | None = None,
         note: Note = say_nothing,
         years: ReleaseYears = ANY_YEAR,
-        mixes: bool = True,
+        including: Including = OWN_ALBUMS,
     ) -> None:
         super().__init__(parent)
         self._expansion = expansion
@@ -110,8 +111,9 @@ class ExpansionRunner(QObject):
         # The years the answer being shown was asked for, so an expanded
         # candidate shows only what the run was asked about. FR-D65.
         self._years = years
-        # Its choice on DJ mixes, for the same reason. FR-D85.
-        self._mixes = mixes
+        # Its choice on DJ mixes and its fewest tracks, for the same reason.
+        # FR-D85, FR-D100.
+        self._including = including
         self._asking: dict[str, tuple[QThread, ExpansionWorker]] = {}
 
     def asking_about(self, identifier: str) -> bool:
@@ -124,7 +126,7 @@ class ExpansionRunner(QObject):
             return False
         thread = QThread(self)
         worker = ExpansionWorker(
-            self._expansion, identifier, self._note, self._years, self._mixes
+            self._expansion, identifier, self._note, self._years, self._including
         )
         worker.moveToThread(thread)
         thread.started.connect(worker.run)

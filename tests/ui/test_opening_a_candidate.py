@@ -25,6 +25,7 @@ from results_support import (
     waited_for,
 )
 
+from stellody.domain.album_length import DEFAULT_FEWEST_TRACKS
 from stellody.domain.discovery import Gaps, ReleaseGroup, SimilarArtist
 from stellody.ui.expansion_worker import ExpansionRunner
 from stellody.ui.results_words import (
@@ -57,7 +58,9 @@ def test_expanding_a_candidate_asks_for_their_albums(application) -> None:
     assert asking.asked == ["id-0"]
     assert rows_under(candidate) == ()
     assert dialog.asking_bar.format() == asking_about(("Artist 0",))
-    dialog.show_releases("id-0", (ReleaseGroup(title="Hounds of Love"),))
+    dialog.show_releases(
+        "id-0", (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Hounds of Love"),)
+    )
     assert rows_under(candidate) == ("Hounds of Love",)
 
 
@@ -69,7 +72,9 @@ def test_a_candidate_is_asked_about_once_however_often_it_is_opened(
     dialog = made((gaps_with(artists=1),), asking=asking)
     candidate = candidate_in(dialog)
     candidate.setExpanded(True)
-    dialog.show_releases("id-0", (ReleaseGroup(title="The Dreaming"),))
+    dialog.show_releases(
+        "id-0", (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="The Dreaming"),)
+    )
     candidate.setExpanded(False)
     candidate.setExpanded(True)
     assert asking.asked == ["id-0"]
@@ -131,7 +136,9 @@ def test_a_failed_expansion_says_so_and_spares_the_rest(application) -> None:
         COULD_NOT_ASK.format(reason="the service answered 503"),
     )
     second.setExpanded(True)
-    dialog.show_releases("id-1", (ReleaseGroup(title="Aerial"),))
+    dialog.show_releases(
+        "id-1", (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Aerial"),)
+    )
     assert rows_under(second) == ("Aerial",)
     assert rows_under(dialog.sources[0])[0] == "Album 0"
 
@@ -163,7 +170,9 @@ def test_the_same_candidate_under_two_sources_is_answered_under_both(
         asking=Asking(),
     )
     dialog.sources[0].child(0).setExpanded(True)
-    dialog.show_releases("id-pg", (ReleaseGroup(title="So"),))
+    dialog.show_releases(
+        "id-pg", (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="So"),)
+    )
     assert rows_under(dialog.sources[0].child(0)) == ("So",)
     assert rows_under(dialog.sources[1].child(0)) == ("So",)
 
@@ -203,7 +212,9 @@ def test_the_answer_reaches_the_dialog_across_the_thread_it_is_asked_on(
     runner that actually asks, so the moveToThread, the signals and the
     teardown are exercised.
     """
-    catalogue = Catalogue(albums=(ReleaseGroup(title="Hounds of Love"),))
+    catalogue = Catalogue(
+        albums=(ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Hounds of Love"),)
+    )
     runner = ExpansionRunner(expansion(catalogue))
     dialog = made((gaps_with(artists=1),), asking=runner)
     runner.setParent(dialog)

@@ -142,8 +142,11 @@ untagged sweep under select-all is wanted (Oliver's ruling).
   identifier and nothing more is asked. The rule is in `application/settling.py`;
   the catalogue memory keeps its answers. `tests/application/test_discovery.py::test_ambiguous_name_is_reported`, `tests/infrastructure/test_discovery_sources.py::TestIdentifyingAnArtist::test_two_exact_matches_are_both_returned`, `tests/infrastructure/test_discovery_sources.py::TestIdentifyingAnArtist::test_a_ranked_near_miss_is_not_the_artist`, `tests/application/test_settling_ambiguity.py`, `tests/domain/test_credit_evidence.py`, `tests/infrastructure/test_discovery_sources.py::TestWhoIsCreditedOnATitle`, `tests/application/test_remembering.py::TestAskingOnlyWhatIsUnknown::test_a_credit_is_asked_for_once_then_remembered`
 - **FR-D10** For an identified source artist the service shall request their
-  albums with stated genres, `GROUP_LIMIT` a page (`infrastructure/catalogue.py`),
-  the next page only after a full one, up to `MOST_PAGES`. `tests/application/test_discovery.py::test_albums_are_requested_with_genres`
+  album and EP editions with each one's release group, media and stated genres,
+  `GROUP_LIMIT` a page (`infrastructure/catalogue.py`), the next page only after
+  a full one, up to `MOST_PAGES`, folding the editions into their release groups
+  in the order first met. Rationale: only editions state track counts (FR-D100).
+  `tests/application/test_discovery.py::test_albums_are_requested_with_genres`, `tests/infrastructure/test_album_lengths_read.py::TestFoldingEditions`
 - **FR-D11** The service shall discard every album whose release key and
   secondary types match an album held by that artist (section 3.5). `tests/domain/test_discovery_gaps.py::test_held_albums_are_dropped`
 - **FR-D12** For an identified source artist the service shall request the
@@ -494,7 +497,8 @@ are not remembered between openings; a plausible year runs from `FIRST_YEAR` to
   first run before the memory holds a discography. `tests/domain/test_estimating.py::TestTheSeriesAhead`, `tests/application/test_discovering_filed_compilations.py::test_the_reports_carry_what_lies_ahead`, `tests/application/test_compilation_cost.py::test_a_compilation_filed_under_its_dj_is_a_series_to_price`
 - **FR-D85** Under "Include:" the Discover dialog shall carry "Artists on
   compilations (Various Artists)" (FR-D51), "Other volumes of series" (FR-D69,
-  FR-D82) and "DJ mixes" (FR-D80). Each acts alone: the first asks about
+  FR-D82), "DJ mixes" (FR-D80) and "Albums with no stated track count"
+  (FR-D100). Each acts alone: the first asks about
   compilation credits; the second runs the series stage; the third offers DJ
   mixes in an artist's list, on expanding and in carried answers (FR-D66).
   Series entries ignore the third. Each opens as last left; where the first two
@@ -575,6 +579,22 @@ asks: genres, Include boxes and years (Oliver's ruling).
   disabled. Clear empties them. The library's Filter button and FR-D55's line
   name the years after the genres. Rationale: profiles hold years (Oliver's
   ruling). `tests/domain/test_filtering_by_year.py`, `tests/ui/test_filter_years.py`
+- **FR-D100** Below the years the Discover dialog shall carry "Fewest tracks per
+  album", two digits, opening as last left and at `DEFAULT_FEWEST_TRACKS` (10)
+  where never left; empty or 0 is no minimum. An album's length is the track
+  count most of its editions share, a tie to the longer, raised to its longest
+  deluxe edition (marked "deluxe" in title or note) where that is longer; an
+  edition stating no count says nothing (`domain/album_length.py`). An album
+  below the minimum shall not be offered by the artist stage, the candidate
+  years stage, expanding or carried answers (FR-D66); one stating no length
+  shall not be offered while there is a minimum unless FR-D85's fourth box is
+  ticked. Series volumes and the series stage's reading of discographies are
+  exempt, since a stem search states no lengths and a short album still marks
+  an artist as no placeholder. The minimum and the box are written to the file,
+  to taste profiles and to the diary line; a file without them reads as no
+  minimum. Remembered discographies without lengths are asked again. Rationale:
+  runs offered many EPs and albums of one to three tracks (Oliver's ruling,
+  2026-12-17). `tests/domain/test_album_length.py`, `tests/infrastructure/test_album_lengths_read.py`, `tests/application/test_discovering_by_length.py`, `tests/ui/test_discovery_length.py`, `tests/infrastructure/test_discovery_results.py::TestWhatTheRunTookIn`
 
 ### 3.2 Non-functional requirements
 
@@ -587,8 +607,8 @@ asks: genres, Include boxes and years (Oliver's ruling).
   where filed under an artist, FR-D82), cut at the first bracket, spaced
   solidus or spaced dash, with their stems, sent to MusicBrainz alone (FR-D69,
   FR-D70); fixed values each client states (response format, result limit,
-  page start, release types, genres inclusion, relations and similarity
-  algorithm). Headers carry only the destination, the User-Agent, the
+  page start, release types, genres, release group and media inclusion,
+  relations and similarity algorithm). Headers carry only the destination, the User-Agent, the
   transport's terms and a language fixed at any (`ACCEPT_LANGUAGE`,
   `infrastructure/fetching.py`). Rationale: Qt otherwise sends the system
   locale. `tests/infrastructure/test_what_leaves_the_machine.py::test_a_field_holds_the_name_the_identifier_or_a_constant`
@@ -670,12 +690,14 @@ application is a published one.
 The discovery file is one JSON object in Stellody's data directory, replaced by
 every completed run (`infrastructure/discovery_file.py`). `gaps` maps each
 source artist to its candidate albums and candidate artists; each album carries
-its first release date under `released`, empty where none was stated; each
-source artist's entry carries `series`, true where it names a series (FR-D74).
+its first release date under `released` (empty where none was stated) with its
+length under `tracks` (null where none was stated, FR-D100); each source
+artist's entry carries `series`, true where it names a series (FR-D74).
 Beside it: `unresolved`, `ambiguous`, `failed`, `ticked`, `years` (`earliest`
-and `latest`, each null where unset) and `including` (`credits`, `series` and
-`mixes`, each true or false). A file without `ticked` reads as an empty list;
-one without `including` reads as the first two false and `mixes` true.
+and `latest`, each null where unset) and `including` (`credits`, `series`,
+`mixes` and `unstated`, each true or false, plus `fewest_tracks`). A file
+without `ticked` reads as an empty list; one without `including` reads as the
+first two false, `mixes` true and no minimum.
 
 ### 3.5 What makes two albums the same album
 

@@ -15,6 +15,7 @@ from __future__ import annotations
 
 from results_support import Catalogue, Slow, expansion, heard, waited_for
 
+from stellody.domain.album_length import DEFAULT_FEWEST_TRACKS
 from stellody.domain.discovery import ReleaseGroup
 from stellody.ui.expansion_worker import ExpansionRunner, ExpansionWorker
 from stellody.ui.results_words import WENT_WRONG
@@ -22,7 +23,7 @@ from stellody.ui.results_words import WENT_WRONG
 
 def test_a_worker_says_what_the_artist_released(application) -> None:
     """The ordinary answer, which is one signal carrying who it is about."""
-    album = ReleaseGroup(title="Aerial")
+    album = ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Aerial")
     worker = ExpansionWorker(expansion(Catalogue(albums=(album,))), "id-kb")
     said = heard(worker.ready)
     worker.run()

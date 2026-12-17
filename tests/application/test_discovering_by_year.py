@@ -19,6 +19,7 @@ from stellody.application.values import (
     SourceFailure,
 )
 from stellody.domain.album import Album
+from stellody.domain.album_length import DEFAULT_FEWEST_TRACKS
 from stellody.domain.discovery import Gaps, LastRun, ReleaseGroup, SimilarArtist
 from stellody.domain.release_years import ANY_YEAR, ReleaseYears
 from tests.application.discovery_support import (
@@ -42,7 +43,7 @@ NEW = SimilarArtist(name="New Voice", identifier=NEW_ID)
 
 def released(title: str, when: str) -> ReleaseGroup:
     """An album first released on this date."""
-    return ReleaseGroup(title=title, released=when)
+    return ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title=title, released=when)
 
 
 def held_from_1977() -> Album:

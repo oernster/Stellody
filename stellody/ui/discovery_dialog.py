@@ -54,6 +54,7 @@ from stellody.ui.dialogs import (
     wearing,
 )
 from stellody.ui.discovery_price import cost_sentence
+from stellody.ui.fewest_field import FewestField
 from stellody.ui.genre_folds import Folds
 from stellody.ui.genre_grid import ASKING, GenreGrid
 from stellody.ui.icons import plain_icon, struck_through
@@ -89,7 +90,7 @@ RESTING = (
 # open categories need the room, the same as the filter dialog.
 DIALOG_WIDTH_PX = 700
 APART_PX = 12
-# The three boxes that say what else a run takes in, under one heading.
+# The boxes that say what else a run takes in, under one heading.
 # Ruled by Oliver on 2026-10-02: one box used to mean the first two. FR-D85.
 INCLUDE_HEADING = "Include:"
 # The artists on compilations. FR-D51. Named for what such albums are filed
@@ -99,6 +100,8 @@ CREDITS_LABEL = "Artists on compilations (Various Artists)"
 SERIES_LABEL = "Other volumes of series"
 # DJ mixes in an artist's own list. FR-D80.
 MIXES_LABEL = "DJ mixes"
+# Albums the catalogue states no track count for, else left out. FR-D100.
+UNSTATED_LABEL = "Albums with no stated track count"
 
 
 def _start_nothing(
@@ -163,6 +166,7 @@ class DiscoveryDialog(FirstStopDialog):
         self.credits = self._choice(CREDITS_LABEL, including.credits, outer)
         self.series = self._choice(SERIES_LABEL, including.series, outer)
         self.mixes = self._choice(MIXES_LABEL, including.mixes, outer)
+        self.unstated = self._choice(UNSTATED_LABEL, including.unstated, outer)
         self.cost_line = QLabel("", self)
         self.cost_line.setWordWrap(True)
         self.cost_line.setHidden(cost is None)
@@ -174,6 +178,12 @@ class DiscoveryDialog(FirstStopDialog):
         self.years = YearFields(self)
         self.years.changed.connect(self._ticks_changed)
         outer.addWidget(self.years)
+        # The fewest tracks an album offered may hold, remembered as it is
+        # moved; after the years, since it too chooses only what comes back.
+        # FR-D100.
+        self.fewest = FewestField(including.fewest_tracks, self)
+        self.fewest.changed.connect(self._choices_changed)
+        outer.addWidget(self.fewest)
         outer.addSpacing(APART_PX)
         self.message = QLabel(RESTING, self)
         self.message.setWordWrap(True)
@@ -214,7 +224,7 @@ class DiscoveryDialog(FirstStopDialog):
         return row
 
     def _choice(self, label: str, ticked: bool, outer: QVBoxLayout) -> RingedCheckBox:
-        """One of the three boxes, remembered and priced as it is moved."""
+        """One of the Include boxes, remembered and priced as it is moved."""
         box = RingedCheckBox(label, self)
         box.setChecked(ticked)
         box.toggled.connect(self._choices_changed)
@@ -222,11 +232,16 @@ class DiscoveryDialog(FirstStopDialog):
         return box
 
     def including(self) -> Including:
-        """What the three boxes say to take in. FR-D85."""
+        """What the Include boxes say to take in, with the fewest tracks.
+
+        FR-D85, FR-D100.
+        """
         return Including(
             credits=self.credits.isChecked(),
             series=self.series.isChecked(),
             mixes=self.mixes.isChecked(),
+            fewest_tracks=self.fewest.fewest(),
+            unstated=self.unstated.isChecked(),
         )
 
     def _choices_changed(self) -> None:
@@ -313,6 +328,8 @@ class DiscoveryDialog(FirstStopDialog):
             self.credits.setChecked(profile.including.credits)
             self.series.setChecked(profile.including.series)
             self.mixes.setChecked(profile.including.mixes)
+            self.unstated.setChecked(profile.including.unstated)
+            self.fewest.put(profile.including.fewest_tracks)
             self.years.put(profile.years)
 
         self._swept(selected)

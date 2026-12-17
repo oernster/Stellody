@@ -4,7 +4,9 @@
 as short as it is.** A release group is the album as an idea; its remasters,
 deluxe editions and country pressings are releases inside it. So the edition
 noise a library carries in its tags does not arrive from here at all; what does
-arrive states its own kinds as data rather than in a title.
+arrive states its own kinds as data rather than in a title. A discography is
+listed as releases only because they alone state track counts; they are folded
+back into their release groups before anything leaves here. FR-D100.
 
 **A name is only taken as identified where it matches exactly.** A search
 answers with everything it thinks plausible, ranked, so accepting the top hit
@@ -20,6 +22,7 @@ Nothing here opens a connection. It says what to ask and reads what came back;
 from __future__ import annotations
 
 from stellody.application.choosing_covers import Wanted, always_wanted
+from stellody.domain.album_length import Edition, album_length, is_deluxe
 from stellody.domain.credit_evidence import Evidence, EvidenceKind
 from stellody.domain.discovery import ReleaseGroup
 from stellody.domain.genre_votes import believed
@@ -30,6 +33,14 @@ from stellody.infrastructure.reach import MUSICBRAINZ_HOST, origin
 
 ARTIST_URL = f"{origin(MUSICBRAINZ_HOST)}/ws/2/artist"
 RELEASE_GROUP_URL = f"{origin(MUSICBRAINZ_HOST)}/ws/2/release-group"
+# Where an artist's editions are listed. FR-D100. A release group states no
+# track count and the service refuses to list its editions beside it (both
+# measured on 2026-12-17), so a discography is read as editions instead: each
+# carries its release group whole, with the title, kinds, date and genres the
+# release-group listing used to give, plus its own media and their counts.
+RELEASE_URL = f"{origin(MUSICBRAINZ_HOST)}/ws/2/release"
+# What each listed edition is asked to carry with it.
+RELEASE_INC = "release-groups+media+genres"
 RECORDING_URL = f"{origin(MUSICBRAINZ_HOST)}/ws/2/recording"
 # Where each kind of held title is looked for: the address, the search field
 # the title goes in and the key the answer lists its matches under.
@@ -44,10 +55,10 @@ NAME_LIMIT = 25
 GROUP_LIMIT = 100
 # The most pages one artist may take. A page comes back full only where there
 # is more, so this only stops a service that answers full pages forever: a
-# page count is foreign input. Twenty pages is 2000 albums and EPs, beyond the
-# 1474 release groups of every type measured for The Rolling Stones on
-# 2026-09-08, the largest discography seen.
-MOST_PAGES = 20
+# page count is foreign input. Forty pages is 4000 editions, beyond the 2970
+# album and EP editions measured for The Rolling Stones on 2026-12-17, the
+# largest discography seen (1496 release groups the same day).
+MOST_PAGES = 40
 # The primary types worth offering. A single is not a record somebody goes
 # looking for; everything else is not an album at all.
 PRIMARY_WANTED = frozenset({"album", "ep"})
@@ -177,29 +188,29 @@ class MusicBrainz:
     def albums_of(
         self, identifier: str, wanted: Wanted = always_wanted
     ) -> tuple[ReleaseGroup, ...]:
-        """The albums and EPs this artist released, with their stated genres.
+        """The albums and EPs this artist released, with genres and length.
 
-        A page at a time, the next asked for only after a full one, so an
-        artist who fits on one page costs one request as always.
+        A page of editions at a time, the next asked for only after a full
+        one, so an artist who fits on one page costs one request as always.
+        The editions are folded back into their albums in the order each
+        album is first met. FR-D100.
         """
-        found: list[ReleaseGroup] = []
+        editions: list[dict] = []
         for page in range(MOST_PAGES):
             asked = {
                 "artist": identifier,
                 "type": "album|ep",
-                "inc": "genres",
+                "inc": RELEASE_INC,
                 "fmt": "json",
                 "limit": str(GROUP_LIMIT),
             }
             if page:
                 asked["offset"] = str(page * GROUP_LIMIT)
-            entries = _entries(
-                self._fetch.json(RELEASE_GROUP_URL, asked, wanted), "release-groups"
-            )
-            found.extend(_groups(entries))
+            entries = _entries(self._fetch.json(RELEASE_URL, asked, wanted), "releases")
+            editions.extend(entries)
             if len(entries) < GROUP_LIMIT:
                 break
-        return tuple(found)
+        return _folded(editions)
 
     def genres_of(
         self, identifier: str, wanted: Wanted = always_wanted
@@ -213,23 +224,64 @@ class MusicBrainz:
         return _genres(answer)
 
 
+def _group(entry: dict, tracks: int | None = None) -> ReleaseGroup | None:
+    """One release group as the domain knows it; None for one not offered."""
+    title = str(entry.get("title") or "").strip()
+    primary = str(entry.get("primary-type") or "").casefold()
+    if not title or primary not in PRIMARY_WANTED:
+        return None
+    return ReleaseGroup(
+        title=title,
+        kinds=_kinds_of(entry),
+        genres=_genres(entry),
+        # The release group's earliest release, as stated: a year, a year and
+        # month or a whole date; empty where it states none. Measured on
+        # 2026-09-26. FR-D61.
+        released=str(entry.get(FIRST_RELEASE) or "").strip(),
+        tracks=tracks,
+    )
+
+
 def _groups(entries: list[dict]) -> list[ReleaseGroup]:
-    """The albums and EPs on one page, as the domain knows them."""
-    found = []
-    for entry in entries:
-        title = str(entry.get("title") or "").strip()
-        primary = str(entry.get("primary-type") or "").casefold()
-        if not title or primary not in PRIMARY_WANTED:
+    """The albums and EPs on one page of release groups, length unknown."""
+    return [group for group in map(_group, entries) if group is not None]
+
+
+def _edition(release: dict) -> Edition:
+    """One edition: its media's stated counts summed; whether it is deluxe.
+
+    A count that is not a whole number above nought adds nothing, so an
+    edition stating none of its media reads as no count at all.
+    """
+    tracks = sum(
+        count
+        for medium in _entries(release, "media")
+        if isinstance(count := medium.get("track-count"), int)
+        and not isinstance(count, bool)
+        and count > 0
+    )
+    title = str(release.get("title") or "")
+    note = str(release.get("disambiguation") or "")
+    return Edition(tracks=tracks, deluxe=is_deluxe(title, note))
+
+
+def _folded(releases: list[dict]) -> tuple[ReleaseGroup, ...]:
+    """Editions folded into their albums, each album where it was first met.
+
+    An edition is filed by its release group's identifier, else by its title
+    where the service gave none, so two albums never share one length.
+    """
+    groups: dict[str, dict] = {}
+    editions: dict[str, list[Edition]] = {}
+    for release in releases:
+        group = release.get("release-group")
+        if not isinstance(group, dict):
             continue
-        found.append(
-            ReleaseGroup(
-                title=title,
-                kinds=_kinds_of(entry),
-                genres=_genres(entry),
-                # The release group's earliest release, as stated: a year, a
-                # year and month or a whole date; empty where it states none.
-                # Measured on 2026-09-26. FR-D61.
-                released=str(entry.get(FIRST_RELEASE) or "").strip(),
-            )
-        )
-    return found
+        key = str(group.get("id") or group.get("title") or "")
+        groups.setdefault(key, group)
+        editions.setdefault(key, []).append(_edition(release))
+    found = (
+        _group(group, album_length(tuple(editions[key])))
+        for key, group in groups.items()
+    )
+    return tuple(group for group in found if group is not None)

@@ -17,7 +17,7 @@ from stellody.domain.discovery import Gaps, ReleaseGroup
 from stellody.domain.release_years import ANY_YEAR, ReleaseYears
 from stellody.infrastructure import catalogue_memory, discovery_file, paths
 from stellody.infrastructure.catalogue import FIRST_RELEASE, MusicBrainz
-from tests.infrastructure.test_discovery_sources import fetching
+from tests.infrastructure.test_discovery_sources import fetching, released
 
 WOLF = "wolf-id"
 NOW = 1_000_000.0
@@ -35,17 +35,17 @@ class TestReadingTheCatalogue:
     def test_every_shape_of_first_release_is_kept_as_stated(self) -> None:
         """Measured on 2026-09-26: a year, a year and month, a date or empty."""
         stated = ("1985", "1984-01", "1985-07-30", "")
-        body = {
-            "release-groups": [
+        body = released(
+            *(
                 {"title": f"Album {n}", "primary-type": "Album", FIRST_RELEASE: when}
                 for n, when in enumerate(stated)
-            ]
-        }
+            )
+        )
         found = MusicBrainz(fetching(body)).albums_of("id")
         assert [group.released for group in found] == list(stated)
 
     def test_no_first_release_at_all_is_no_date(self) -> None:
-        body = {"release-groups": [{"title": "Demos", "primary-type": "Album"}]}
+        body = released({"title": "Demos", "primary-type": "Album"})
         assert MusicBrainz(fetching(body)).albums_of("id")[0].released == ""
 
 
@@ -106,7 +106,9 @@ class TestTheCatalogueMemory:
                     IDENTIFIERS: {"Howlin' Wolf": [WOLF]},
                     ALBUMS: {
                         WOLF: [{"title": "Moanin'", "kinds": [], "genres": []}],
-                        "dated": [{"title": "Later", "released": "1962"}],
+                        "dated": [
+                            {"title": "Later", "released": "1962", "tracks": None}
+                        ],
                         "empty": [],
                     },
                 }

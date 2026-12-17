@@ -16,6 +16,7 @@ from __future__ import annotations
 
 from stellody.application.shopping import MOST_WITHOUT_ASKING
 from stellody.application.values import DiscoveryStage
+from stellody.domain.album_length import DEFAULT_FEWEST_TRACKS
 from stellody.domain.genres import GENRES
 from stellody.domain.series import NUMBER_WORDS
 from stellody.shared import resources
@@ -30,8 +31,10 @@ from stellody.ui.discovery_dialog import (
     SELECT_ALL_ICON,
     SELECT_ALL_LABEL,
     SERIES_LABEL,
+    UNSTATED_LABEL,
 )
 from stellody.ui.discovery_progress import STAGE_NAMES
+from stellody.ui.fewest_field import FEWEST_LABEL
 from stellody.ui.filter_controls import CANCEL_LABEL, CLEAR_LABEL
 from stellody.ui.guide_pictures import img
 from stellody.ui.results_filter import (
@@ -76,7 +79,7 @@ def _asking_html() -> str:
         f"the genres worth looking in, then press <b>{FIND_LABEL}</b>. The dialog "
         "closes: a run takes minutes and is watched from the toolbar rather "
         "than from a dialog sat over everything.</p>"
-        f"<p><b>{INCLUDE_HEADING}</b> Three boxes say what else a run takes "
+        f"<p><b>{INCLUDE_HEADING}</b> Four boxes say what else a run takes "
         f"in. <b>{CREDITS_LABEL}</b> asks about the artists on the tracks of "
         "an album filed under Various Artists, which is otherwise left out. "
         f"<b>{SERIES_LABEL}</b> finds the volumes you lack of each series you "
@@ -99,6 +102,13 @@ def _asking_html() -> str:
         "suggested artists are then checked too, which shows on the last "
         f"bar as <b>{STAGE_NAMES[DiscoveryStage.DATING]}</b> and can add "
         "minutes the first time.</p>"
+        f"<p><b>{FEWEST_LABEL}.</b> Albums and EPs shorter than this are "
+        f"not offered; it starts at {DEFAULT_FEWEST_TRACKS}, so EPs and "
+        "singles dressed as albums stay out. Empty the field to see every "
+        "length. An album's length is the one most of its editions share, "
+        "unless a deluxe edition is longer. One whose length the catalogue "
+        f"does not state is left out unless <b>{UNSTATED_LABEL}</b> is "
+        "ticked; volumes of a series are never held to the minimum.</p>"
         "<p><b>While it runs.</b> Three bars sit beside the button, one for "
         "each stage of the run: the first asks what the artists you already "
         "hold have released and who resembles them, the middle one looks for "
@@ -123,7 +133,8 @@ def _asking_html() -> str:
         + img(resources.find_asset(TASTE_ICON))
         + f"<b>{TASTE_LABEL}.</b> Pressing <b>{FIND_LABEL}</b> with a selection "
         "no profile holds offers to save it under a name: the genres ticked, "
-        f"the {INCLUDE_HEADING.rstrip(':')} boxes and the years. The button "
+        f"the {INCLUDE_HEADING.rstrip(':')} boxes, the years and the fewest "
+        "tracks. The button "
         f"beside <b>{SELECT_ALL_LABEL}</b> then lifts your profiles "
         "alphabetically; choosing one puts that whole selection back. Each "
         "profile has its own delete button at its left, which asks first; a "

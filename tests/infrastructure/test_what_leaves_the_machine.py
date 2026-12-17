@@ -24,10 +24,13 @@ from stellody.infrastructure.catalogue import (
     NAME_LIMIT,
     RECORDING_URL,
     RELEASE_GROUP_URL,
+    RELEASE_INC,
+    RELEASE_URL,
     MusicBrainz,
 )
 from stellody.infrastructure.catalogue_series import SERIES_URL, MusicBrainzSeries
 from stellody.infrastructure.similarity import ALGORITHM, SIMILAR_URL, ListenBrainz
+from tests.infrastructure.test_discovery_sources import released
 
 NAME = "Kate Bush"
 # A title the listener holds under that name. FR-D09 puts one to the
@@ -65,20 +68,20 @@ FIXED = {
     "fmt": frozenset({"json"}),
     "limit": frozenset({str(NAME_LIMIT), str(GROUP_LIMIT)}),
     "type": frozenset({"album|ep"}),
-    "inc": frozenset({"genres", "series-rels", "release-group-rels"}),
+    "inc": frozenset({"genres", "series-rels", "release-group-rels", RELEASE_INC}),
     "algorithm": frozenset({ALGORITHM}),
     # Where the second page starts; asked only after a full first one.
     "offset": frozenset({str(GROUP_LIMIT)}),
 }
-# A first page full to the limit, so the second page is asked for too.
-FULL_PAGE = {"release-groups": [{"title": "t", "primary-type": "Album"}] * GROUP_LIMIT}
+# A first page of editions full to the limit, so the second is asked for too.
+FULL_PAGE = released(*[{"title": "t", "primary-type": "Album"}] * GROUP_LIMIT)
 # Which fields each address may carry. The identifier stands in the path of the
 # one address that takes it there, which is still the identifier and no more.
 ALLOWED = {
     ARTIST_URL: frozenset({"query", "fmt", "limit"}),
-    RELEASE_GROUP_URL: frozenset(
-        {"artist", "query", "type", "inc", "fmt", "limit", "offset"}
-    ),
+    RELEASE_GROUP_URL: frozenset({"query", "inc", "fmt", "limit"}),
+    # An artist's editions, by identifier alone. FR-D100.
+    RELEASE_URL: frozenset({"artist", "type", "inc", "fmt", "limit", "offset"}),
     RECORDING_URL: frozenset({"query", "fmt", "limit"}),
     f"{ARTIST_URL}/{IDENTIFIER}": frozenset({"inc", "fmt"}),
     SIMILAR_URL: frozenset({"artist_mbids", "algorithm"}),
@@ -105,7 +108,7 @@ class Recording:
         if parameters.get(NAME_FIELD) == f'releasegroup:"{SERIES_TITLE}"':
             # The held volume found, so its series is looked up by id too.
             return {"release-groups": [{"id": GROUP_ID, "title": SERIES_TITLE}]}
-        return FULL_PAGE if address == RELEASE_GROUP_URL and first else {}
+        return FULL_PAGE if address == RELEASE_URL and first else {}
 
 
 def asked() -> list[tuple[str, dict[str, str]]]:

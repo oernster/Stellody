@@ -47,6 +47,7 @@ from stellody.infrastructure import journal, paths
 from stellody.infrastructure.atomic import written as _written
 from stellody.infrastructure.file_shapes import (
     RELEASED,
+    TRACKS,
     album_as,
     album_from,
     artist_as,
@@ -120,6 +121,22 @@ def _dated(found: object) -> bool:
     )
 
 
+def _measured(found: object) -> bool:
+    """Whether an artist's albums answer was written with lengths. FR-D100.
+
+    One that was not is asked for again, as an undated one is: read, every
+    album in it would be of unknown length, which passes any minimum, so the
+    remembered artists would be exactly the ones the minimum never reached.
+    Series and titled answers come from a search that states no lengths, so
+    only this answer is judged by it.
+    """
+    return _dated(found) and all(
+        TRACKS in entry
+        for entry in _listed(found)
+        if isinstance(entry, dict) and album_from(entry) is not None
+    )
+
+
 def _series(found: object) -> Series | None:
     """One series answer; None where it is unreadable or undated (FR-D67)."""
     if not isinstance(found, dict) or not _dated(found.get(SERIES_ALBUMS)):
@@ -163,7 +180,7 @@ def _kept(held: object) -> Recollection:
         albums={
             str(identifier): _albums(found)
             for identifier, found in _mapping(held, ALBUMS).items()
-            if _dated(found)
+            if _measured(found)
         },
         similar={
             str(question): _similar(found)
@@ -246,7 +263,7 @@ def _put(kept: Recollection, kind: str, key: str, answer: object) -> bool:
     """
     if kind == IDENTIFIERS:
         kept.identifiers[key] = _identifiers(answer)
-    elif kind == ALBUMS and _dated(answer):
+    elif kind == ALBUMS and _measured(answer):
         kept.albums[key] = _albums(answer)
     elif kind == SIMILAR:
         kept.similar[key] = _similar(answer)

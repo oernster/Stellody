@@ -17,6 +17,7 @@ import json
 from dataclasses import dataclass
 
 from stellody.application.ports import SettingsStore
+from stellody.domain.album_length import ANY_LENGTH
 from stellody.domain.including import OWN_ALBUMS, Including
 from stellody.domain.release_years import ANY_YEAR, ReleaseYears
 from stellody.domain.taste import TasteProfile, ordered, usable_name
@@ -27,8 +28,10 @@ GENRES = "genres"
 INCLUDING = "including"
 YEARS = "years"
 # The fields of the two values a profile holds besides its genres, named once.
-BOXES = ("credits", "series", "mixes")
+BOXES = ("credits", "series", "mixes", "unstated")
 BOUNDS = ("earliest", "latest")
+# The fewest tracks, kept beside the boxes in `including`. FR-D100.
+FEWEST = "fewest_tracks"
 
 
 def _including(stored: object) -> Including | None:
@@ -40,7 +43,10 @@ def _including(stored: object) -> Including | None:
     boxes = {key: stored.get(key, getattr(OWN_ALBUMS, key)) for key in BOXES}
     if not all(isinstance(value, bool) for value in boxes.values()):
         return None
-    return Including(**boxes)
+    fewest = stored.get(FEWEST, OWN_ALBUMS.fewest_tracks)
+    if type(fewest) is not int or fewest < ANY_LENGTH:
+        return None
+    return Including(**boxes, fewest_tracks=fewest)
 
 
 def _years(stored: object) -> ReleaseYears | None:
@@ -82,7 +88,10 @@ def _stored(profile: TasteProfile) -> dict:
     return {
         NAME: profile.name,
         GENRES: list(profile.genres),
-        INCLUDING: {key: getattr(profile.including, key) for key in BOXES},
+        INCLUDING: {
+            **{key: getattr(profile.including, key) for key in BOXES},
+            FEWEST: profile.including.fewest_tracks,
+        },
         YEARS: {key: getattr(profile.years, key) for key in BOUNDS},
     }
 

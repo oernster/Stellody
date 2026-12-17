@@ -56,6 +56,11 @@ SETTING_DISCOVER_COMPILATIONS = "discover_compilations"
 SETTING_DISCOVER_CREDITS = "discover_credits"
 SETTING_DISCOVER_SERIES = "discover_series"
 SETTING_DISCOVER_MIXES = "discover_mixes"
+# The fewest tracks an offered album may hold, as the dialog was last left.
+# FR-D100.
+SETTING_DISCOVER_FEWEST_TRACKS = "discover_fewest_tracks"
+# Whether albums of unstated length are kept, as its box was last left.
+SETTING_DISCOVER_UNSTATED = "discover_unstated"
 # The taste profiles saved from the Discover dialog, as JSON. FR-D93.
 SETTING_TASTE_PROFILES = "taste_profiles"
 # Which genre categories each dialog holding the genre grid was left with open:

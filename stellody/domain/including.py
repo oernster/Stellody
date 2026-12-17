@@ -12,11 +12,23 @@ costs something different and is wanted for different reasons; DJ mixes
 from __future__ import annotations
 
 from dataclasses import dataclass
+from typing import TYPE_CHECKING
+
+from stellody.domain.album_length import ANY_LENGTH, DEFAULT_FEWEST_TRACKS
+
+if TYPE_CHECKING:
+    # Named only: `discovery` imports this module for its run's choices.
+    from stellody.domain.discovery import ReleaseGroup
 
 
 @dataclass(frozen=True, slots=True)
 class Including:
-    """The three choices a run is asked to make, as one value."""
+    """The choices a run is asked to make, as one value.
+
+    The fewest tracks joined the three boxes on 2026-12-17 (FR-D100): it
+    travels everywhere the choice on DJ mixes does and for the same reason,
+    since both say which of an artist's records are worth offering.
+    """
 
     # The artists credited on compilations inside the ticks. FR-D05, FR-D51.
     credits: bool = False
@@ -25,6 +37,19 @@ class Including:
     # DJ mixes in an artist's own list. FR-D80. Offered unless left out, since
     # offering them is what FR-D80 asked for.
     mixes: bool = True
+    # The fewest tracks an album offered may hold. FR-D100.
+    fewest_tracks: int = DEFAULT_FEWEST_TRACKS
+    # Albums whose length the catalogue does not state, kept rather than
+    # dropped. Left out unless asked for, as Oliver ruled. FR-D100.
+    unstated: bool = False
+
+    def __post_init__(self) -> None:
+        if self.fewest_tracks < ANY_LENGTH:
+            raise ValueError("a minimum length cannot be below no minimum")
+
+    def long_enough(self, album: ReleaseGroup) -> bool:
+        """Whether this album reaches these choices' minimum. FR-D100."""
+        return album.long_enough(self.fewest_tracks, self.unstated)
 
 
 # A run that widens to nothing: neither credits nor series, mixes as FR-D80.

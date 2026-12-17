@@ -69,7 +69,7 @@ class AnsweringDiscovery:
                 self._expansion,
                 note=self._note,
                 years=answer.years,
-                mixes=answer.including.mixes,
+                including=answer.including,
             )
         )
         dialog = ResultsDialog(

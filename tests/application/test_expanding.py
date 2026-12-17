@@ -20,7 +20,9 @@ from stellody.application.discovery_ports import (
 )
 from stellody.application.expanding import Expansion, never_stopped
 from stellody.application.remembering import ALBUMS, Recollection
+from stellody.domain.album_length import DEFAULT_FEWEST_TRACKS
 from stellody.domain.discovery import ReleaseGroup
+from stellody.domain.including import Including
 from stellody.domain.matching import ReleaseKind
 
 WOLF = "wolf-id"
@@ -65,8 +67,17 @@ def test_everything_that_artist_made_is_offered() -> None:
     """FR-D31: nothing is held by them, so nothing is dropped as held."""
     catalogue = Releasing(
         (
-            ReleaseGroup(title="Moanin", kinds=(), genres=("Blues",)),
-            ReleaseGroup(title="Live At The Cafe", kinds=(ReleaseKind.LIVE,)),
+            ReleaseGroup(
+                tracks=DEFAULT_FEWEST_TRACKS,
+                title="Moanin",
+                kinds=(),
+                genres=("Blues",),
+            ),
+            ReleaseGroup(
+                tracks=DEFAULT_FEWEST_TRACKS,
+                title="Live At The Cafe",
+                kinds=(ReleaseKind.LIVE,),
+            ),
         )
     )
     expansion, _ = expanding(catalogue)
@@ -79,8 +90,12 @@ def test_a_hits_package_is_still_noise() -> None:
     """The one rule that survives the move to a candidate artist."""
     catalogue = Releasing(
         (
-            ReleaseGroup(title="The Very Best Of", kinds=(ReleaseKind.COMPILATION,)),
-            ReleaseGroup(title="A Record", kinds=()),
+            ReleaseGroup(
+                tracks=DEFAULT_FEWEST_TRACKS,
+                title="The Very Best Of",
+                kinds=(ReleaseKind.COMPILATION,),
+            ),
+            ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="A Record", kinds=()),
         )
     )
     expansion, _ = expanding(catalogue)
@@ -95,7 +110,9 @@ def test_an_artist_who_released_nothing_offers_nothing() -> None:
 
 def test_a_refusal_is_waited_out_rather_than_reported() -> None:
     """Measured at 6 refusals in 10 asks; giving up once would mostly fail."""
-    catalogue = Releasing((ReleaseGroup(title="A Record"),), refusals=1)
+    catalogue = Releasing(
+        (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="A Record"),), refusals=1
+    )
     expansion, waits = expanding(catalogue)
     assert [group.title for group in expansion.releases_of(WOLF)] == ["A Record"]
     assert catalogue.asked == [WOLF, WOLF], "it asked again"
@@ -111,7 +128,9 @@ def test_three_refusals_running_do_not_lose_the_artist() -> None:
     Stated as the count rather than as the constant, since a test reading the
     constant agrees with every value it could hold, three included.
     """
-    catalogue = Releasing((ReleaseGroup(title="A Record"),), refusals=3)
+    catalogue = Releasing(
+        (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="A Record"),), refusals=3
+    )
     expansion, _ = expanding(catalogue)
     assert [group.title for group in expansion.releases_of(WOLF)] == ["A Record"]
     assert len(catalogue.asked) == 4
@@ -158,7 +177,9 @@ def test_a_caller_with_nothing_to_stop_is_the_ordinary_case() -> None:
 
 def test_a_window_closing_mid_answer_stops_the_ask() -> None:
     """It is still offered, since a stop is a stop however small the work."""
-    catalogue = Releasing((ReleaseGroup(title="A Record"),))
+    catalogue = Releasing(
+        (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="A Record"),)
+    )
     expansion, _ = expanding(catalogue)
     with pytest.raises(RunCancelled):
         expansion.releases_of(WOLF, cancelled=lambda: True)
@@ -167,7 +188,9 @@ def test_a_window_closing_mid_answer_stops_the_ask() -> None:
 
 def test_the_question_carries_whether_it_is_still_wanted() -> None:
     """The predicate goes down with the request, as it does for a run."""
-    catalogue = Releasing((ReleaseGroup(title="A Record"),))
+    catalogue = Releasing(
+        (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="A Record"),)
+    )
     expansion, _ = expanding(catalogue)
     expansion.releases_of(WOLF)
     handed = catalogue.wanted[0]
@@ -194,7 +217,9 @@ def test_an_answer_is_written_down_the_moment_it_arrives() -> None:
     """FR-D48: the whole file waits for the quit, so a crash keeps the answer."""
     memory = NotingMemory()
     expansion = Expansion(
-        catalogue=Releasing((ReleaseGroup(title="A Record"),)),
+        catalogue=Releasing(
+            (ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="A Record"),)
+        ),
         pause=Waits(),
         recall=memory,
     )
@@ -206,10 +231,14 @@ def test_a_run_that_left_mixes_out_leaves_them_out_on_expanding() -> None:
     """FR-D85: expanding obeys the run's DJ mixes box, as it obeys its years."""
     catalogue = Releasing(
         (
-            ReleaseGroup(title="Moanin"),
-            ReleaseGroup(title="Late Night Tales", kinds=(ReleaseKind.DJ_MIX,)),
+            ReleaseGroup(tracks=DEFAULT_FEWEST_TRACKS, title="Moanin"),
+            ReleaseGroup(
+                tracks=DEFAULT_FEWEST_TRACKS,
+                title="Late Night Tales",
+                kinds=(ReleaseKind.DJ_MIX,),
+            ),
         )
     )
     expansion, _ = expanding(catalogue)
-    found = expansion.releases_of(WOLF, mixes=False)
+    found = expansion.releases_of(WOLF, including=Including(mixes=False))
     assert [group.title for group in found] == ["Moanin"]

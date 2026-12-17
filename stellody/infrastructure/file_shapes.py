@@ -8,6 +8,7 @@ and a shape written twice is two shapes the day one is changed.
 
 from __future__ import annotations
 
+from stellody.domain.album_length import ANY_LENGTH
 from stellody.domain.discovery import ReleaseGroup, SimilarArtist
 from stellody.domain.including import OWN_ALBUMS, Including
 from stellody.domain.matching import ReleaseKind
@@ -16,6 +17,13 @@ from stellody.domain.release_years import ANY_YEAR, ReleaseYears
 # Where an album's first release date is kept. Its absence from an entry is
 # itself information: the entry was written before dates were. FR-D67.
 RELEASED = "released"
+# Where an album's length is kept; null where no edition stated one. Its
+# absence means the entry was written before lengths were. FR-D100.
+TRACKS = "tracks"
+# Where a run's minimum length is kept, under `INCLUDING`, beside whether it
+# kept albums of unstated length. FR-D100.
+FEWEST_TRACKS = "fewest_tracks"
+UNSTATED = "unstated"
 # Where a run's years are kept, beside its genres. FR-D64.
 YEARS = "years"
 EARLIEST = "earliest"
@@ -41,6 +49,7 @@ def album_as(group: ReleaseGroup) -> dict:
         "kinds": [str(kind) for kind in group.kinds],
         "genres": list(group.genres),
         RELEASED: group.released,
+        TRACKS: group.tracks,
     }
 
 
@@ -84,7 +93,15 @@ def album_from(entry: object) -> ReleaseGroup | None:
         kinds=tuple(_kind_of(str(kind)) for kind in _listed(entry, "kinds")),
         genres=tuple(str(genre) for genre in _listed(entry, "genres")),
         released=str(entry.get(RELEASED) or ""),
+        tracks=_length(entry.get(TRACKS)),
     )
+
+
+def _length(found: object) -> int | None:
+    """An album's length as written; None for anything that is not one."""
+    if isinstance(found, int) and not isinstance(found, bool) and found > 0:
+        return found
+    return None
 
 
 def _bound(held: dict, key: str) -> int | None:
@@ -130,10 +147,14 @@ def including_from(held: object) -> Including:
     older answer expanded now can offer mixes its run never looked at. Each
     choice is read on its own, so one that is not a yes or no falls back alone
     rather than taking the others with it. FR-D85.
+
+    The fewest tracks is the exception to reading as the defaults: a run
+    recorded without one had no minimum, so that is what it reads as rather
+    than a minimum it never applied. FR-D100.
     """
     stated = held.get(INCLUDING) if isinstance(held, dict) else None
     if not isinstance(stated, dict):
-        return OWN_ALBUMS
+        return Including(fewest_tracks=ANY_LENGTH)
 
     def choice(key: str, otherwise: bool) -> bool:
         found = stated.get(key)
@@ -143,6 +164,8 @@ def including_from(held: object) -> Including:
         credits=choice(CREDITS, OWN_ALBUMS.credits),
         series=choice(SERIES, OWN_ALBUMS.series),
         mixes=choice(MIXES, OWN_ALBUMS.mixes),
+        fewest_tracks=_length(stated.get(FEWEST_TRACKS)) or ANY_LENGTH,
+        unstated=choice(UNSTATED, OWN_ALBUMS.unstated),
     )
 
 

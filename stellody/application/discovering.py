@@ -54,6 +54,7 @@ from stellody.application.discovery_ports import (
 )
 from stellody.application.foreseeing import Foreseen
 from stellody.application.gathering import Silence
+from stellody.application.long_enough import LongEnough
 from stellody.application.ports import CancelledCheck
 from stellody.application.remembering import (
     CatalogueMemory,
@@ -182,8 +183,11 @@ class Discovery:
         # connection is one thing: five questions in a row met with nothing
         # mean the same whichever stage happened to be asking them.
         silence = Silence()
+        # Only the stages that offer are shown short albums left out; the
+        # series stage reads whole discographies to tell what is held. FR-D100.
+        offering = LongEnough(self.catalogue, including)
         gathered, ending = ArtistStage(
-            self.catalogue, self.similarity, self.pause, costly
+            offering, self.similarity, self.pause, costly
         ).gathered(
             albums,
             artists,
@@ -213,7 +217,7 @@ class Discovery:
         if isinstance(kept, RunReport):
             return kept
         # Last, so only the candidates the genres kept are asked about. FR-D63.
-        kept = CandidateYears(self.catalogue, self.pause, including.mixes).narrowed(
+        kept = CandidateYears(offering, self.pause, including.mixes).narrowed(
             kept, years, report, cancelled, silence
         )
         if isinstance(kept, RunReport):
