@@ -124,6 +124,31 @@ def test_dragging_the_handle_moves_the_shop(application, qtbot) -> None:
     assert _tops(dialog) == tops
 
 
+def test_the_rows_stand_in_place_the_moment_it_lands(application, qtbot) -> None:
+    """Read as the landing finishes, before the loop runs again.
+
+    Measured before the fix: the redrawn rows were still hidden then, so the
+    layout passed over them and all three sat at the top until a later pass of
+    the loop showed them. A test that waited on `busy` alone failed whenever a
+    loaded machine let it look inside that pass.
+    """
+    dialog, _store, *_rest = dialog_over(QOBUZ, BLEEP, JUNO)
+    application.processEvents()
+    tops = _tops(dialog)
+    arrived, seen = dialog.drag._arrived, []
+
+    def watched(kept: bool) -> None:
+        arrived(kept)
+        seen.append(_tops(dialog))
+
+    dialog.drag._arrived = watched
+    handle, over_first = _to_the_top(dialog)
+    _release(handle, over_first)
+    qtbot.waitUntil(lambda: bool(seen), timeout=SETTLE_TIMEOUT_MS)
+    assert _shown(dialog) == ["Juno", "Qobuz", "Bleep"]
+    assert seen == [tops]
+
+
 def test_a_move_the_file_refuses_glides_back(application, qtbot) -> None:
     """FR-S29: nothing is shown as moved when nothing was written."""
     dialog, store, *_rest = dialog_over(QOBUZ, BLEEP, JUNO, refuse=True)

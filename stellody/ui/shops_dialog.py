@@ -232,6 +232,9 @@ class ShopsDialog(FirstStopDialog):
                 changes = (partial(self.edit, index), partial(self.delete, index), grip)
             made = row_controls(row, self.rows_holder, self.chose, changes)
             self._rows.addWidget(made.holder)
+            # Shown now rather than by Qt's own call a pass later: the layout
+            # skips a hidden row, so a landed drag left every row at the top.
+            made.holder.show()
             self.controls.append(made)
             if isinstance(row, Shop):
                 self.shop_buttons[row.name] = made.button
