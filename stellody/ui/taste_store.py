@@ -28,7 +28,7 @@ GENRES = "genres"
 INCLUDING = "including"
 YEARS = "years"
 # The fields of the two values a profile holds besides its genres, named once.
-BOXES = ("credits", "series", "mixes", "unstated")
+BOXES = ("credits", "series", "mixes", "unstated", "eps")
 BOUNDS = ("earliest", "latest")
 # The fewest tracks, kept beside the boxes in `including`. FR-D100.
 FEWEST = "fewest_tracks"

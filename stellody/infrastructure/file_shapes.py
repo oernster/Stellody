@@ -24,6 +24,14 @@ TRACKS = "tracks"
 # kept albums of unstated length. FR-D100.
 FEWEST_TRACKS = "fewest_tracks"
 UNSTATED = "unstated"
+# Whether an album is an EP; under `INCLUDING`, whether the run kept EPs.
+# Absent from an album, the entry was written before EPs were told apart.
+# FR-D101.
+EP = "ep"
+EPS = "eps"
+# What a run recorded before FR-D100 did: the defaults, with no minimum and
+# no EP left out.
+BEFORE_LENGTHS = Including(fewest_tracks=ANY_LENGTH, eps=True)
 # Where a run's years are kept, beside its genres. FR-D64.
 YEARS = "years"
 EARLIEST = "earliest"
@@ -50,6 +58,7 @@ def album_as(group: ReleaseGroup) -> dict:
         "genres": list(group.genres),
         RELEASED: group.released,
         TRACKS: group.tracks,
+        EP: group.ep,
     }
 
 
@@ -94,6 +103,7 @@ def album_from(entry: object) -> ReleaseGroup | None:
         genres=tuple(str(genre) for genre in _listed(entry, "genres")),
         released=str(entry.get(RELEASED) or ""),
         tracks=_length(entry.get(TRACKS)),
+        ep=entry.get(EP) is True,
     )
 
 
@@ -148,13 +158,14 @@ def including_from(held: object) -> Including:
     choice is read on its own, so one that is not a yes or no falls back alone
     rather than taking the others with it. FR-D85.
 
-    The fewest tracks is the exception to reading as the defaults: a run
-    recorded without one had no minimum, so that is what it reads as rather
-    than a minimum it never applied. FR-D100.
+    The fewest tracks and the EPs are the exceptions to reading as the
+    defaults: a run recorded without them had no minimum and left no EP out,
+    so that is what it reads as rather than rules it never applied. FR-D100,
+    FR-D101.
     """
     stated = held.get(INCLUDING) if isinstance(held, dict) else None
     if not isinstance(stated, dict):
-        return Including(fewest_tracks=ANY_LENGTH)
+        return BEFORE_LENGTHS
 
     def choice(key: str, otherwise: bool) -> bool:
         found = stated.get(key)
@@ -166,6 +177,7 @@ def including_from(held: object) -> Including:
         mixes=choice(MIXES, OWN_ALBUMS.mixes),
         fewest_tracks=_length(stated.get(FEWEST_TRACKS)) or ANY_LENGTH,
         unstated=choice(UNSTATED, OWN_ALBUMS.unstated),
+        eps=choice(EPS, BEFORE_LENGTHS.eps),
     )
 
 

@@ -100,11 +100,23 @@ class TestTheAlbumAndTheRun:
 
     def test_the_run_judges_an_album_by_its_own_choices(self) -> None:
         short = ReleaseGroup(title="An EP", tracks=4)
-        assert not OWN_ALBUMS.long_enough(short)
-        assert Including(fewest_tracks=4).long_enough(short)
+        assert not OWN_ALBUMS.admits(short)
+        assert Including(fewest_tracks=4).admits(short)
         unstated = ReleaseGroup(title="Unknown")
-        assert not OWN_ALBUMS.long_enough(unstated)
-        assert Including(unstated=True).long_enough(unstated)
+        assert not OWN_ALBUMS.admits(unstated)
+        assert Including(unstated=True).admits(unstated)
+
+    def test_an_ep_is_left_out_unless_eps_are_asked_for(self) -> None:
+        """FR-D101: whatever its length, even with no minimum."""
+        ep = ReleaseGroup(title="Long EP", tracks=DEFAULT_FEWEST_TRACKS, ep=True)
+        assert not OWN_ALBUMS.eps
+        assert not OWN_ALBUMS.admits(ep)
+        assert not Including(fewest_tracks=ANY_LENGTH).admits(ep)
+        assert Including(eps=True).admits(ep)
+
+    def test_eps_asked_for_are_still_held_to_the_minimum(self) -> None:
+        short = ReleaseGroup(title="Short EP", tracks=4, ep=True)
+        assert not Including(eps=True).admits(short)
 
     def test_a_minimum_below_none_is_refused(self) -> None:
         with pytest.raises(ValueError):

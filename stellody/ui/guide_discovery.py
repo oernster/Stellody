@@ -25,6 +25,7 @@ from stellody.ui.about_credits import NO_SHOP_AFFILIATION
 from stellody.ui.dialogs import CLOSE_ICON
 from stellody.ui.discovery_dialog import (
     CREDITS_LABEL,
+    EPS_LABEL,
     FIND_LABEL,
     INCLUDE_HEADING,
     MIXES_LABEL,
@@ -79,7 +80,7 @@ def _asking_html() -> str:
         f"the genres worth looking in, then press <b>{FIND_LABEL}</b>. The dialog "
         "closes: a run takes minutes and is watched from the toolbar rather "
         "than from a dialog sat over everything.</p>"
-        f"<p><b>{INCLUDE_HEADING}</b> Four boxes say what else a run takes "
+        f"<p><b>{INCLUDE_HEADING}</b> Five boxes say what else a run takes "
         f"in. <b>{CREDITS_LABEL}</b> asks about the artists on the tracks of "
         "an album filed under Various Artists, which is otherwise left out. "
         f"<b>{SERIES_LABEL}</b> finds the volumes you lack of each series you "
@@ -89,7 +90,9 @@ def _asking_html() -> str:
         f"bar as <b>{STAGE_NAMES[DiscoveryStage.SERIES]}</b> once the artists "
         "are done; with the box left clear the middle bar stays empty. "
         f"<b>{MIXES_LABEL}</b> offers the mixes an artist made, such as "
-        "Sasha's Involver; a greatest hits package is never offered. The line "
+        "Sasha's Involver; a greatest hits package is never offered. "
+        f"<b>{EPS_LABEL}</b> offers EPs, which are otherwise left out whatever "
+        "their length. The line "
         "beneath the boxes says how many artists and series have not been "
         "looked up before and roughly what that adds; the first time, it can "
         "be many minutes.</p>"

@@ -62,6 +62,8 @@ MOST_PAGES = 40
 # The primary types worth offering. A single is not a record somebody goes
 # looking for; everything else is not an album at all.
 PRIMARY_WANTED = frozenset({"album", "ep"})
+# The primary type marking an EP, which a run may leave out. FR-D101.
+PRIMARY_EP = "ep"
 # Where a release group states when its first edition came out.
 FIRST_RELEASE = "first-release-date"
 # What the service calls a secondary type, in the vocabulary the domain uses.
@@ -239,6 +241,7 @@ def _group(entry: dict, tracks: int | None = None) -> ReleaseGroup | None:
         # 2026-09-26. FR-D61.
         released=str(entry.get(FIRST_RELEASE) or "").strip(),
         tracks=tracks,
+        ep=primary == PRIMARY_EP,
     )
 
 

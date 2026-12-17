@@ -107,7 +107,12 @@ class TestTheCatalogueMemory:
                     ALBUMS: {
                         WOLF: [{"title": "Moanin'", "kinds": [], "genres": []}],
                         "dated": [
-                            {"title": "Later", "released": "1962", "tracks": None}
+                            {
+                                "title": "Later",
+                                "released": "1962",
+                                "tracks": None,
+                                "ep": False,
+                            }
                         ],
                         "empty": [],
                     },

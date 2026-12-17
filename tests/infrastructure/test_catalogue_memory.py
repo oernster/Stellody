@@ -86,7 +86,7 @@ def test_entries_of_the_wrong_shape_are_dropped_rather_than_carried(
                 IDENTIFIERS: "not a mapping",
                 "albums": {
                     WOLF: [
-                        {"title": "Kept", "released": "", "tracks": None},
+                        {"title": "Kept", "released": "", "tracks": None, "ep": False},
                         {"nothing": "usable"},
                         "junk",
                     ]

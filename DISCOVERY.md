@@ -101,8 +101,8 @@ untagged sweep under select-all is wanted (Oliver's ruling).
   asked about once under the first spelling met, their holdings compared as one
   on `comparison_key`. `tests/application/test_discovery.py::test_one_artist_spelled_two_ways_is_asked_about_once`, `tests/domain/test_one_artist_two_spellings.py`, `tests/application/test_discovery.py::test_sources_read_the_resolved_genre`, `tests/domain/test_stating_an_album.py::TestWhoADiscoveryAsksAbout::test_a_genre_stated_over_an_untagged_album_decides`, `tests/domain/test_discovery_gaps.py::test_an_included_compilation_is_asked_about_by_its_track_credits`, `tests/domain/test_discovery_gaps.py::test_a_compilation_left_out_asks_about_nobody`, `tests/domain/test_discovery_gaps.py::test_various_artists_is_never_a_source_artist`, `tests/domain/test_discovery_gaps.py::test_an_included_compilation_outside_the_ticks_is_not_asked_about`
 - **FR-D51** The dialog shall carry the box "Artists on compilations (Various
-  Artists)", first of the Include boxes (FR-D85), between the genres and the
-  buttons: unticked on first opening, then as last left, its state handed to the
+  Artists)", first of the Include boxes (FR-D85), after the genres and before
+  the buttons in the Tab order: unticked on first opening, then as last left, its state handed to the
   run. Rationale: compilation credits can add hundreds of names (Oliver's
   ruling). `tests/ui/test_discovery_compilations.py::test_three_boxes_start_as_a_run_that_widens_to_nothing`, `tests/ui/test_discovery_compilations.py::test_the_run_is_told_what_else_to_take_in`, `tests/ui/test_discovery_compilations.py::test_the_choices_are_remembered_between_openings`, `tests/ui/test_discovery_compilations.py::test_the_boxes_sit_between_the_genres_and_the_buttons`
 - **FR-D52** Beneath the Include boxes the dialog shall state what a run would
@@ -495,17 +495,19 @@ are not remembered between openings; a plausible year runs from `FIRST_YEAR` to
   `REQUESTS_PER_CANDIDATE` over `REQUESTS_PER_SERIES`. The Include price counts
   the same series. Known undercounts: a name only held titles could settle; a
   first run before the memory holds a discography. `tests/domain/test_estimating.py::TestTheSeriesAhead`, `tests/application/test_discovering_filed_compilations.py::test_the_reports_carry_what_lies_ahead`, `tests/application/test_compilation_cost.py::test_a_compilation_filed_under_its_dj_is_a_series_to_price`
-- **FR-D85** Under "Include:" the Discover dialog shall carry "Artists on
+- **FR-D85** In a framed box at the foot of the genre grid's last column, so it
+  adds no height while open categories make the first column longer, under
+  "Include:" the Discover dialog shall carry "Artists on
   compilations (Various Artists)" (FR-D51), "Other volumes of series" (FR-D69,
-  FR-D82), "DJ mixes" (FR-D80) and "Albums with no stated track count"
-  (FR-D100). Each acts alone: the first asks about
+  FR-D82), "DJ mixes" (FR-D80), "EPs" (FR-D101) and "Albums with no stated
+  track count" (FR-D100). Each acts alone: the first asks about
   compilation credits; the second runs the series stage; the third offers DJ
   mixes in an artist's list, on expanding and in carried answers (FR-D66).
   Series entries ignore the third. Each opens as last left; where the first two
   were never saved, the earlier single compilations setting answers for both.
   The price prices only the first two that are ticked. The choices are written
   to the file and read back for expanding; a file without them reads as the
-  first two clear and mixes offered (Oliver's ruling). `tests/ui/test_discovery_compilations.py`, `tests/application/test_discovering_filed_compilations.py::test_series_need_no_credits`, `tests/application/test_discovering_filed_compilations.py::test_mixes_left_out_are_not_offered_under_their_dj`, `tests/application/test_expanding.py::test_a_run_that_left_mixes_out_leaves_them_out_on_expanding`, `tests/infrastructure/test_discovery_results.py::TestWhatTheRunTookIn`, `tests/domain/test_discovery_gaps.py::test_dj_mixes_left_out_are_not_offered`
+  first two clear and mixes offered (Oliver's ruling). The box moved there after open folds pushed the buttons off a screen (Oliver, 2026-12-17). `tests/ui/test_discovery_compilations.py`, `tests/ui/test_discovery_include_box.py`, `tests/application/test_discovering_filed_compilations.py::test_series_need_no_credits`, `tests/application/test_discovering_filed_compilations.py::test_mixes_left_out_are_not_offered_under_their_dj`, `tests/application/test_expanding.py::test_a_run_that_left_mixes_out_leaves_them_out_on_expanding`, `tests/infrastructure/test_discovery_results.py::TestWhatTheRunTookIn`, `tests/domain/test_discovery_gaps.py::test_dj_mixes_left_out_are_not_offered`
 - **FR-D86** Above the genres the results filter shall carry a "Show:" row, all
   ticked on first opening: Albums, DJ mixes, Series and Similar artists. Each
   kind shows only while its box is ticked (a DJ mix by DJ mixes, other albums by
@@ -587,7 +589,7 @@ asks: genres, Include boxes and years (Oliver's ruling).
   edition stating no count says nothing (`domain/album_length.py`). An album
   below the minimum shall not be offered by the artist stage, the candidate
   years stage, expanding or carried answers (FR-D66); one stating no length
-  shall not be offered while there is a minimum unless FR-D85's fourth box is
+  shall not be offered while there is a minimum unless FR-D85's last box is
   ticked. Series volumes and the series stage's reading of discographies are
   exempt, since a stem search states no lengths and a short album still marks
   an artist as no placeholder. The minimum and the box are written to the file,
@@ -595,6 +597,13 @@ asks: genres, Include boxes and years (Oliver's ruling).
   minimum. Remembered discographies without lengths are asked again. Rationale:
   runs offered many EPs and albums of one to three tracks (Oliver's ruling,
   2026-12-17). `tests/domain/test_album_length.py`, `tests/infrastructure/test_album_lengths_read.py`, `tests/application/test_discovering_by_length.py`, `tests/ui/test_discovery_length.py`, `tests/infrastructure/test_discovery_results.py::TestWhatTheRunTookIn`
+- **FR-D101** An album the catalogue types EP shall not be offered, whatever its
+  length, unless FR-D85's "EPs" box is ticked; ticked, an EP is still held to
+  FR-D100's minimum. It applies wherever FR-D100 does and is exempt where
+  FR-D100 is. The box opens unticked where never left; it is written to the
+  file, to taste profiles and to the diary line. A file without it reads as EPs
+  offered, as such a run did. Remembered discographies without the EP mark are
+  asked again. Rationale: Oliver's ruling, 2026-12-17. `tests/domain/test_album_length.py::TestTheAlbumAndTheRun`, `tests/infrastructure/test_album_lengths_read.py::TestTellingAnEp`, `tests/application/test_discovering_by_length.py::TestARun::test_an_ep_is_left_out_by_default_and_offered_when_asked`, `tests/ui/test_discovery_length.py::TestTheEpsBox`
 
 ### 3.2 Non-functional requirements
 
@@ -691,13 +700,14 @@ The discovery file is one JSON object in Stellody's data directory, replaced by
 every completed run (`infrastructure/discovery_file.py`). `gaps` maps each
 source artist to its candidate albums and candidate artists; each album carries
 its first release date under `released` (empty where none was stated) with its
-length under `tracks` (null where none was stated, FR-D100); each source
+length under `tracks` (null where none was stated, FR-D100) and `ep`, true
+where the catalogue types it EP (FR-D101); each source
 artist's entry carries `series`, true where it names a series (FR-D74).
 Beside it: `unresolved`, `ambiguous`, `failed`, `ticked`, `years` (`earliest`
 and `latest`, each null where unset) and `including` (`credits`, `series`,
-`mixes` and `unstated`, each true or false, plus `fewest_tracks`). A file
-without `ticked` reads as an empty list; one without `including` reads as the
-first two false, `mixes` true and no minimum.
+`mixes`, `unstated` and `eps`, each true or false, plus `fewest_tracks`). A
+file without `ticked` reads as an empty list; one without `including` reads as
+the first two false, `mixes` and `eps` true and no minimum.
 
 ### 3.5 What makes two albums the same album
 

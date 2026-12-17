@@ -191,7 +191,18 @@ class GenreGrid(QWidget):
                 stack.addWidget(group)
             stack.addStretch()
             row.addLayout(stack)
+        # The last column is the shortest, being dealt what is left.
+        self._last_column = stack
         return row
+
+    def put_in_corner(self, widget: QWidget) -> None:
+        """Stand this at the foot of the last column, in the room it leaves.
+
+        The Discover dialog's choices sat below the grid until opened folds
+        pushed its buttons off a screen (Oliver, 2026-12-17); there they add
+        nothing to its height while the first column is the longest.
+        """
+        self._last_column.addWidget(widget)
 
     def _box(self, name: str, ticked: set[str], holder: QWidget) -> RingedCheckBox:
         """One tick box, remembered by the name it stands for."""

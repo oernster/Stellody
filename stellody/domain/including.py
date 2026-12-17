@@ -25,9 +25,9 @@ if TYPE_CHECKING:
 class Including:
     """The choices a run is asked to make, as one value.
 
-    The fewest tracks joined the three boxes on 2026-12-17 (FR-D100): it
-    travels everywhere the choice on DJ mixes does and for the same reason,
-    since both say which of an artist's records are worth offering.
+    The fewest tracks and the EPs joined the three boxes on 2026-12-17
+    (FR-D100, FR-D101): they travel everywhere the choice on DJ mixes does
+    and for the same reason, since all say which records are worth offering.
     """
 
     # The artists credited on compilations inside the ticks. FR-D05, FR-D51.
@@ -42,14 +42,22 @@ class Including:
     # Albums whose length the catalogue does not state, kept rather than
     # dropped. Left out unless asked for, as Oliver ruled. FR-D100.
     unstated: bool = False
+    # EPs, whatever their length. Left out unless asked for, as Oliver ruled
+    # on 2026-12-17. FR-D101.
+    eps: bool = False
 
     def __post_init__(self) -> None:
         if self.fewest_tracks < ANY_LENGTH:
             raise ValueError("a minimum length cannot be below no minimum")
 
-    def long_enough(self, album: ReleaseGroup) -> bool:
-        """Whether this album reaches these choices' minimum. FR-D100."""
-        return album.long_enough(self.fewest_tracks, self.unstated)
+    def admits(self, album: ReleaseGroup) -> bool:
+        """Whether this album is long enough and of a type asked for.
+
+        FR-D100, FR-D101.
+        """
+        return (self.eps or not album.ep) and album.long_enough(
+            self.fewest_tracks, self.unstated
+        )
 
 
 # A run that widens to nothing: neither credits nor series, mixes as FR-D80.

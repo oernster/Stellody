@@ -46,6 +46,7 @@ from stellody.domain.series import Series
 from stellody.infrastructure import journal, paths
 from stellody.infrastructure.atomic import written as _written
 from stellody.infrastructure.file_shapes import (
+    EP,
     RELEASED,
     TRACKS,
     album_as,
@@ -122,7 +123,8 @@ def _dated(found: object) -> bool:
 
 
 def _measured(found: object) -> bool:
-    """Whether an artist's albums answer was written with lengths. FR-D100.
+    """Whether an artist's albums answer was written with lengths and with
+    each album's EP mark. FR-D100, FR-D101.
 
     One that was not is asked for again, as an undated one is: read, every
     album in it would be of unknown length, which passes any minimum, so the
@@ -131,7 +133,7 @@ def _measured(found: object) -> bool:
     only this answer is judged by it.
     """
     return _dated(found) and all(
-        TRACKS in entry
+        TRACKS in entry and EP in entry
         for entry in _listed(found)
         if isinstance(entry, dict) and album_from(entry) is not None
     )

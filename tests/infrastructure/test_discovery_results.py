@@ -15,14 +15,14 @@ from dataclasses import replace
 import pytest
 
 from stellody.application.values import Gaps, RunOutcome, RunReport
-from stellody.domain.album_length import ANY_LENGTH
 from stellody.domain.discovery import ReleaseGroup, SimilarArtist
 from stellody.domain.including import Including
 from stellody.domain.matching import ReleaseKind
 from stellody.infrastructure import discovery_file, paths
+from stellody.infrastructure.file_shapes import BEFORE_LENGTHS
 
 # What a file stating no choices reads as: the defaults, with no minimum.
-NO_MINIMUM = Including(fewest_tracks=ANY_LENGTH)
+NO_MINIMUM = BEFORE_LENGTHS
 
 
 @pytest.fixture(autouse=True)

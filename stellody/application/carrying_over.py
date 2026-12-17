@@ -36,16 +36,17 @@ def _kept_to_years(gaps: Gaps, report: RunReport, previous: LastRun) -> Gaps:
     """An earlier answer as far as this run's years, mixes and minimum allow.
 
     The candidates were checked against the earlier run's years with its
-    minimum in front, so they come across only where both were the same.
-    A series' volumes come from a search stating no lengths, so the minimum
-    is never held to them, as it is not in the run. FR-D100.
+    minimum and its choice on EPs in front, so they come across only where
+    all were the same. A series' volumes come from a search stating no
+    lengths, so neither rule is held to them, as neither is in the run.
+    FR-D100, FR-D101.
     """
-    including = report.including
-    same = (
-        previous.years == report.years
-        and previous.including.fewest_tracks == including.fewest_tracks
-        and previous.including.unstated == including.unstated
-    )
+    including, earlier = report.including, previous.including
+    same = previous.years == report.years and (
+        earlier.fewest_tracks,
+        earlier.unstated,
+        earlier.eps,
+    ) == (including.fewest_tracks, including.unstated, including.eps)
     return replace(
         gaps,
         albums=tuple(
@@ -53,7 +54,7 @@ def _kept_to_years(gaps: Gaps, report: RunReport, previous: LastRun) -> Gaps:
             for album in gaps.albums
             if report.years.admits(album.year)
             and album.offered_with(including.mixes)
-            and (gaps.series or including.long_enough(album))
+            and (gaps.series or including.admits(album))
         ),
         artists=gaps.artists if same else (),
     )

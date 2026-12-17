@@ -19,6 +19,7 @@ from stellody.ui.settings_keys import (
     FALSE,
     SETTING_DISCOVER_COMPILATIONS,
     SETTING_DISCOVER_CREDITS,
+    SETTING_DISCOVER_EPS,
     SETTING_DISCOVER_FEWEST_TRACKS,
     SETTING_DISCOVER_MIXES,
     SETTING_DISCOVER_SERIES,
@@ -31,6 +32,9 @@ TOOK_IN = "; with {parts}"
 CREDITS_NOTED = "artists on compilations"
 SERIES_NOTED = "other volumes of series"
 NO_MIXES_NOTED = "no DJ mixes"
+# Said only where EPs were offered, since leaving them out is the default.
+# FR-D101.
+EPS_NOTED = "EPs"
 # Said only where there is a minimum. FR-D100.
 FEWEST_NOTED = "albums of {fewest} tracks or more"
 # Said only where it changes anything, which is while there is a minimum.
@@ -63,6 +67,7 @@ def included_from(settings: Settings) -> Including:
         mixes=read(SETTING_DISCOVER_MIXES, TRUE),
         fewest_tracks=_fewest_from(settings),
         unstated=read(SETTING_DISCOVER_UNSTATED, FALSE),
+        eps=read(SETTING_DISCOVER_EPS, FALSE),
     )
 
 
@@ -83,6 +88,7 @@ def remember_including(settings: Settings, including: Including) -> None:
         (SETTING_DISCOVER_SERIES, including.series),
         (SETTING_DISCOVER_MIXES, including.mixes),
         (SETTING_DISCOVER_UNSTATED, including.unstated),
+        (SETTING_DISCOVER_EPS, including.eps),
     ):
         settings.set_setting(key, TRUE if ticked else FALSE)
     settings.set_setting(SETTING_DISCOVER_FEWEST_TRACKS, str(including.fewest_tracks))
@@ -96,6 +102,7 @@ def widened_by(including: Including) -> str:
             (CREDITS_NOTED, including.credits),
             (SERIES_NOTED, including.series),
             (NO_MIXES_NOTED, not including.mixes),
+            (EPS_NOTED, including.eps),
             (
                 FEWEST_NOTED.format(fewest=including.fewest_tracks),
                 including.fewest_tracks > ANY_LENGTH,

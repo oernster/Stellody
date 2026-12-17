@@ -36,6 +36,7 @@ import time
 from collections.abc import Callable
 from dataclasses import dataclass, field, replace
 
+from stellody.application.admitting import Admitting
 from stellody.application.artist_stage import ArtistStage
 from stellody.application.asking import Pause
 from stellody.application.candidate_genres import (
@@ -54,7 +55,6 @@ from stellody.application.discovery_ports import (
 )
 from stellody.application.foreseeing import Foreseen
 from stellody.application.gathering import Silence
-from stellody.application.long_enough import LongEnough
 from stellody.application.ports import CancelledCheck
 from stellody.application.remembering import (
     CatalogueMemory,
@@ -183,9 +183,10 @@ class Discovery:
         # connection is one thing: five questions in a row met with nothing
         # mean the same whichever stage happened to be asking them.
         silence = Silence()
-        # Only the stages that offer are shown short albums left out; the
-        # series stage reads whole discographies to tell what is held. FR-D100.
-        offering = LongEnough(self.catalogue, including)
+        # Only the stages that offer have short albums and EPs left out; the
+        # series stage reads whole discographies to tell what is held.
+        # FR-D100, FR-D101.
+        offering = Admitting(self.catalogue, including)
         gathered, ending = ArtistStage(
             offering, self.similarity, self.pause, costly
         ).gathered(

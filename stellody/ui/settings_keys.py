@@ -61,6 +61,8 @@ SETTING_DISCOVER_MIXES = "discover_mixes"
 SETTING_DISCOVER_FEWEST_TRACKS = "discover_fewest_tracks"
 # Whether albums of unstated length are kept, as its box was last left.
 SETTING_DISCOVER_UNSTATED = "discover_unstated"
+# Whether EPs are offered, as its box was last left. FR-D101.
+SETTING_DISCOVER_EPS = "discover_eps"
 # The taste profiles saved from the Discover dialog, as JSON. FR-D93.
 SETTING_TASTE_PROFILES = "taste_profiles"
 # Which genre categories each dialog holding the genre grid was left with open:

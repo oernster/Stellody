@@ -27,13 +27,13 @@ from __future__ import annotations
 import time
 from dataclasses import dataclass, field
 
+from stellody.application.admitting import Admitting
 from stellody.application.asking import (
     PATIENCE_FOR_ONE_ARTIST,
     Pause,
     asked,
 )
 from stellody.application.discovery_ports import CatalogueSource
-from stellody.application.long_enough import LongEnough
 from stellody.application.ports import CancelledCheck
 from stellody.application.remembering import (
     CatalogueMemory,
@@ -74,11 +74,11 @@ class Expansion:
     ) -> tuple[ReleaseGroup, ...]:
         """Everything worth showing by an artist the library holds nothing by.
 
-        The offering rule, the run's years, its choice on DJ mixes and its
-        fewest tracks are applied here and nothing else is: there is no held
-        set to compare against, while the ticked genres already chose this
-        artist rather than choosing which of their records may be seen.
-        FR-D65, FR-D85, FR-D100.
+        The offering rule, the run's years, its choice on DJ mixes, its
+        fewest tracks and its choice on EPs are applied here and nothing else
+        is: there is no held set to compare against, while the ticked genres
+        already chose this artist rather than choosing which of their records
+        may be seen. FR-D65, FR-D85, FR-D100, FR-D101.
 
         A refusal after every attempt, a source that cannot be reached and a
         stop all arrive as the exceptions the ports declare. They are not
@@ -92,7 +92,7 @@ class Expansion:
         try:
             return everything_offered(
                 asked(
-                    LongEnough(
+                    Admitting(
                         RememberingCatalogue(
                             self.catalogue, kept, self.now, self.recall
                         ),

@@ -17,6 +17,9 @@ from stellody.ui.theme_metrics import (
     RADIUS_PX,
 )
 
+# The Discover dialog's walled-off Include choices. FR-D85.
+INCLUDE_BOX = "IncludeBox"
+
 
 def panel_rules(colour: Palette) -> str:
     """The panels' share of the stylesheet, in the colours of one appearance."""
@@ -81,6 +84,12 @@ def panel_rules(colour: Palette) -> str:
         border-bottom-right-radius: {RADIUS_PX}px;
     }}
     QLabel#AlbumRatingCaption {{
+        border-radius: {RADIUS_PX}px;
+    }}
+    /* A plain outline and no fill: it marks the choices off from the genres
+       around them and takes no focus, so it never wears the ring. */
+    QFrame#{INCLUDE_BOX} {{
+        border: 1px solid {colour.border};
         border-radius: {RADIUS_PX}px;
     }}
     QLabel[role="muted"] {{

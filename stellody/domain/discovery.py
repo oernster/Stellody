@@ -56,7 +56,8 @@ class ReleaseGroup:
 
     `released` is the first release date the catalogue stated, as it stated
     it; empty where it stated none. FR-D61. `tracks` is how long the album
-    is by `album_length`; None where no edition said. FR-D100.
+    is by `album_length`; None where no edition said. FR-D100. `ep` marks
+    one the catalogue types an EP rather than an album. FR-D101.
     """
 
     title: str
@@ -64,6 +65,7 @@ class ReleaseGroup:
     genres: tuple[str, ...] = ()
     released: str = ""
     tracks: int | None = None
+    ep: bool = False
 
     def __post_init__(self) -> None:
         if not self.title.strip():

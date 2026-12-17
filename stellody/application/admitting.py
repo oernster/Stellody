@@ -1,19 +1,22 @@
-"""A catalogue answering only with albums long enough for the run. FR-D100.
+"""A catalogue answering only with the albums a run admits. FR-D100, FR-D101.
+
+Admitted means long enough for the run's minimum and of a type it asked for:
+an EP only while EPs are included.
 
 **Applied once, in front of every stage that offers.** The stages that offer
 what an artist released ask `albums_of`: the source artists, the candidates
 checked against the years and a candidate expanded later. Standing here, the
-minimum reaches all three by the same rule; written into each, it would be
-three rules the day one of them is changed.
+rule reaches all three alike; written into each, it would be three rules the
+day one of them is changed.
 
 **Never in front of the series stage.** That stage reads a discography to tell
 what a held album IS (FR-D82) and whether a name is a placeholder releasing no
-album at all; a short album is still an album there. Filtered, every artist
-whose albums are all short would read as a placeholder.
+album at all; a short album or an EP is still a release there. Filtered, every
+artist whose records were all left out would read as a placeholder.
 
 **Standing in front of the memory, never behind it.** What is remembered is
-the whole discography, so a run asking for a different minimum tomorrow is
-answered from memory rather than asking the service again.
+the whole discography, so a run asking differently tomorrow is answered from
+memory rather than asking the service again.
 """
 
 from __future__ import annotations
@@ -28,8 +31,8 @@ from stellody.domain.including import Including
 
 
 @dataclass(frozen=True, slots=True)
-class LongEnough:
-    """A catalogue whose albums answer leaves out those below the minimum."""
+class Admitting:
+    """A catalogue whose albums answer holds only what the run admits."""
 
     catalogue: CatalogueSource
     including: Including
@@ -47,11 +50,11 @@ class LongEnough:
     def albums_of(
         self, identifier: str, wanted: Wanted = always_wanted
     ) -> tuple[ReleaseGroup, ...]:
-        """What this artist released that reaches the minimum, in order."""
+        """What this artist released that the run admits, in order."""
         return tuple(
             group
             for group in self.catalogue.albums_of(identifier, wanted)
-            if self.including.long_enough(group)
+            if self.including.admits(group)
         )
 
     def genres_of(

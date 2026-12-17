@@ -112,10 +112,45 @@ class TestKeepingTheLength:
         assert album_from(written).tracks is None
 
     def test_a_run_without_a_minimum_had_none(self) -> None:
-        """A file from before FR-D100 is read as no minimum, which is the truth."""
+        """A file from before FR-D100 is read as no minimum with EPs kept,
+        which is what such a run did."""
         assert including_from({"including": {"mixes": True}}) == Including(
-            fewest_tracks=ANY_LENGTH
+            fewest_tracks=ANY_LENGTH, eps=True
         )
+        assert including_from({}) == Including(fewest_tracks=ANY_LENGTH, eps=True)
+
+    def test_the_choice_on_eps_comes_back(self) -> None:
+        stated = {"including": {"eps": False, "fewest_tracks": 10}}
+        assert not including_from(stated).eps
+
+
+class TestTellingAnEp:
+    """FR-D101: MusicBrainz types a release group Album or EP."""
+
+    def test_an_ep_is_marked_and_an_album_is_not(self) -> None:
+        found = albums(edition(CREEP, 4), edition(OK_COMPUTER, 12))
+        assert [(group.title, group.ep) for group in found] == [
+            ("Creep", True),
+            ("OK Computer", False),
+        ]
+
+    def test_the_mark_goes_into_the_file_and_comes_back(self) -> None:
+        group = ReleaseGroup(title="Creep", tracks=4, ep=True)
+        assert album_from(json.loads(json.dumps(album_as(group)))) == group
+
+    @pytest.mark.parametrize("stated", ["yes", 1, None])
+    def test_a_mark_that_is_no_yes_is_no_ep(self, stated: object) -> None:
+        written = {**album_as(ReleaseGroup(title="Creep")), "ep": stated}
+        assert not album_from(written).ep
+
+    def test_an_answer_kept_before_eps_were_told_is_asked_again(self, data_dir) -> None:
+        catalogue_memory.memory_path().write_text(
+            json.dumps(
+                {ALBUMS: {"before": [{"title": "Old", "released": "", "tracks": 4}]}}
+            ),
+            encoding="utf-8",
+        )
+        assert "before" not in catalogue_memory.remembered().albums
 
 
 class TestTheCatalogueMemory:
@@ -126,7 +161,14 @@ class TestTheCatalogueMemory:
                 {
                     ALBUMS: {
                         "before": [{"title": "Old", "released": "1997"}],
-                        "after": [{"title": "New", "released": "1997", "tracks": 12}],
+                        "after": [
+                            {
+                                "title": "New",
+                                "released": "1997",
+                                "tracks": 12,
+                                "ep": False,
+                            }
+                        ],
                     }
                 }
             ),

@@ -11,8 +11,13 @@ from stellody.domain.genres import GENRES
 from stellody.domain.including import OWN_ALBUMS, Including
 from stellody.domain.release_years import ANY_YEAR
 from stellody.domain.taste import TasteProfile
-from stellody.ui.discovery_choices import included_from, remember_including
-from stellody.ui.discovery_dialog import UNSTATED_LABEL, DiscoveryDialog
+from stellody.ui.discovery_choices import (
+    EPS_NOTED,
+    included_from,
+    remember_including,
+    widened_by,
+)
+from stellody.ui.discovery_dialog import EPS_LABEL, UNSTATED_LABEL, DiscoveryDialog
 from stellody.ui.fewest_field import FEWEST_LABEL, MOST_TRACKS, FewestField
 from stellody.ui.settings_keys import SETTING_DISCOVER_FEWEST_TRACKS
 from stellody.ui.taste_store import TasteStore
@@ -94,3 +99,35 @@ class TestRemembering:
         dialog = DiscoveryDialog()
         dialog._put_back(profile)
         assert dialog.including() == chosen
+
+
+class TestTheEpsBox:
+    """FR-D101: EPs are left out unless their box is ticked."""
+
+    def test_it_opens_unticked_and_its_tick_reaches_the_run(self) -> None:
+        runs: list[Including] = []
+        dialog = DiscoveryDialog(start=lambda _g, including, _y: runs.append(including))
+        assert dialog.eps.text() == EPS_LABEL
+        assert not dialog.eps.isChecked()
+        dialog.grid.boxes[GENRES[0]].setChecked(True)
+        dialog.eps.setChecked(True)
+        dialog.find_button.click()
+        assert runs[-1].eps
+
+    def test_it_is_remembered_and_kept_in_a_profile(self) -> None:
+        settings = Settings()
+        assert not included_from(settings).eps
+        remember_including(settings, Including(eps=True))
+        assert included_from(settings).eps
+        TasteStore(settings).keep(
+            (TasteProfile("EPs", (GENRES[0],), Including(eps=True), ANY_YEAR),)
+        )
+        (profile,) = TasteStore(settings).profiles()
+        assert profile.including.eps
+        dialog = DiscoveryDialog()
+        dialog._put_back(profile)
+        assert dialog.eps.isChecked()
+
+    def test_the_diary_line_says_eps_were_offered(self) -> None:
+        assert EPS_NOTED in widened_by(Including(eps=True))
+        assert EPS_NOTED not in widened_by(OWN_ALBUMS)

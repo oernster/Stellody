@@ -34,6 +34,7 @@ from collections.abc import Callable
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QApplication,
+    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -61,6 +62,7 @@ from stellody.ui.icons import plain_icon, struck_through
 from stellody.ui.ringed_check import RingedCheckBox
 from stellody.ui.taste_controls import TasteControls
 from stellody.ui.taste_store import TasteStore
+from stellody.ui.theme_panels import INCLUDE_BOX
 from stellody.ui.year_fields import YearFields, refusal_words
 from stellody.ui.year_fields import this_year as current_year
 
@@ -100,6 +102,8 @@ CREDITS_LABEL = "Artists on compilations (Various Artists)"
 SERIES_LABEL = "Other volumes of series"
 # DJ mixes in an artist's own list. FR-D80.
 MIXES_LABEL = "DJ mixes"
+# EPs, whatever their length; left out unless ticked. FR-D101.
+EPS_LABEL = "EPs"
 # Albums the catalogue states no track count for, else left out. FR-D100.
 UNSTATED_LABEL = "Albums with no stated track count"
 
@@ -162,11 +166,18 @@ class DiscoveryDialog(FirstStopDialog):
         outer.addSpacing(APART_PX)
         # Built after the genres and before the buttons, which is also where
         # Tab reaches them: what to look in, what else to take in, then go.
-        outer.addWidget(QLabel(INCLUDE_HEADING, self))
-        self.credits = self._choice(CREDITS_LABEL, including.credits, outer)
-        self.series = self._choice(SERIES_LABEL, including.series, outer)
-        self.mixes = self._choice(MIXES_LABEL, including.mixes, outer)
-        self.unstated = self._choice(UNSTATED_LABEL, including.unstated, outer)
+        # Walled off in the grid's free corner rather than below it, so open
+        # folds cannot push the buttons off a screen (Oliver, 2026-12-17).
+        self.include_box = QFrame(self)
+        self.include_box.setObjectName(INCLUDE_BOX)
+        held = QVBoxLayout(self.include_box)
+        held.addWidget(QLabel(INCLUDE_HEADING, self.include_box))
+        self.credits = self._choice(CREDITS_LABEL, including.credits, held)
+        self.series = self._choice(SERIES_LABEL, including.series, held)
+        self.mixes = self._choice(MIXES_LABEL, including.mixes, held)
+        self.eps = self._choice(EPS_LABEL, including.eps, held)
+        self.unstated = self._choice(UNSTATED_LABEL, including.unstated, held)
+        self.grid.put_in_corner(self.include_box)
         self.cost_line = QLabel("", self)
         self.cost_line.setWordWrap(True)
         self.cost_line.setHidden(cost is None)
@@ -225,7 +236,7 @@ class DiscoveryDialog(FirstStopDialog):
 
     def _choice(self, label: str, ticked: bool, outer: QVBoxLayout) -> RingedCheckBox:
         """One of the Include boxes, remembered and priced as it is moved."""
-        box = RingedCheckBox(label, self)
+        box = RingedCheckBox(label, outer.parentWidget())
         box.setChecked(ticked)
         box.toggled.connect(self._choices_changed)
         outer.addWidget(box)
@@ -242,6 +253,7 @@ class DiscoveryDialog(FirstStopDialog):
             mixes=self.mixes.isChecked(),
             fewest_tracks=self.fewest.fewest(),
             unstated=self.unstated.isChecked(),
+            eps=self.eps.isChecked(),
         )
 
     def _choices_changed(self) -> None:
@@ -328,6 +340,7 @@ class DiscoveryDialog(FirstStopDialog):
             self.credits.setChecked(profile.including.credits)
             self.series.setChecked(profile.including.series)
             self.mixes.setChecked(profile.including.mixes)
+            self.eps.setChecked(profile.including.eps)
             self.unstated.setChecked(profile.including.unstated)
             self.fewest.put(profile.including.fewest_tracks)
             self.years.put(profile.years)

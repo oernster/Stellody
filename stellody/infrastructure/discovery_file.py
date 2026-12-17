@@ -41,6 +41,7 @@ from stellody.infrastructure.atomic import written as _written
 from stellody.infrastructure.file_shapes import (
     CREDITS,
     EARLIEST,
+    EPS,
     FEWEST_TRACKS,
     INCLUDING,
     LATEST,
@@ -126,6 +127,7 @@ def _as_written(report: RunReport) -> dict:
             MIXES: report.including.mixes,
             FEWEST_TRACKS: report.including.fewest_tracks,
             UNSTATED: report.including.unstated,
+            EPS: report.including.eps,
         },
     }
 
