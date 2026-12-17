@@ -45,6 +45,7 @@ from stellody.domain.genres import (
 from stellody.ui.genre_folds import Folds
 from stellody.ui.genre_group import GenreGroup
 from stellody.ui.ringed_check import RingedCheckBox
+from stellody.ui.theme import HALF
 
 # Ruled by Oliver on 2026-10-01, when the categories began to fold: five
 # columns of every box open had made the tag editor 1246 wide. Folded, three
@@ -175,9 +176,11 @@ class GenreGrid(QWidget):
         opened = self._folds.opened() if self._folds is not None else frozenset()
         row = QHBoxLayout()
         row.setContentsMargins(0, 0, 0, 0)
+        self._columns: list[QVBoxLayout] = []
         for column in dealt_into_columns(CATALOGUE, COLUMNS):
             stack = QVBoxLayout()
             stack.setContentsMargins(0, 0, 0, 0)
+            self._columns.append(stack)
             for main, styles in column:
                 group = GenreGroup(
                     main,
@@ -191,18 +194,17 @@ class GenreGrid(QWidget):
                 stack.addWidget(group)
             stack.addStretch()
             row.addLayout(stack)
-        # The last column is the shortest, being dealt what is left.
-        self._last_column = stack
         return row
 
-    def put_in_corner(self, widget: QWidget) -> None:
-        """Stand this at the foot of the last column, in the room it leaves.
+    def put_in_middle(self, widget: QWidget) -> None:
+        """Stand this at the foot of the middle column, in the room it leaves.
 
         The Discover dialog's choices sat below the grid until opened folds
-        pushed its buttons off a screen (Oliver, 2026-12-17); there they add
-        nothing to its height while the first column is the longest.
+        pushed its buttons off a screen; at the foot of a column they add
+        nothing to its height while the first is the longest. The middle,
+        since the right-hand corner looked askew (Oliver, 2026-12-17).
         """
-        self._last_column.addWidget(widget)
+        self._columns[len(self._columns) // HALF].addWidget(widget)
 
     def _box(self, name: str, ticked: set[str], holder: QWidget) -> RingedCheckBox:
         """One tick box, remembered by the name it stands for."""

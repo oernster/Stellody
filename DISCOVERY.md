@@ -495,7 +495,7 @@ are not remembered between openings; a plausible year runs from `FIRST_YEAR` to
   `REQUESTS_PER_CANDIDATE` over `REQUESTS_PER_SERIES`. The Include price counts
   the same series. Known undercounts: a name only held titles could settle; a
   first run before the memory holds a discography. `tests/domain/test_estimating.py::TestTheSeriesAhead`, `tests/application/test_discovering_filed_compilations.py::test_the_reports_carry_what_lies_ahead`, `tests/application/test_compilation_cost.py::test_a_compilation_filed_under_its_dj_is_a_series_to_price`
-- **FR-D85** In a framed box at the foot of the genre grid's last column, so it
+- **FR-D85** In a framed box at the foot of the genre grid's middle column, so it
   adds no height while open categories make the first column longer, under
   "Include:" the Discover dialog shall carry "Artists on
   compilations (Various Artists)" (FR-D51), "Other volumes of series" (FR-D69,

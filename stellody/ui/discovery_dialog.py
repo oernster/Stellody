@@ -166,8 +166,9 @@ class DiscoveryDialog(FirstStopDialog):
         outer.addSpacing(APART_PX)
         # Built after the genres and before the buttons, which is also where
         # Tab reaches them: what to look in, what else to take in, then go.
-        # Walled off in the grid's free corner rather than below it, so open
-        # folds cannot push the buttons off a screen (Oliver, 2026-12-17).
+        # Walled off at the foot of the grid's middle column rather than below
+        # it, so open folds cannot push the buttons off a screen (Oliver,
+        # 2026-12-17).
         self.include_box = QFrame(self)
         self.include_box.setObjectName(INCLUDE_BOX)
         held = QVBoxLayout(self.include_box)
@@ -177,7 +178,7 @@ class DiscoveryDialog(FirstStopDialog):
         self.mixes = self._choice(MIXES_LABEL, including.mixes, held)
         self.eps = self._choice(EPS_LABEL, including.eps, held)
         self.unstated = self._choice(UNSTATED_LABEL, including.unstated, held)
-        self.grid.put_in_corner(self.include_box)
+        self.grid.put_in_middle(self.include_box)
         self.cost_line = QLabel("", self)
         self.cost_line.setWordWrap(True)
         self.cost_line.setHidden(cost is None)

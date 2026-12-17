@@ -1,8 +1,8 @@
-"""FR-D85: the Include choices sit walled off in the genre grid's free corner.
+"""FR-D85: the Include choices sit walled off at the foot of the genre grid.
 
 Below the grid, they pushed the Discover dialog's buttons off a screen once a
-few categories were open (Oliver, 2026-12-17). In the corner the last column
-leaves, they add nothing to the dialog's height while the first is longer.
+few categories were open (Oliver, 2026-12-17). At the foot of the middle
+column, they add nothing to the dialog's height while the first is longer.
 """
 
 from __future__ import annotations
