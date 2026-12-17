@@ -1,20 +1,18 @@
 """Taste profiles in the Discover dialog. `DISCOVERY.md` FR-D87 to FR-D94.
 
-The two questions the profiles ask (a name to save under; a yes or no) are
-answered by replacing the module's own functions, never by mocking Qt: what
-is under test is what the dialog does with the answer.
+The questions are answered as `taste_support` says.
 """
 
 from __future__ import annotations
 
 import pytest
 from PySide6.QtWidgets import QApplication
+from taste_support import Answers, answering, stored
 from tray_support import RememberingStore
 
 from stellody.domain.including import Including
 from stellody.domain.release_years import ReleaseYears
 from stellody.domain.taste import TasteProfile
-from stellody.ui import taste_controls
 from stellody.ui.discovery_dialog import DiscoveryDialog
 from stellody.ui.settings_keys import SETTING_TASTE_PROFILES
 from stellody.ui.taste_list import DELETE_TOOLTIP, NAME_COLUMN
@@ -26,36 +24,12 @@ ELECTRONIC = ("Electronic",)
 _JAZZ = (TasteProfile("Jazz", JAZZ),)
 
 
-class Answers:
-    """The answers the questions will get, in order; also what was asked."""
-
-    def __init__(self, names=(), yeses=()) -> None:
-        self.names = list(names)
-        self.yeses = list(yeses)
-        self.asked: list[str] = []
-        self.offered: list[tuple[str, ...]] = []
-
-    def name_for(self, _parent, genres):
-        self.offered.append(genres)
-        return self.names.pop(0) if self.names else None
-
-    def said_yes(self, _parent, _title, text):
-        self.asked.append(text)
-        return self.yeses.pop(0) if self.yeses else False
-
-
 @pytest.fixture
 def answers(monkeypatch: pytest.MonkeyPatch) -> Answers:
-    made = Answers()
-    monkeypatch.setattr(taste_controls, "asked_name", made.name_for)
-    monkeypatch.setattr(taste_controls, "said_yes", made.said_yes)
-    return made
+    return answering(monkeypatch)
 
 
-def _store(*profiles: TasteProfile) -> TasteStore:
-    store = TasteStore(RememberingStore())
-    store.keep(profiles)
-    return store
+_store = stored
 
 
 def _dialog(store: TasteStore | None, started=None) -> DiscoveryDialog:
@@ -294,14 +268,14 @@ class TestTheOffer:
         offer.name.setText("   ")
         assert not offer.save_button.isEnabled()
         offer.accept()
-        assert offer.chosen_name() is None
+        assert offer.answer() is None
         offer.name.setText(" Late night ")
         assert offer.save_button.isEnabled()
         offer.save_button.click()
-        assert offer.chosen_name() == "Late night"
+        assert offer.answer() == "Late night"
 
     def test_not_now_gives_no_name(self, application) -> None:
         offer = SaveTasteDialog(JAZZ)
         offer.name.setText("Late night")
         offer.not_now_button.click()
-        assert offer.chosen_name() is None
+        assert offer.answer() is None

@@ -128,7 +128,7 @@ def named_late_night(monkeypatch: pytest.MonkeyPatch) -> list[tuple[str, ...]]:
     """Every offer answered with a name; the genres each was made over."""
     asked: list[tuple[str, ...]] = []
 
-    def name_for(_parent, genres: tuple[str, ...]) -> str:
+    def name_for(_parent, genres: tuple[str, ...], *_offered) -> str:
         asked.append(genres)
         return "Late night"
 

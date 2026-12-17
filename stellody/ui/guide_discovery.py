@@ -68,6 +68,7 @@ from stellody.ui.shop_rows import (
     PUT_BACK_LABEL,
 )
 from stellody.ui.taste_controls import TASTE_ICON, TASTE_LABEL
+from stellody.ui.taste_prompt import UPDATE_LABEL
 from stellody.ui.tray_metrics import DISCOVER_TOOLTIP, STOP_DISCOVERY_TOOLTIP
 from stellody.ui.year_fields import FROM_LABEL, TO_LABEL
 
@@ -139,7 +140,10 @@ def _asking_html() -> str:
         + f"<b>{TASTE_LABEL}.</b> Pressing <b>{FIND_LABEL}</b> with a selection "
         "no profile holds offers to save it under a name: the genres ticked, "
         f"the {INCLUDE_HEADING.rstrip(':')} boxes, the years and the fewest "
-        "tracks. The button "
+        f"tracks. The same offer can instead <b>{UPDATE_LABEL}</b> a profile "
+        "already saved, suggesting the one last chosen: choose a profile, set "
+        f"years, press <b>{FIND_LABEL}</b> and it is updated under its own name. "
+        "The button "
         f"beside <b>{SELECT_ALL_LABEL}</b> then lifts your profiles "
         "alphabetically; choosing one puts that whole selection back. Each "
         "profile has its own delete button at its left, which asks first; a "

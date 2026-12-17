@@ -54,7 +54,7 @@ def ordered(profiles: tuple[TasteProfile, ...]) -> tuple[TasteProfile, ...]:
     return tuple(sorted(profiles, key=lambda profile: _key(profile.name)))
 
 
-def _same_genres(one: tuple[str, ...], other: tuple[str, ...]) -> bool:
+def same_genres(one: tuple[str, ...], other: tuple[str, ...]) -> bool:
     """Whether two lists of genres are the same choice, whatever the order."""
     return frozenset(one) == frozenset(other)
 
@@ -62,7 +62,7 @@ def _same_genres(one: tuple[str, ...], other: tuple[str, ...]) -> bool:
 def _same_selection(one: TasteProfile, other: TasteProfile) -> bool:
     """Whether two profiles hold the same choices, whatever they are called."""
     return (
-        _same_genres(one.genres, other.genres)
+        same_genres(one.genres, other.genres)
         and one.including == other.including
         and one.years == other.years
     )
@@ -85,7 +85,7 @@ def holding_filter(
     includes; else None. A genre filter asks nothing about what to include.
     FR-D98."""
     for profile in profiles:
-        if _same_genres(profile.genres, genres) and profile.years == years:
+        if same_genres(profile.genres, genres) and profile.years == years:
             return profile
     return None
 

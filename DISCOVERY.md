@@ -604,6 +604,14 @@ asks: genres, Include boxes and years (Oliver's ruling).
   file, to taste profiles and to the diary line. A file without it reads as EPs
   offered, as such a run did. Remembered discographies without the EP mark are
   asked again. Rationale: Oliver's ruling, 2026-12-17. `tests/domain/test_album_length.py::TestTheAlbumAndTheRun`, `tests/infrastructure/test_album_lengths_read.py::TestTellingAnEp`, `tests/application/test_discovering_by_length.py::TestARun::test_an_ep_is_left_out_by_default_and_offered_when_asked`, `tests/ui/test_discovery_length.py::TestTheEpsBox`
+- **FR-D102** Where any profile is saved, FR-D90 and FR-D98's offer shall also
+  list the saved profiles with an Update button. The one shown first is the
+  profile last chosen in that dialog while it is still saved; else one with
+  the same genres; else the first. Update asks whether to update it, naming
+  it; Yes saves the selection under its name, No returns to the offer. From a
+  genre filter the profile keeps its own Include boxes and takes the genres
+  and years. Rationale: a profile put back then given years is the same taste
+  refined (Oliver, 2026-12-17). `tests/ui/test_taste_update.py`
 
 ### 3.2 Non-functional requirements
 
