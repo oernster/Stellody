@@ -24,20 +24,22 @@ from stellody.shared.version import APP_NAME
 from stellody.ui.about_credits import NO_SHOP_AFFILIATION
 from stellody.ui.dialogs import CLOSE_ICON
 from stellody.ui.discovery_dialog import (
-    CREDITS_LABEL,
-    EPS_LABEL,
     FIND_LABEL,
-    INCLUDE_HEADING,
-    MIXES_LABEL,
     SELECT_ALL_ICON,
     SELECT_ALL_LABEL,
-    SERIES_LABEL,
-    UNSTATED_LABEL,
 )
 from stellody.ui.discovery_progress import STAGE_NAMES
 from stellody.ui.fewest_field import FEWEST_LABEL
 from stellody.ui.filter_controls import CANCEL_LABEL, CLEAR_LABEL
 from stellody.ui.guide_pictures import img
+from stellody.ui.include_box import (
+    CREDITS_LABEL,
+    EPS_LABEL,
+    INCLUDE_HEADING,
+    MIXES_LABEL,
+    SERIES_LABEL,
+    UNSTATED_LABEL,
+)
 from stellody.ui.results_filter import (
     ALBUMS_LABEL,
     ARTISTS_LABEL,

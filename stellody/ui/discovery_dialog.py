@@ -34,7 +34,6 @@ from collections.abc import Callable
 from PySide6.QtCore import QSize, Qt
 from PySide6.QtWidgets import (
     QApplication,
-    QFrame,
     QHBoxLayout,
     QLabel,
     QPushButton,
@@ -50,7 +49,6 @@ from stellody.shared import resources
 from stellody.ui.dialogs import (
     CLOSE_ICON,
     CONTROL_ICON_PX,
-    FirstStopDialog,
     title_label,
     wearing,
 )
@@ -59,10 +57,11 @@ from stellody.ui.fewest_field import FewestField
 from stellody.ui.genre_folds import Folds
 from stellody.ui.genre_grid import ASKING, GenreGrid
 from stellody.ui.icons import plain_icon, struck_through
-from stellody.ui.ringed_check import RingedCheckBox
+from stellody.ui.include_box import IncludeBox
+from stellody.ui.screen_room import ScreenHeldDialog
+from stellody.ui.scrolling_column import WholeScroll
 from stellody.ui.taste_controls import TasteControls
 from stellody.ui.taste_store import TasteStore
-from stellody.ui.theme_panels import INCLUDE_BOX
 from stellody.ui.year_fields import YearFields, refusal_words
 from stellody.ui.year_fields import this_year as current_year
 
@@ -92,20 +91,6 @@ RESTING = (
 # open categories need the room, the same as the filter dialog.
 DIALOG_WIDTH_PX = 700
 APART_PX = 12
-# The boxes that say what else a run takes in, under one heading.
-# Ruled by Oliver on 2026-10-02: one box used to mean the first two. FR-D85.
-INCLUDE_HEADING = "Include:"
-# The artists on compilations. FR-D51. Named for what such albums are filed
-# under, since that is what somebody will look for.
-CREDITS_LABEL = "Artists on compilations (Various Artists)"
-# The other volumes of the compilations held. FR-D69, FR-D82.
-SERIES_LABEL = "Other volumes of series"
-# DJ mixes in an artist's own list. FR-D80.
-MIXES_LABEL = "DJ mixes"
-# EPs, whatever their length; left out unless ticked. FR-D101.
-EPS_LABEL = "EPs"
-# Albums the catalogue states no track count for, else left out. FR-D100.
-UNSTATED_LABEL = "Albums with no stated track count"
 
 
 def _start_nothing(
@@ -118,7 +103,7 @@ def _keep_nothing(_including: Including) -> None:
     """A dialog handed nowhere to remember the boxes remembers nothing."""
 
 
-class DiscoveryDialog(FirstStopDialog):
+class DiscoveryDialog(ScreenHeldDialog):
     """Collects the genres to search in, then hands them over and closes."""
 
     def __init__(
@@ -162,23 +147,20 @@ class DiscoveryDialog(FirstStopDialog):
         self.grid = GenreGrid("", self, manner=ASKING, folds=folds)
         for box in self.grid.boxes.values():
             box.toggled.connect(self._ticks_changed)
-        outer.addWidget(self.grid)
-        outer.addSpacing(APART_PX)
         # Built after the genres and before the buttons, which is also where
         # Tab reaches them: what to look in, what else to take in, then go.
         # Walled off at the foot of the grid's middle column rather than below
         # it, so open folds cannot push the buttons off a screen (Oliver,
         # 2026-12-17).
-        self.include_box = QFrame(self)
-        self.include_box.setObjectName(INCLUDE_BOX)
-        held = QVBoxLayout(self.include_box)
-        held.addWidget(QLabel(INCLUDE_HEADING, self.include_box))
-        self.credits = self._choice(CREDITS_LABEL, including.credits, held)
-        self.series = self._choice(SERIES_LABEL, including.series, held)
-        self.mixes = self._choice(MIXES_LABEL, including.mixes, held)
-        self.eps = self._choice(EPS_LABEL, including.eps, held)
-        self.unstated = self._choice(UNSTATED_LABEL, including.unstated, held)
+        self.include_box = IncludeBox(including, self)
+        self.include_box.changed.connect(self._choices_changed)
         self.grid.put_in_middle(self.include_box)
+        # Scrolled, so a screen too short for every open category still shows
+        # the buttons below; added whole, so it first asks for all of it
+        # (Oliver, 2026-12-17).
+        self.genres = WholeScroll(self.grid, self)
+        outer.addWidget(self.genres)
+        outer.addSpacing(APART_PX)
         self.cost_line = QLabel("", self)
         self.cost_line.setWordWrap(True)
         self.cost_line.setHidden(cost is None)
@@ -235,27 +217,12 @@ class DiscoveryDialog(FirstStopDialog):
         row.addWidget(self.find_button)
         return row
 
-    def _choice(self, label: str, ticked: bool, outer: QVBoxLayout) -> RingedCheckBox:
-        """One of the Include boxes, remembered and priced as it is moved."""
-        box = RingedCheckBox(label, outer.parentWidget())
-        box.setChecked(ticked)
-        box.toggled.connect(self._choices_changed)
-        outer.addWidget(box)
-        return box
-
     def including(self) -> Including:
         """What the Include boxes say to take in, with the fewest tracks.
 
         FR-D85, FR-D100.
         """
-        return Including(
-            credits=self.credits.isChecked(),
-            series=self.series.isChecked(),
-            mixes=self.mixes.isChecked(),
-            fewest_tracks=self.fewest.fewest(),
-            unstated=self.unstated.isChecked(),
-            eps=self.eps.isChecked(),
-        )
+        return self.include_box.including(self.fewest.fewest())
 
     def _choices_changed(self) -> None:
         """Keep the boxes as they were left; say what they now cost."""
@@ -338,11 +305,7 @@ class DiscoveryDialog(FirstStopDialog):
 
         def selected() -> None:
             self.grid.set_chosen(profile.genres)
-            self.credits.setChecked(profile.including.credits)
-            self.series.setChecked(profile.including.series)
-            self.mixes.setChecked(profile.including.mixes)
-            self.eps.setChecked(profile.including.eps)
-            self.unstated.setChecked(profile.including.unstated)
+            self.include_box.put(profile.including)
             self.fewest.put(profile.including.fewest_tracks)
             self.years.put(profile.years)
 

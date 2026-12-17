@@ -5,7 +5,7 @@ from __future__ import annotations
 from test_results_filter import NOBODY_HELD, POWER_UP, REMOTE_PLACES, filterable, shown
 
 from stellody.domain.showing import EVERYTHING, Showing
-from stellody.ui.discovery_dialog import MIXES_LABEL
+from stellody.ui.include_box import MIXES_LABEL
 from stellody.ui.results_filter import (
     ALBUMS_LABEL,
     ARTISTS_LABEL,
@@ -16,7 +16,12 @@ from stellody.ui.results_filter import (
 
 def kinds(dialog: ResultsFilterDialog) -> list:
     """The four boxes, in the order drawn."""
-    return [dialog.albums, dialog.mixes, dialog.series, dialog.artists]
+    return [
+        dialog.albums,
+        dialog.mixes,
+        dialog.series,
+        dialog.artists,
+    ]
 
 
 def test_every_kind_starts_shown(application) -> None:

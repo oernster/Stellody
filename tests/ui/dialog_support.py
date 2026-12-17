@@ -85,18 +85,26 @@ def dialog_classes() -> frozenset[str]:
     Read out of the source rather than by importing and walking subclasses,
     because a subclass only exists once its module has been imported and the
     thing being guarded against is precisely a module nobody thought to name.
-    The base itself is not a dialog somebody opens, so it is left out.
+    Followed through every step of descent, since a dialog may stand on a
+    base that stands on this one (`ScreenHeldDialog`). A base is not a dialog
+    somebody opens, so the base and any class another builds on are left out.
     """
-    found: set[str] = set()
+    parents: dict[str, set[str]] = {}
     for path in sorted(UI_PACKAGE.glob("*.py")):
         tree = ast.parse(path.read_text(encoding="utf-8"))
         for node in ast.walk(tree):
-            if not isinstance(node, ast.ClassDef):
-                continue
-            names = {base.id for base in node.bases if isinstance(base, ast.Name)}
-            if BASE in names and node.name != BASE:
-                found.add(node.name)
-    return frozenset(found)
+            if isinstance(node, ast.ClassDef):
+                parents[node.name] = {
+                    base.id for base in node.bases if isinstance(base, ast.Name)
+                }
+
+    def descends(name: str) -> bool:
+        return any(base == BASE or descends(base) for base in parents.get(name, ()))
+
+    built_on = set().union(*parents.values())
+    return frozenset(
+        name for name in parents if descends(name) and name not in built_on
+    )
 
 
 def _issues() -> tuple[LibraryIssue, ...]:

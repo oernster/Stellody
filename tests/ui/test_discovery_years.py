@@ -147,7 +147,7 @@ class TestTheKeyboard:
         while widget is not dialog and widget not in chain:
             chain.append(widget)
             widget = widget.nextInFocusChain()
-        box = chain.index(dialog.mixes)
+        box = chain.index(dialog.include_box.mixes)
         earliest = chain.index(dialog.years.earliest)
         latest = chain.index(dialog.years.latest)
         assert box < earliest < latest < chain.index(dialog.select_button)

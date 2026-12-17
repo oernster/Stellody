@@ -35,10 +35,10 @@ from stellody.domain.release_years import ANY_YEAR, ReleaseYears
 from stellody.domain.showing import EVERYTHING, Showing
 from stellody.domain.taste import TasteProfile
 from stellody.ui.dialogs import CONTROL_ICON_PX, FirstStopDialog
-from stellody.ui.discovery_dialog import MIXES_LABEL
 from stellody.ui.filter_controls import filter_controls, offer_apply
 from stellody.ui.genre_folds import Folds
 from stellody.ui.genre_grid import ASKING, GenreGrid
+from stellody.ui.include_box import MIXES_LABEL
 from stellody.ui.ringed_check import RingedCheckBox
 from stellody.ui.taste_controls import TasteControls
 from stellody.ui.taste_store import TasteStore

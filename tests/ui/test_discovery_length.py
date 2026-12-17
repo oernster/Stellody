@@ -17,8 +17,9 @@ from stellody.ui.discovery_choices import (
     remember_including,
     widened_by,
 )
-from stellody.ui.discovery_dialog import EPS_LABEL, UNSTATED_LABEL, DiscoveryDialog
+from stellody.ui.discovery_dialog import DiscoveryDialog
 from stellody.ui.fewest_field import FEWEST_LABEL, MOST_TRACKS, FewestField
+from stellody.ui.include_box import EPS_LABEL, UNSTATED_LABEL
 from stellody.ui.settings_keys import SETTING_DISCOVER_FEWEST_TRACKS
 from stellody.ui.taste_store import TasteStore
 
@@ -27,8 +28,8 @@ class TestTheDialog:
     def test_it_opens_asking_for_ten_with_unstated_lengths_left_out(self) -> None:
         dialog = DiscoveryDialog()
         assert dialog.fewest.field.text() == str(DEFAULT_FEWEST_TRACKS)
-        assert dialog.unstated.text() == UNSTATED_LABEL
-        assert not dialog.unstated.isChecked()
+        assert dialog.include_box.unstated.text() == UNSTATED_LABEL
+        assert not dialog.include_box.unstated.isChecked()
         assert dialog.including() == OWN_ALBUMS
 
     def test_the_run_is_handed_both(self) -> None:
@@ -38,7 +39,7 @@ class TestTheDialog:
         )
         dialog.grid.boxes[GENRES[0]].setChecked(True)
         dialog.fewest.field.setText("6")
-        dialog.unstated.setChecked(True)
+        dialog.include_box.unstated.setChecked(True)
         dialog.find_button.click()
         assert runs == [Including(fewest_tracks=6, unstated=True)]
 
@@ -47,7 +48,7 @@ class TestTheDialog:
         dialog = DiscoveryDialog(remember=kept.append)
         dialog.fewest.field.setText("")
         assert kept[-1].fewest_tracks == ANY_LENGTH
-        dialog.unstated.setChecked(True)
+        dialog.include_box.unstated.setChecked(True)
         assert kept[-1].unstated
 
 
@@ -107,10 +108,10 @@ class TestTheEpsBox:
     def test_it_opens_unticked_and_its_tick_reaches_the_run(self) -> None:
         runs: list[Including] = []
         dialog = DiscoveryDialog(start=lambda _g, including, _y: runs.append(including))
-        assert dialog.eps.text() == EPS_LABEL
-        assert not dialog.eps.isChecked()
+        assert dialog.include_box.eps.text() == EPS_LABEL
+        assert not dialog.include_box.eps.isChecked()
         dialog.grid.boxes[GENRES[0]].setChecked(True)
-        dialog.eps.setChecked(True)
+        dialog.include_box.eps.setChecked(True)
         dialog.find_button.click()
         assert runs[-1].eps
 
@@ -126,7 +127,7 @@ class TestTheEpsBox:
         assert profile.including.eps
         dialog = DiscoveryDialog()
         dialog._put_back(profile)
-        assert dialog.eps.isChecked()
+        assert dialog.include_box.eps.isChecked()
 
     def test_the_diary_line_says_eps_were_offered(self) -> None:
         assert EPS_NOTED in widened_by(Including(eps=True))

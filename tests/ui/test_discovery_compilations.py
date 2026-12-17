@@ -12,14 +12,10 @@ from stellody.domain.estimating import SECONDS_PER_MINUTE
 from stellody.domain.genres import GENRES
 from stellody.domain.including import OWN_ALBUMS, WIDEST, Including
 from stellody.ui.discovery_choices import widened_by
-from stellody.ui.discovery_dialog import (
-    CREDITS_LABEL,
-    MIXES_LABEL,
-    SERIES_LABEL,
-    DiscoveryDialog,
-)
+from stellody.ui.discovery_dialog import DiscoveryDialog
 from stellody.ui.discovery_price import NOTHING_NEW, cost_sentence
 from stellody.ui.discovery_worker import DiscoveryRunner
+from stellody.ui.include_box import CREDITS_LABEL, MIXES_LABEL, SERIES_LABEL
 from stellody.ui.settings_keys import SETTING_DISCOVER_COMPILATIONS, TRUE
 
 # Two genres ticked, for the cases that need the price to move.
@@ -46,7 +42,11 @@ def a_minute_a_genre(ticked: tuple[str, ...], including: Including) -> Cost:
 
 def boxes(dialog: DiscoveryDialog) -> list:
     """The three boxes, in the order they are drawn."""
-    return [dialog.credits, dialog.series, dialog.mixes]
+    return [
+        dialog.include_box.credits,
+        dialog.include_box.series,
+        dialog.include_box.mixes,
+    ]
 
 
 def test_three_boxes_start_as_a_run_that_widens_to_nothing() -> None:
@@ -65,8 +65,8 @@ def test_the_run_is_told_what_else_to_take_in() -> None:
     started = Started()
     dialog = DiscoveryDialog(start=started)
     dialog.grid.boxes[FIRST].setChecked(True)
-    dialog.series.setChecked(True)
-    dialog.mixes.setChecked(False)
+    dialog.include_box.series.setChecked(True)
+    dialog.include_box.mixes.setChecked(False)
     dialog.find_button.click()
     assert started.runs == [((FIRST,), Including(series=True, mixes=False))]
 
@@ -105,7 +105,7 @@ def test_the_price_is_asked_for_the_boxes_ticked() -> None:
 
     dialog = DiscoveryDialog(cost=noting, including=Including(credits=True))
     dialog.grid.boxes[FIRST].setChecked(True)
-    dialog.series.setChecked(True)
+    dialog.include_box.series.setChecked(True)
     assert asked[-1] == Including(credits=True, series=True)
 
 
@@ -159,8 +159,8 @@ def test_the_choices_are_remembered_between_openings(application, monkeypatch) -
     def ticking(dialog: DiscoveryDialog) -> int:
         """Stand in for the modal wait: note the boxes, then move them."""
         seen.append(dialog.including())
-        dialog.credits.setChecked(True)
-        dialog.mixes.setChecked(False)
+        dialog.include_box.credits.setChecked(True)
+        dialog.include_box.mixes.setChecked(False)
         return 0
 
     monkeypatch.setattr(DiscoveryDialog, "exec", ticking)

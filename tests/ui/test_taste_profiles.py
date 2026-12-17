@@ -140,7 +140,7 @@ class TestChoosing:
         )
         dialog = _dialog(_store(profile))
         dialog.grid.set_chosen(("Rock", "Electronic"))
-        dialog.credits.setChecked(True)
+        dialog.include_box.credits.setChecked(True)
         dialog.years.earliest.setText("2020")
         _choose(dialog, 0)
         assert set(dialog.chosen()) == set(JAZZ)

@@ -270,7 +270,7 @@ def test_the_heading_is_the_first_thing_in_the_dialog() -> None:
     dialog, _ = make_dialog()
     outer = dialog.layout()
     assert outer.itemAt(0).widget() is dialog.title
-    assert outer.indexOf(dialog.title) < outer.indexOf(dialog.grid)
+    assert outer.indexOf(dialog.title) < outer.indexOf(dialog.genres)
 
 
 def test_the_appearance_draws_the_heading_larger_than_the_words_under_it() -> None:

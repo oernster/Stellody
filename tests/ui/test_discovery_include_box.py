@@ -34,9 +34,14 @@ def test_the_choices_are_held_in_a_box_inside_the_grid() -> None:
     dialog = opened_dialog()
     assert dialog.include_box.objectName() == INCLUDE_BOX
     assert dialog.grid.isAncestorOf(dialog.include_box)
-    for box in (dialog.credits, dialog.series, dialog.mixes, dialog.eps):
+    for box in (
+        dialog.include_box.credits,
+        dialog.include_box.series,
+        dialog.include_box.mixes,
+        dialog.include_box.eps,
+    ):
         assert dialog.include_box.isAncestorOf(box)
-    assert dialog.include_box.isAncestorOf(dialog.unstated)
+    assert dialog.include_box.isAncestorOf(dialog.include_box.unstated)
 
 
 def test_with_categories_open_the_box_adds_no_height() -> None:
