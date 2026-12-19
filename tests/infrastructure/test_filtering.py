@@ -22,7 +22,12 @@ from stellody.domain.equalising import (
     cascade,
     limiting,
 )
-from stellody.infrastructure.filtering import FLOAT_LIMIT, BiquadCascade
+from stellody.infrastructure import diary
+from stellody.infrastructure.filtering import (
+    FLOAT_LIMIT,
+    BiquadCascade,
+    note_curve_change,
+)
 
 RATE = 44100
 SECONDS = 1
@@ -295,6 +300,21 @@ def test_the_first_move_off_a_flat_curve_starts_from_silence() -> None:
     flat.process(samples.copy())
     moved = flat.redesigned(sections, limits).process(samples.copy())
     assert np.array_equal(fresh, moved)
+
+
+def test_a_curve_change_writes_what_the_limiter_did_before_it() -> None:
+    """TEMPORARY instrument: one diary line per change, read after a run."""
+    filtering = lifted(CENTRE, MAXIMUM_GAIN_DB)
+    filtering.process(tone(CENTRE, BLOCK) * (MASTERED_PEAK / TONE_LEVEL))
+    assert filtering.tally.frames == BLOCK
+    assert 0 < filtering.tally.caught < BLOCK
+    assert filtering.tally.loudest > FLOAT_LIMIT
+    note_curve_change(filtering.tally, Equalisation(enabled=True), RATE)
+    note_curve_change(BiquadCascade().tally, Equalisation(enabled=True), RATE)
+    caught, idle = diary.location().read_text(encoding="utf-8").splitlines()
+    assert f"caught {filtering.tally.caught} frames" in caught
+    assert "0.09 s played" in caught
+    assert "caught 0 frames (0.00%), deepest 0.0 dB" in idle
 
 
 def test_a_block_that_changes_its_channel_count_is_given_new_memory() -> None:
