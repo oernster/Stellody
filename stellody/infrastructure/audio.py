@@ -25,7 +25,7 @@ from collections.abc import Callable
 import numpy as np
 import sounddevice
 
-from stellody.domain.equalising import Equalisation, cascade
+from stellody.domain.equalising import Equalisation, cascade, limiting
 from stellody.domain.outputs import OutputDevice
 from stellody.domain.playback import (
     SILENT_VOLUME,
@@ -248,7 +248,10 @@ class WasapiPlayback(SessionReadings):
 
     def _designed_for(self, sample_rate: int) -> BiquadCascade:
         """The equalizer as this sample rate needs it to be designed."""
-        return BiquadCascade(cascade(self._equalisation, sample_rate))
+        return BiquadCascade(
+            cascade(self._equalisation, sample_rate),
+            limiting(sample_rate),
+        )
 
     def set_equalisation(self, equalisation: Equalisation) -> None:
         """Set the curve, redesigning it for whatever is open right now.

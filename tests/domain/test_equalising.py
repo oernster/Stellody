@@ -4,7 +4,8 @@ The arithmetic is worth testing directly rather than only through its sound,
 because a filter that is subtly wrong still makes a noise. What is asserted
 here is the shape of the answer: a band left alone produces no section at all,
 a band with nowhere to act produces none either; a lift and a cut of the same
-size undo one another exactly.
+size undo one another exactly; a lift raises its own band without turning the
+rest down.
 """
 
 from __future__ import annotations
@@ -18,13 +19,15 @@ from stellody.domain.equalising import (
     BAND_COUNT,
     BAND_FREQUENCIES,
     FLAT_DB,
+    LIMITER_RELEASE_SECONDS,
     MAXIMUM_GAIN_DB,
     MINIMUM_GAIN_DB,
     Equalisation,
+    Limiting,
     as_text,
     cascade,
     from_text,
-    peak_lift,
+    limiting,
     peaking,
     response,
 )
@@ -36,13 +39,10 @@ DECIBELS_PER_DECADE = 20.0
 # The curve that was reported clipping, as it stood on the screen.
 REPORTED_CURVE = (8.0, 6.0, 4.0, FLAT_DB, 2.0, 1.0, 1.0, 4.0, 7.0, 7.0)
 STREAM_RATES = (44100, 48000, 96000, 192000)
-# How far a found peak may sit below the true one: the largest shortfall
-# measured over 300 random curves was 0.024 dB, so this is that rounded up.
-SEARCH_TOLERANCE_DB = 0.05
-# The reference search: ten times finer than the one under test, from a floor
-# well below anything a band reaches.
-REFERENCE_STEPS_PER_OCTAVE = 480
-REFERENCE_FLOOR_HZ = 1.0
+# How far another band may fall when one is lifted. The skirt of a lift only
+# ever raises its neighbours (+12 dB at 31 Hz measured +2.5 dB at 62 Hz and
+# +0.13 dB at 250 Hz); before the fix they fell by up to the full lift.
+UNTOUCHED_DB = 0.01
 
 
 def decibels(gain: float) -> float:
@@ -53,16 +53,6 @@ def decibels(gain: float) -> float:
 def response_db(section, frequency: int, sample_rate: int) -> float:
     """How much this one section lifts or cuts that frequency, in decibels."""
     return decibels(response((section,), frequency, sample_rate))
-
-
-def reference_peak(sections, sample_rate: int) -> float:
-    """The highest point of the response, found the slow way."""
-    step = 2.0 ** (1.0 / REFERENCE_STEPS_PER_OCTAVE)
-    frequency, peak = REFERENCE_FLOOR_HZ, 1.0
-    while frequency <= sample_rate / 2:
-        peak = max(peak, response(sections, frequency, sample_rate))
-        frequency *= step
-    return peak
 
 
 def lifted(band: int = 0, gain_db: float = LIFT_DB) -> Equalisation:
@@ -170,31 +160,30 @@ class TestTheSectionsThatComeOut:
         assert section.b2 == pytest.approx(section.a2)
 
 
-class TestRoomForALift:
-    @pytest.mark.parametrize("rate", STREAM_RATES)
-    def test_the_reported_curve_lifts_nothing_above_where_it_arrived(
-        self, rate: int
-    ) -> None:
-        """The defect itself: eight decibels at 31 Hz took a record past full scale.
+class TestALiftIsHeard:
+    def test_raising_the_lowest_band_leaves_the_rest_where_it_was(self) -> None:
+        """The defect reported on 2026-12-19, said arithmetically.
 
-        Measured against the reference search rather than the one that
-        designed the room, so a search that misses the peak cannot mark its
-        own work.
+        Raising the far left slider turned the whole sound down: the curve was
+        brought down by its own lift, so the raised band came back to where it
+        started and every other band fell by the full amount.
         """
-        setting = Equalisation(gains_db=REPORTED_CURVE, enabled=True)
-        sections = cascade(setting, rate)
-        assert decibels(reference_peak(sections, rate)) <= SEARCH_TOLERANCE_DB
+        sections = cascade(lifted(band=0, gain_db=MAXIMUM_GAIN_DB), CD_RATE)
+        lowest = decibels(response(sections, BAND_FREQUENCIES[0], CD_RATE))
+        assert lowest == pytest.approx(MAXIMUM_GAIN_DB, abs=0.01)
+        for frequency in BAND_FREQUENCIES[1:]:
+            moved = decibels(response(sections, frequency, CD_RATE))
+            assert moved > -UNTOUCHED_DB, f"{frequency} Hz was turned down"
 
-    def test_the_shape_is_kept_while_the_level_comes_down(self) -> None:
-        """Every frequency comes down by the same amount, which is the lift."""
-        centre = BAND_FREQUENCIES[4]
-        designed = (peaking(centre, LIFT_DB, CD_RATE),)
-        roomy = cascade(lifted(band=4), CD_RATE)
-        for frequency in (BAND_FREQUENCIES[0], centre, BAND_FREQUENCIES[8]):
-            difference = decibels(response(roomy, frequency, CD_RATE)) - decibels(
-                response(designed, frequency, CD_RATE)
-            )
-            assert difference == pytest.approx(-LIFT_DB, abs=SEARCH_TOLERANCE_DB)
+    @pytest.mark.parametrize("rate", STREAM_RATES)
+    def test_every_band_is_designed_as_asked_and_nothing_more(self, rate) -> None:
+        """No section is scaled: the curve that was reported is the curve run."""
+        setting = Equalisation(gains_db=REPORTED_CURVE, enabled=True)
+        assert cascade(setting, rate) == tuple(
+            peaking(frequency, gain, rate)
+            for frequency, gain in zip(BAND_FREQUENCIES, REPORTED_CURVE)
+            if gain != FLAT_DB
+        )
 
     def test_a_curve_that_only_cuts_is_left_exactly_as_designed(self) -> None:
         """A cut needs no room, so nothing about it may change."""
@@ -204,23 +193,31 @@ class TestRoomForALift:
             peaking(BAND_FREQUENCIES[6], -LIFT_DB, CD_RATE),
         )
 
-    @pytest.mark.parametrize("rate", STREAM_RATES)
-    def test_the_search_finds_the_peak_where_two_lifts_overlap(self, rate: int) -> None:
-        """Neighbouring lifts pile up above either one alone, as the report did."""
-        sections = tuple(
-            peaking(frequency, gain, rate)
-            for frequency, gain in zip(BAND_FREQUENCIES, REPORTED_CURVE)
-            if gain != FLAT_DB
-        )
-        found = decibels(peak_lift(sections, rate))
-        true = decibels(reference_peak(sections, rate))
-        assert found > max(REPORTED_CURVE), "overlap lifts past the largest band"
-        assert found == pytest.approx(true, abs=SEARCH_TOLERANCE_DB)
-
     def test_a_curve_with_nothing_it_can_act_on_designs_nothing(self) -> None:
         """Only the top band lifted, at a rate whose half sits below it."""
         top_only = lifted(band=BAND_COUNT - 1)
         assert cascade(top_only, 8000) == ()
+
+
+class TestHowTheLimiterLetsGo:
+    def test_the_default_lets_go_at_once(self) -> None:
+        """With nothing said, the limiter is a plain ceiling with no memory."""
+        assert Limiting() == Limiting(release=1.0, hold=0)
+
+    @pytest.mark.parametrize("rate", STREAM_RATES)
+    def test_the_hold_covers_one_cycle_of_the_lowest_band(self, rate) -> None:
+        """Any shorter and it clamps again on every crest of a bass note."""
+        held_for = limiting(rate).hold / rate
+        cycle = 1.0 / BAND_FREQUENCIES[0]
+        assert cycle <= held_for < cycle + 1.0 / rate
+
+    @pytest.mark.parametrize("rate", STREAM_RATES)
+    def test_the_release_takes_the_same_time_at_any_rate(self, rate) -> None:
+        """After one time constant, about a third of the reduction is left."""
+        release = limiting(rate).release
+        frames = round(LIMITER_RELEASE_SECONDS * rate)
+        left = (1.0 - release) ** frames
+        assert left == pytest.approx(math.exp(-1.0), rel=1e-3)
 
 
 class TestStoringIt:

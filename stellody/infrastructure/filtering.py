@@ -12,26 +12,45 @@ better. The samples are taken out to a Python list for the same reason, since
 reading one element of a numpy array costs several times what reading one
 element of a list does.
 
-Nothing here knows what a frequency is. It is handed coefficients and it
-multiplies.
+**A lift past the ceiling is caught, not clipped.** After the sections, a peak
+limiter turns the level down at the very sample that would go over full scale,
+by exactly enough, holds that for as long as it was told to, then eases back
+towards unity at the rate it was given.
+Clipping squares off the top of every loud wave, heard as static; the limiter
+turns the loud moment down as a whole and leaves its shape alone. It reads the
+loudest channel and turns them all down together, so a loud left does not
+shift the stereo image. It looks at no samples ahead, so nothing is delayed.
+
+Nothing here knows what a frequency is. It is handed coefficients and a release
+rate and it multiplies.
 """
 
 from __future__ import annotations
 
 import numpy as np
 
-from stellody.domain.equalising import Biquad
+from stellody.domain.equalising import UNITY_GAIN, Biquad, Limiting
 
 FLOAT_LIMIT = 1.0
+# A limiter that lets go at once: a plain ceiling, for a cascade built with no
+# sample rate to design a release for.
+PLAIN_CEILING = Limiting()
 
 
 class BiquadCascade:
     """A run of second-order sections, plus the memory they carry between blocks."""
 
-    def __init__(self, sections: tuple[Biquad, ...] = ()) -> None:
+    def __init__(
+        self,
+        sections: tuple[Biquad, ...] = (),
+        limiting: Limiting = PLAIN_CEILING,
+    ) -> None:
         self._sections = sections
+        self._limiting = limiting
         self._memory: list[list[tuple[float, float]]] = []
         self._channels = 0
+        self._gain = UNITY_GAIN
+        self._held = 0
 
     @property
     def sections(self) -> tuple[Biquad, ...]:
@@ -43,6 +62,8 @@ class BiquadCascade:
         self._memory = [
             [(0.0, 0.0)] * len(self._sections) for _ in range(self._channels)
         ]
+        self._gain = UNITY_GAIN
+        self._held = 0
 
     def _sized_for(self, channels: int) -> None:
         """Give each channel its own memory, once the block says how many."""
@@ -61,15 +82,39 @@ class BiquadCascade:
             return block
         self._sized_for(block.shape[1])
         # Gathered in floating point and only then put back into the block's
-        # own format. The curve arrives with room already made for its lift,
-        # but a decoder can hand back samples past full scale and a filter
-        # overshoots as it starts; writing either into an integer before
-        # clipping overflows rather than clips.
+        # own format: a lifted band goes past full scale before the limiter
+        # brings it back, which an integer cannot hold.
         filtered = np.empty(block.shape, dtype="float64")
         for channel in range(block.shape[1]):
             filtered[:, channel] = self._channel(block[:, channel].tolist(), channel)
         limit = self._limit(block.dtype)
+        filtered *= self._limited(np.abs(filtered).max(axis=1).tolist(), limit)
         return np.clip(filtered, -limit, limit).astype(block.dtype)
+
+    def _limited(self, peaks: list[float], limit: float) -> np.ndarray:
+        """The gain for each frame, as a column to multiply the block by.
+
+        Each frame past the hold first gives back its share of the reduction
+        still held, then is turned down further only if it would still go
+        over; catching a peak starts the hold again. Turning down at the frame
+        itself rather than ahead of it is what keeps every frame at or under
+        the limit with nothing delayed. The gain and the hold carry over to the
+        next block, so a block boundary is not heard either.
+        """
+        gain, held = self._gain, self._held
+        release, hold = self._limiting.release, self._limiting.hold
+        gains = []
+        for peak in peaks:
+            if held >= hold:
+                gain += (UNITY_GAIN - gain) * release
+            else:
+                held += 1
+            if peak * gain > limit:
+                gain = limit / peak
+                held = 0
+            gains.append(gain)
+        self._gain, self._held = gain, held
+        return np.asarray(gains).reshape(-1, 1)
 
     def _channel(self, samples: list[float], channel: int) -> list[float]:
         """One channel through every section, transposed direct form two.
@@ -94,13 +139,11 @@ class BiquadCascade:
 
     @staticmethod
     def _limit(dtype: np.dtype) -> float:
-        """The largest sample this format holds, so nothing can wrap round.
+        """The largest sample this format holds: where the limiter holds a peak.
 
-        The last resort rather than the plan: `cascade` brings a curve down by
-        its own lift so a record under the ceiling stays under it. What is
-        left is a sample that arrived over the ceiling already, which a lossy
-        decoder does hand back, plus the little a filter overshoots by. Letting
-        an integer overflow on either would turn a loud passage into noise.
+        The clip after the limiter is the last resort rather than the plan,
+        there for the rounding of a division that lands a hair over. Letting an
+        integer overflow on that would turn a loud passage into noise.
         """
         if np.issubdtype(dtype, np.floating):
             return FLOAT_LIMIT

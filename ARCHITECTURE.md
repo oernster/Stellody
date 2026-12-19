@@ -218,8 +218,9 @@ that can give the device back.
 
 **The equalizer** designs coefficients in the domain (Audio EQ Cookbook) and
 filters in one pass in `filtering.py`. A flat curve hands the block back
-untouched, keeping an exclusive stream bit perfect; a lift is given room
-before it is applied.
+untouched, keeping an exclusive stream bit perfect; a lift is applied as set,
+with a peak limiter after the filters catching any moment it would take past
+full scale (`tests/infrastructure/test_filtering.py`).
 
 **The visualiser runs after the write**, so it can never delay a block or alter
 a sample (`tests/infrastructure/test_watching_the_output.py`); it measures after

@@ -44,7 +44,7 @@ nothing itself.
 - **Backup** ([BACKUP.md](BACKUP.md)): everything Stellody knows in one zip,
   restorable here or elsewhere.
 - **Playback** ([page](https://stellody.co.uk/playback.html)): gapless albums;
-  an equalizer that makes room before it lifts; bit perfect exclusive output on
+  an equalizer whose lifts are caught by a limiter, not clipped; bit perfect exclusive output on
   Windows and macOS; a remembered output device ([OUTPUTS.md](OUTPUTS.md)); a
   warning when Windows' Volume mixer holds Stellody silent; a visualiser in ten
   styles; each song's waveform to click along.

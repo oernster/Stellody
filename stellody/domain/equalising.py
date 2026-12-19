@@ -12,10 +12,12 @@ approximation: it is the same answer for none of the cost. That is what lets a
 flat equalizer cost nothing whatever in the signal path rather than merely
 little, which is what the milestone asked for.
 
-**A lift is given room before it is applied.** A record mastered to the
-ceiling has nowhere to go when a band raises it, so the whole curve is brought
-down by the most it lifts any frequency. The shape is what somebody set; the
-level is what the record already had.
+**A lift is heard as a lift.** A band raised by six decibels makes its own
+frequencies six decibels louder and leaves the rest where they were. A record
+mastered to the ceiling has nowhere to go when a band raises it; the engine's
+limiter catches those moments as they happen rather than turning the whole
+record down in advance. How quickly it lets go afterwards is worked out here,
+since that too is arithmetic over the sample rate.
 
 The arithmetic is the Audio EQ Cookbook's, hand rolled rather than taken from
 scipy: it is a dozen lines that belong in the domain and can be tested without
@@ -46,17 +48,13 @@ MINIMUM_GAIN_DB = -MAXIMUM_GAIN_DB
 NYQUIST_DIVISOR = 2
 
 UNITY_GAIN = 1.0
-OCTAVE_RATIO = 2.0
 
-# How finely the combined response is searched for its highest lift. Measured
-# on 2026-09-15 against a search a hundred times finer, over 300 random curves
-# at 44.1 to 192 kHz: this grid never fell short of the true peak by more than
-# 0.024 dB, while one search costs about two milliseconds. The engine's ceiling
-# answers for that remainder.
-SEARCH_STEPS_PER_OCTAVE = 48
-# Where the search stops below the lowest band. Over those same curves the
-# highest lift never sat below 27.6 Hz; two octaves down is under 8 Hz.
-SEARCH_OCTAVES_BELOW = 2
+# How long the limiter takes to let go once its hold is over: the time for the
+# remaining reduction to fall to about a third. Short enough that a quiet
+# passage after a loud one is not held down; a judgement within the usual range
+# for a peak limiter, not a measurement. The hold, not this, is what stops it
+# chasing the cycles of a bass note.
+LIMITER_RELEASE_SECONDS = 0.2
 
 _DECIBEL_ROOT = 40.0
 _SEPARATOR = ","
@@ -76,20 +74,6 @@ class Biquad:
     b2: float
     a1: float
     a2: float
-
-    def scaled(self, gain: float) -> Biquad:
-        """This section followed by a fixed gain, folded into its numerator.
-
-        A gain after a linear filter is the same filter with every numerator
-        term multiplied by it, so the engine needs no stage of its own for one.
-        """
-        return Biquad(
-            b0=self.b0 * gain,
-            b1=self.b1 * gain,
-            b2=self.b2 * gain,
-            a1=self.a1,
-            a2=self.a2,
-        )
 
 
 @dataclass(frozen=True, slots=True)
@@ -172,51 +156,60 @@ def response(sections: tuple[Biquad, ...], frequency: float, sample_rate: int) -
     return gain
 
 
-def peak_lift(sections: tuple[Biquad, ...], sample_rate: int) -> float:
-    """The most the sections lift any frequency by; never less than unity.
-
-    Never less, because what this answers is how much room a curve needs; a
-    curve that only cuts needs none. Searched downwards from half the sample
-    rate, since nothing above that is a frequency the stream can carry.
-    """
-    step = OCTAVE_RATIO ** (UNITY_GAIN / SEARCH_STEPS_PER_OCTAVE)
-    lowest = BAND_FREQUENCIES[0] / OCTAVE_RATIO**SEARCH_OCTAVES_BELOW
-    frequency = sample_rate / NYQUIST_DIVISOR
-    peak = UNITY_GAIN
-    while frequency >= lowest:
-        peak = max(peak, response(sections, frequency, sample_rate))
-        frequency /= step
-    return peak
-
-
 def cascade(equalisation: Equalisation, sample_rate: int) -> tuple[Biquad, ...]:
-    """The sections worth running, with room made for whatever they lift.
+    """The sections worth running, exactly as designed.
 
     A band at nought is dropped because it is the identity; a band at or
     above half the sample rate is dropped because there is nothing up there for
     it to act on. Both leave the answer exactly as it would have been.
 
-    What is left is brought down by the most it lifts any frequency, folded
-    into the first section, so the curve never raises anything above the level
-    it arrived at. Reported by Oliver on 2026-09-15 as static at the same
-    moments on every play: a curve lifting 31 Hz by eight decibels took
-    Bicep's Saku, mastered to 0.966, to 2.3 times full scale; the engine
-    clipped 898,897 frames of it. A curve that only cuts is left exactly as
-    designed.
+    Nothing is turned down to make room for a lift. That was tried after a
+    curve lifting 31 Hz by eight decibels took Bicep's Saku, mastered to 0.966,
+    to 2.3 times full scale (reported 2026-09-15 as static at the same moments
+    on every play). Turning the whole curve down by its lift stopped the
+    static; it also meant a raised band came out no louder than before while
+    everything else fell by the full amount, reported 2026-12-19 as the whole
+    sound quietening. The engine's limiter answers the static instead.
     """
     if equalisation.flat:
         return ()
     highest = sample_rate / NYQUIST_DIVISOR
-    sections = tuple(
+    return tuple(
         peaking(frequency, gain, sample_rate)
         for frequency, gain in zip(BAND_FREQUENCIES, equalisation.gains_db)
         if gain != FLAT_DB and frequency < highest
     )
-    if not sections:
-        return ()
-    first, *rest = sections
-    room = UNITY_GAIN / peak_lift(sections, sample_rate)
-    return (first.scaled(room), *rest)
+
+
+@dataclass(frozen=True, slots=True)
+class Limiting:
+    """How the engine's limiter lets go once it has turned a peak down.
+
+    `hold` is how many frames the reduction is kept unchanged after the last
+    peak it caught; `release` is the share of what is still held that it gives
+    back each frame after that. The default lets go of everything at once,
+    which is a plain ceiling with no memory.
+    """
+
+    release: float = UNITY_GAIN
+    hold: int = 0
+
+
+def limiting(sample_rate: int) -> Limiting:
+    """The limiter as this sample rate needs it, the same in seconds at any rate.
+
+    The hold is one whole cycle of the lowest band. Measured 2026-12-19 on a
+    31 Hz tone mastered to 0.966 and lifted twelve decibels: letting go between
+    crests made the limiter clamp again on the rising edge of every one,
+    leaving 4.95% distortion; holding across a cycle keeps one steady
+    reduction for a steady note. The release is one step of an exponential
+    return to unity with a time constant of `LIMITER_RELEASE_SECONDS`.
+    """
+    return Limiting(
+        release=UNITY_GAIN
+        - math.exp(-UNITY_GAIN / (LIMITER_RELEASE_SECONDS * sample_rate)),
+        hold=math.ceil(sample_rate / BAND_FREQUENCIES[0]),
+    )
 
 
 def as_text(equalisation: Equalisation) -> str:

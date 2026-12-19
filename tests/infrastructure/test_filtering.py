@@ -20,6 +20,7 @@ from stellody.domain.equalising import (
     MAXIMUM_GAIN_DB,
     Equalisation,
     cascade,
+    limiting,
 )
 from stellody.infrastructure.filtering import FLOAT_LIMIT, BiquadCascade
 
@@ -36,6 +37,16 @@ DECODER_OVER = 1.24
 # The filter has to settle before its output means anything, so the first
 # tenth of a second is measured over rather than against.
 SETTLED = RATE // 10
+# What a caught peak may leave behind on a steady tone, as a share of the tone.
+# Measured 2026-12-19 at +12 dB on a tone at MASTERED_PEAK: 0.00% at 31 Hz and
+# 0.02% at 1 kHz, against 34.93% for the hard clip this replaced and 4.95% at
+# 31 Hz for a limiter that let go between crests.
+DISTORTION_PERCENT = 0.5
+# A quiet passage after a loud one must be back at its lifted level within
+# this long. Measured at -0.09 dB eight tenths of a second after.
+RECOVERED_SECONDS = 1
+RECOVERED_DB = 0.25
+QUIET_LEVEL = 0.1
 
 
 def tone(frequency: int, frames: int, channels: int = 2) -> np.ndarray:
@@ -62,10 +73,26 @@ def gain_db(before: np.ndarray, after: np.ndarray) -> float:
 
 
 def lifted(band_frequency: int, gain: float = LIFT_DB) -> BiquadCascade:
-    """A cascade holding one band, lifted."""
+    """A cascade holding one band, lifted, with the limiter the engine uses."""
     band = BAND_FREQUENCIES.index(band_frequency)
     setting = Equalisation(enabled=True).with_band(band, gain)
-    return BiquadCascade(cascade(setting, RATE))
+    return BiquadCascade(cascade(setting, RATE), limiting(RATE))
+
+
+def distortion_percent(samples: np.ndarray, frequency: int) -> float:
+    """What is left once the best-fitting sine at `frequency` is taken away.
+
+    Said as a share of that sine, over the settled part: a tone turned down
+    whole leaves nothing, while a tone with its tops squared off leaves the
+    harmonics the squaring made.
+    """
+    settled = samples[SETTLED:, 0].astype("float64")
+    time = (np.arange(len(settled)) + SETTLED) / RATE
+    angle = 2 * math.pi * frequency * time
+    basis = np.column_stack([np.sin(angle), np.cos(angle)])
+    fit = basis @ np.linalg.lstsq(basis, settled, rcond=None)[0]
+    left = np.sqrt(np.mean((settled - fit) ** 2))
+    return 100 * left / np.sqrt(np.mean(fit**2))
 
 
 def test_a_flat_cascade_hands_the_block_straight_back() -> None:
@@ -82,8 +109,7 @@ def test_a_flat_cascade_hands_the_block_straight_back() -> None:
 def test_a_lifted_band_stands_above_the_rest_by_what_was_asked() -> None:
     """The measurement the milestone asks for: the bands change what is heard.
 
-    Said against a frequency three octaves away rather than against the input,
-    since the whole curve is brought down to make room for the lift.
+    Said against a frequency three octaves away.
     """
     distant = BAND_FREQUENCIES[2]
     near = tone(CENTRE, RATE * SECONDS)
@@ -93,10 +119,23 @@ def test_a_lifted_band_stands_above_the_rest_by_what_was_asked() -> None:
     assert lifted_by - far_moved == pytest.approx(LIFT_DB, abs=1.0)
 
 
-def test_the_lifted_band_comes_out_no_louder_than_it_went_in() -> None:
-    """The room made for a lift is exactly the lift, at its own frequency."""
+def test_a_lifted_band_comes_out_louder_by_what_was_asked() -> None:
+    """A lift is heard as a lift, against the input itself."""
     samples = tone(CENTRE, RATE * SECONDS)
     out = in_blocks(lifted(CENTRE), samples)
+    assert gain_db(samples, out) == pytest.approx(LIFT_DB, abs=0.2)
+
+
+@pytest.mark.parametrize("band", (BAND_FREQUENCIES[0], CENTRE))
+def test_a_distant_band_is_not_turned_down_by_a_lift(band: int) -> None:
+    """The defect reported on 2026-12-19: raising a slider quietened the rest.
+
+    The whole curve was brought down by its lift, so a band three octaves or
+    more away came out quieter by the full amount.
+    """
+    distant = BAND_FREQUENCIES[BAND_FREQUENCIES.index(band) + 4]
+    samples = tone(distant, RATE * SECONDS)
+    out = in_blocks(lifted(band, MAXIMUM_GAIN_DB), samples)
     assert gain_db(samples, out) == pytest.approx(0.0, abs=0.2)
 
 
@@ -107,43 +146,66 @@ def test_a_cut_band_makes_its_own_frequency_quieter() -> None:
     assert gain_db(samples, out) == pytest.approx(-LIFT_DB, abs=0.2)
 
 
-def test_a_record_mastered_to_the_ceiling_is_not_clipped_by_a_lift() -> None:
-    """The reported defect, as the engine meets it.
+@pytest.mark.parametrize("band", (BAND_FREQUENCIES[0], CENTRE))
+def test_a_record_mastered_to_the_ceiling_is_caught_not_clipped(band: int) -> None:
+    """The defect reported on 2026-09-15, as the engine meets it.
 
     A record limited to just under full scale had nowhere to go when a band
     raised it: every lifted peak was cut off at the ceiling, heard as static at
-    the same moments on every play. A tone at that level through the largest
-    lift the sliders offer must reach the device whole.
+    the same moments on every play. Through the largest lift the sliders
+    offer, the tone must stay under the ceiling with its shape intact. 31 Hz is
+    the band that was reported; it is also the one a limiter letting go
+    between crests got wrong.
     """
-    samples = tone(CENTRE, RATE * SECONDS) * (MASTERED_PEAK / TONE_LEVEL)
-    out = in_blocks(lifted(CENTRE, MAXIMUM_GAIN_DB), samples)
-    assert np.count_nonzero(np.abs(out) >= FLOAT_LIMIT) == 0, "the lift clipped"
+    samples = tone(band, RATE * SECONDS) * (MASTERED_PEAK / TONE_LEVEL)
+    out = in_blocks(lifted(band, MAXIMUM_GAIN_DB), samples)
+    assert np.abs(out).max() <= FLOAT_LIMIT
+    assert distortion_percent(out, band) < DISTORTION_PERCENT, "the tops squared"
 
 
-def test_the_memory_survives_a_block_boundary() -> None:
-    """A filter restarted at every block ticks at every block."""
-    samples = tone(CENTRE, RATE // 2)
-    whole = lifted(CENTRE).process(samples.copy())
-    blocked = in_blocks(lifted(CENTRE), samples)
+def test_a_quiet_passage_after_a_loud_one_gets_its_lift_back() -> None:
+    """The limiter lets go, so one loud moment does not hold the track down."""
+    loud = tone(CENTRE, RATE) * (MASTERED_PEAK / TONE_LEVEL)
+    quiet = tone(CENTRE, RATE * (RECOVERED_SECONDS + 1)) * (QUIET_LEVEL / TONE_LEVEL)
+    out = in_blocks(lifted(CENTRE), np.concatenate([loud, quiet]))
+    after = np.abs(out[RATE * (RECOVERED_SECONDS + 1) :, 0]).max()
+    expected = QUIET_LEVEL * 10 ** (LIFT_DB / 20)
+    assert 20 * math.log10(after / expected) == pytest.approx(0.0, abs=RECOVERED_DB)
+
+
+@pytest.mark.parametrize("level", (TONE_LEVEL, MASTERED_PEAK))
+def test_the_memory_survives_a_block_boundary(level: float) -> None:
+    """A filter restarted at every block ticks at every block.
+
+    At the mastered level the limiter is working too, so its gain and its
+    hold are what must carry across the seam as well as the filter's memory.
+    """
+    samples = tone(CENTRE, RATE // 2) * (level / TONE_LEVEL)
+    whole = lifted(CENTRE, MAXIMUM_GAIN_DB).process(samples.copy())
+    blocked = in_blocks(lifted(CENTRE, MAXIMUM_GAIN_DB), samples)
     assert np.allclose(whole, blocked, atol=1e-6), "the seams show"
 
 
 def test_resetting_forgets_what_has_been_through() -> None:
-    """A seek lands somewhere else entirely, so the old tail is not wanted."""
+    """A seek lands somewhere else entirely, so the old tail is not wanted.
+
+    That includes a reduction the limiter was still holding from before.
+    """
+    loud = tone(CENTRE, BLOCK) * (MASTERED_PEAK / TONE_LEVEL)
     samples = tone(CENTRE, BLOCK)
+    fresh = lifted(CENTRE).process(samples.copy())
     filtering = lifted(CENTRE)
-    first = filtering.process(samples.copy())
+    filtering.process(loud)
     filtering.reset()
     again = filtering.process(samples.copy())
-    assert np.array_equal(first, again), "a reset cascade starts over exactly"
+    assert np.array_equal(fresh, again), "a reset cascade starts over exactly"
 
 
 def test_a_boost_is_held_at_the_ceiling_rather_than_wrapping_round() -> None:
     """An integer that overflows turns a loud passage into noise.
 
-    A full-scale tone at the lifted frequency comes out at full scale plus
-    whatever the filter overshoots by as it starts, which is the case the
-    ceiling is still there for.
+    A full-scale tone at the lifted frequency goes well past full scale in
+    floating point; it must come out held at the integer's own ceiling.
     """
     ceiling = np.iinfo("int16").max
     loud = (tone(CENTRE, BLOCK) * (ceiling / TONE_LEVEL)).astype("int16")
@@ -156,8 +218,8 @@ def test_a_decoder_over_is_held_at_unity() -> None:
     """The same ceiling, said in the units a float stream uses.
 
     A lossy decoder hands back samples past full scale on a loud master,
-    measured at up to 1.24 on an AAC file; no room made before the filter can
-    help with a sample that arrived over the ceiling already.
+    measured at up to 1.24 on an AAC file; the limiter catches it like any
+    other peak.
     """
     over = tone(CENTRE, BLOCK) * (DECODER_OVER / TONE_LEVEL)
     out = lifted(CENTRE, LIFT_DB).process(over)

@@ -130,8 +130,10 @@ the same thing whatever its timing.
 the clock. Nothing beyond playing it.
 
 **A hand-written equalizer and a watching visualiser.** A flat curve leaves
-samples untouched and headroom is made before any lift; the visualiser can
-never alter a sample. The filters are Stellody's to maintain.
+samples untouched; a lift is heard as a lift, with a limiter catching the
+moments it would take past full scale rather than the whole track turned down
+in advance. The visualiser can never alter a sample. The filters are
+Stellody's to maintain.
 
 **Music never moves to the speakers without a press.** A device that
 disappears pauses the track; a station whose device goes stops, ready to play
