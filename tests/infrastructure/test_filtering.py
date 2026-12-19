@@ -47,6 +47,14 @@ DISTORTION_PERCENT = 0.5
 RECOVERED_SECONDS = 1
 RECOVERED_DB = 0.25
 QUIET_LEVEL = 0.1
+# How much sharper the sharpest change may be while a slider is dragged than
+# with the curve standing still. Measured 2026-12-19: at most 1.02 times with
+# the running state carried, against 8.3 to 150 times rebuilt at every step.
+DRAG_SHARPNESS = 1.25
+# A slider dragged a step a block, within one side of nought and across it.
+DRAGS = (tuple(range(6, 13)), tuple(range(3, -4, -1)))
+DRAGGED_BAND = 1
+HELD_BAND = 7
 
 
 def tone(frequency: int, frames: int, channels: int = 2) -> np.ndarray:
@@ -77,6 +85,42 @@ def lifted(band_frequency: int, gain: float = LIFT_DB) -> BiquadCascade:
     band = BAND_FREQUENCIES.index(band_frequency)
     setting = Equalisation(enabled=True).with_band(band, gain)
     return BiquadCascade(cascade(setting, RATE), limiting(RATE))
+
+
+def mixed(level: float, frames: int) -> np.ndarray:
+    """Bass under a middle tone, the bass at the slider being dragged."""
+    bass = tone(BAND_FREQUENCIES[DRAGGED_BAND], frames) * 0.6
+    middle = tone(CENTRE, frames) * 0.4
+    return (bass + middle) * (level / TONE_LEVEL)
+
+
+def designed(gain: int) -> tuple:
+    """The sections and limiter for the dragged band at `gain`, one band held."""
+    setting = (
+        Equalisation(enabled=True)
+        .with_band(DRAGGED_BAND, float(gain))
+        .with_band(HELD_BAND, LIFT_DB)
+    )
+    return cascade(setting, RATE), limiting(RATE)
+
+
+def dragged(samples: np.ndarray, steps: tuple[int, ...]) -> np.ndarray:
+    """The samples with the slider moved one step at each block, as it plays."""
+    filtering = BiquadCascade(*designed(steps[0]))
+    pieces = []
+    for index, start in enumerate(range(0, len(samples), BLOCK)):
+        if 0 < index < len(steps):
+            filtering = filtering.redesigned(*designed(steps[index]))
+        pieces.append(filtering.process(samples[start : start + BLOCK].copy()))
+    return np.concatenate(pieces, axis=0)
+
+
+def sharpest(samples: np.ndarray) -> float:
+    """The sharpest change from one sample to the next: where a click shows.
+
+    Past the first block, where the filter is still starting from silence.
+    """
+    return float(np.abs(np.diff(samples[BLOCK:, 0].astype("float64"), n=2)).max())
 
 
 def distortion_percent(samples: np.ndarray, frequency: int) -> float:
@@ -225,6 +269,32 @@ def test_a_decoder_over_is_held_at_unity() -> None:
     out = lifted(CENTRE, LIFT_DB).process(over)
     assert out.max() == pytest.approx(FLOAT_LIMIT)
     assert out.min() >= -FLOAT_LIMIT
+
+
+@pytest.mark.parametrize("steps", DRAGS)
+@pytest.mark.parametrize("level", (TONE_LEVEL, MASTERED_PEAK))
+def test_dragging_a_slider_does_not_click(steps, level: float) -> None:
+    """Reported 2026-12-19: slight clipping heard while a slider moved.
+
+    Every step built the filter afresh, starting each band from silence and
+    the limiter from no reduction. Dragged through nought, the band's section
+    was also dropped and added back. At the mastered level the limiter is
+    working, so its state must carry too.
+    """
+    samples = mixed(level, BLOCK * (len(steps) + 2))
+    still = in_blocks(BiquadCascade(*designed(steps[-1])), samples)
+    assert sharpest(dragged(samples, steps)) < sharpest(still) * DRAG_SHARPNESS
+
+
+def test_the_first_move_off_a_flat_curve_starts_from_silence() -> None:
+    """A flat curve ran no filter, so there is nothing to carry from it."""
+    samples = tone(CENTRE, BLOCK)
+    sections, limits = designed(LIFT_DB)
+    fresh = BiquadCascade(sections, limits).process(samples.copy())
+    flat = BiquadCascade(cascade(Equalisation(), RATE), limits)
+    flat.process(samples.copy())
+    moved = flat.redesigned(sections, limits).process(samples.copy())
+    assert np.array_equal(fresh, moved)
 
 
 def test_a_block_that_changes_its_channel_count_is_given_new_memory() -> None:

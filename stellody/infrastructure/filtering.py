@@ -57,6 +57,31 @@ class BiquadCascade:
         """The sections being applied; empty when this changes nothing."""
         return self._sections
 
+    def redesigned(
+        self, sections: tuple[Biquad, ...], limiting: Limiting
+    ) -> BiquadCascade:
+        """A cascade for a new curve that carries on from where this one is.
+
+        A slider sends a new curve at every step it is dragged through. A
+        cascade built afresh each time starts every band from silence and the
+        limiter from no reduction, so the sound jumped at every step: measured
+        2026-12-19 at 23 to 150 times the sharpest change in the music itself,
+        against none when the state is carried.
+
+        The memory carries over section for section. That holds because
+        `cascade` runs every band once any is moved, so two curves at one
+        sample rate have the same sections in the same order. The first move
+        off a flat curve has nothing to carry and starts from nothing, which
+        is what a filter that was not running holds.
+        """
+        carried = BiquadCascade(sections, limiting)
+        if not self._sections:
+            return carried
+        carried._channels = self._channels
+        carried._memory = [list(memory) for memory in self._memory]
+        carried._gain, carried._held = self._gain, self._held
+        return carried
+
     def reset(self) -> None:
         """Forget what has been through, which a seek or a new track wants."""
         self._memory = [

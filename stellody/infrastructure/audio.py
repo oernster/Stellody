@@ -25,7 +25,13 @@ from collections.abc import Callable
 import numpy as np
 import sounddevice
 
-from stellody.domain.equalising import Equalisation, cascade, limiting
+from stellody.domain.equalising import (
+    Biquad,
+    Equalisation,
+    Limiting,
+    cascade,
+    limiting,
+)
 from stellody.domain.outputs import OutputDevice
 from stellody.domain.playback import (
     SILENT_VOLUME,
@@ -246,12 +252,13 @@ class WasapiPlayback(SessionReadings):
             candidate.close()
         return joins
 
+    def _design(self, sample_rate: int) -> tuple[tuple[Biquad, ...], Limiting]:
+        """The sections and the limiter this sample rate needs."""
+        return cascade(self._equalisation, sample_rate), limiting(sample_rate)
+
     def _designed_for(self, sample_rate: int) -> BiquadCascade:
-        """The equalizer as this sample rate needs it to be designed."""
-        return BiquadCascade(
-            cascade(self._equalisation, sample_rate),
-            limiting(sample_rate),
-        )
+        """The equalizer as this sample rate needs it, starting from silence."""
+        return BiquadCascade(*self._design(sample_rate))
 
     def set_equalisation(self, equalisation: Equalisation) -> None:
         """Set the curve, redesigning it for whatever is open right now.
@@ -259,14 +266,18 @@ class WasapiPlayback(SessionReadings):
         The coefficients depend on the sample rate, so they cannot be
         worked out until a stream is open; the curve is kept here so that
         one chosen before anything is loaded still applies to whatever is
-        loaded next, exactly as the volume does.
+        loaded next, exactly as the volume does. A curve changed while
+        playing carries on from the running filter rather than starting over,
+        so a dragged slider does not click at every step.
         """
         self._equalisation = equalisation
         session = self._session
         if session is None:
             return
         with session.lock:
-            session.filtering = self._designed_for(session.reader.sample_rate)
+            session.filtering = session.filtering.redesigned(
+                *self._design(session.reader.sample_rate)
+            )
 
     @property
     def levels(self) -> tuple[float, ...]:

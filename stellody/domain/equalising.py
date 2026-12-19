@@ -6,11 +6,12 @@ DOES is pure arithmetic over the sample rate, so it is worked out here and
 handed to the engine as coefficients; the engine multiplies samples and knows
 nothing about frequencies.
 
-**A band left at nought is left OUT, not applied at unity.** A peaking filter
-at nought decibels is exactly the identity, so dropping it is not an
-approximation: it is the same answer for none of the cost. That is what lets a
-flat equalizer cost nothing whatever in the signal path rather than merely
-little, which is what the milestone asked for.
+**A flat curve is left OUT, not applied at unity.** A peaking filter at nought
+decibels is exactly the identity, so a curve with every band at nought runs no
+filter at all: a flat equalizer costs nothing whatever in the signal path
+rather than merely little, which is what the milestone asked for. Once any band
+is moved, every band runs, those at nought included; a slider dragged through
+nought then never adds or drops a section mid-stream, which clicked.
 
 **A lift is heard as a lift.** A band raised by six decibels makes its own
 frequencies six decibels louder and leaves the rest where they were. A record
@@ -159,9 +160,15 @@ def response(sections: tuple[Biquad, ...], frequency: float, sample_rate: int) -
 def cascade(equalisation: Equalisation, sample_rate: int) -> tuple[Biquad, ...]:
     """The sections worth running, exactly as designed.
 
-    A band at nought is dropped because it is the identity; a band at or
-    above half the sample rate is dropped because there is nothing up there for
-    it to act on. Both leave the answer exactly as it would have been.
+    None at all when nothing below half the sample rate is moved: the curve
+    is the identity there, so leaving it out is the same answer for nothing.
+    Otherwise one for every band below half the rate, those at nought
+    included. Dropping a band at nought gave the same answer while the curve
+    stood still; a slider dragged through nought then added and dropped its
+    section mid-stream, throwing away what it held: measured 2026-12-19 at
+    about eight times the sharpest change in the music, against none with
+    the section kept. A band at or above half the rate is always dropped,
+    since there is nothing up there for it to act on.
 
     Nothing is turned down to make room for a lift. That was tried after a
     curve lifting 31 Hz by eight decibels took Bicep's Saku, mastered to 0.966,
@@ -174,11 +181,14 @@ def cascade(equalisation: Equalisation, sample_rate: int) -> tuple[Biquad, ...]:
     if equalisation.flat:
         return ()
     highest = sample_rate / NYQUIST_DIVISOR
-    return tuple(
-        peaking(frequency, gain, sample_rate)
+    reachable = tuple(
+        (frequency, gain)
         for frequency, gain in zip(BAND_FREQUENCIES, equalisation.gains_db)
-        if gain != FLAT_DB and frequency < highest
+        if frequency < highest
     )
+    if all(gain == FLAT_DB for _, gain in reachable):
+        return ()
+    return tuple(peaking(frequency, gain, sample_rate) for frequency, gain in reachable)
 
 
 @dataclass(frozen=True, slots=True)

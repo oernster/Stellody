@@ -116,9 +116,17 @@ class TestTheSectionsThatComeOut:
         assert cascade(Equalisation(), CD_RATE) == ()
         assert cascade(Equalisation(enabled=True), CD_RATE) == ()
 
-    def test_only_the_bands_that_were_moved_produce_one(self) -> None:
-        """A band at nought is exactly the identity, so it is dropped."""
-        assert len(cascade(lifted(), CD_RATE)) == 1
+    def test_once_one_band_is_moved_every_band_runs(self) -> None:
+        """Those at nought included, so a slider crossing nought adds nothing.
+
+        A section added or dropped mid-stream throws away what it held, heard
+        as a click every time a dragged slider passed through nought.
+        """
+        setting = lifted()
+        assert cascade(setting, CD_RATE) == tuple(
+            peaking(frequency, gain, CD_RATE)
+            for frequency, gain in zip(BAND_FREQUENCIES, setting.gains_db)
+        )
 
     def test_a_band_with_nothing_above_it_to_act_on_is_dropped(self) -> None:
         """At eight kilohertz sampled, the top bands are past half the rate."""
@@ -182,15 +190,14 @@ class TestALiftIsHeard:
         assert cascade(setting, rate) == tuple(
             peaking(frequency, gain, rate)
             for frequency, gain in zip(BAND_FREQUENCIES, REPORTED_CURVE)
-            if gain != FLAT_DB
         )
 
     def test_a_curve_that_only_cuts_is_left_exactly_as_designed(self) -> None:
         """A cut needs no room, so nothing about it may change."""
         setting = lifted(band=2, gain_db=-LIFT_DB).with_band(6, -LIFT_DB)
-        assert cascade(setting, CD_RATE) == (
-            peaking(BAND_FREQUENCIES[2], -LIFT_DB, CD_RATE),
-            peaking(BAND_FREQUENCIES[6], -LIFT_DB, CD_RATE),
+        assert cascade(setting, CD_RATE) == tuple(
+            peaking(frequency, gain, CD_RATE)
+            for frequency, gain in zip(BAND_FREQUENCIES, setting.gains_db)
         )
 
     def test_a_curve_with_nothing_it_can_act_on_designs_nothing(self) -> None:
