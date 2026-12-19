@@ -43,7 +43,7 @@ from stellody.domain.track import TrackSource
 from stellody.infrastructure.buffering import BLOCK_FRAMES
 from stellody.infrastructure.decode import AudioSource, DecodeError, open_source
 from stellody.infrastructure.dropouts import DropoutWatch
-from stellody.infrastructure.filtering import BiquadCascade, note_curve_change
+from stellody.infrastructure.filtering import BiquadCascade
 from stellody.infrastructure.metering import Meter
 from stellody.infrastructure.output_list import (
     NamedOpener,
@@ -275,9 +275,9 @@ class WasapiPlayback(SessionReadings):
         if session is None:
             return
         with session.lock:
-            rate = session.reader.sample_rate
-            note_curve_change(session.filtering.tally, equalisation, rate)
-            session.filtering = session.filtering.redesigned(*self._design(rate))
+            session.filtering = session.filtering.redesigned(
+                *self._design(session.reader.sample_rate)
+            )
 
     @property
     def levels(self) -> tuple[float, ...]:

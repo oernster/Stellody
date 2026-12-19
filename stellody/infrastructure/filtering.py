@@ -27,65 +27,14 @@ rate and it multiplies.
 
 from __future__ import annotations
 
-import math
-from dataclasses import dataclass
-
 import numpy as np
 
-from stellody.domain.equalising import UNITY_GAIN, Biquad, Equalisation, Limiting
-from stellody.infrastructure import diary
+from stellody.domain.equalising import UNITY_GAIN, Biquad, Limiting
 
 FLOAT_LIMIT = 1.0
-# TEMPORARY instrument figures, for `note_curve_change` alone.
-PERCENT = 100
-DECIBELS_PER_DECADE = 20.0
-SILENCE_FLOOR = 1e-9
 # A limiter that lets go at once: a plain ceiling, for a cascade built with no
 # sample rate to design a release for.
 PLAIN_CEILING = Limiting()
-
-
-@dataclass(slots=True)
-class LimiterTally:
-    """TEMPORARY instrument: what the limiter did while this cascade ran.
-
-    Added 2026-12-19 to find whether a faint click heard while moving a slider
-    comes from the limiter, measured in the real player on real music rather
-    than on test tones. Remove once that is settled.
-
-    `loudest` and `deepest` are ratios to full scale: the highest the filtered
-    sound reached before the limiter; the lowest gain it was turned to.
-    """
-
-    frames: int = 0
-    caught: int = 0
-    loudest: float = 0.0
-    deepest: float = UNITY_GAIN
-
-
-def note_curve_change(
-    tally: LimiterTally, equalisation: Equalisation, sample_rate: int
-) -> None:
-    """TEMPORARY: write what the limiter did since the last curve change.
-
-    One diary line per change, on the thread that made the change rather than
-    the one playing the sound, so the writing cannot cause a dropout of its
-    own. Each line describes the stretch just ended, so the line after the one
-    being read says what followed it.
-    """
-    seconds = tally.frames / sample_rate
-    share = PERCENT * tally.caught / tally.frames if tally.frames else 0.0
-    diary.note(
-        f"equalizer now {list(equalisation.gains_db)}; before it, {seconds:.2f} s "
-        f"played, limiter caught {tally.caught} frames ({share:.2f}%), deepest "
-        f"{_decibels(tally.deepest):.1f} dB, loudest before the limiter "
-        f"{_decibels(tally.loudest):+.1f} dBFS"
-    )
-
-
-def _decibels(ratio: float) -> float:
-    """A ratio to full scale in decibels; silence reads as the floor."""
-    return DECIBELS_PER_DECADE * math.log10(max(ratio, SILENCE_FLOOR))
 
 
 class BiquadCascade:
@@ -102,7 +51,6 @@ class BiquadCascade:
         self._channels = 0
         self._gain = UNITY_GAIN
         self._held = 0
-        self.tally = LimiterTally()
 
     @property
     def sections(self) -> tuple[Biquad, ...]:
@@ -165,10 +113,7 @@ class BiquadCascade:
         for channel in range(block.shape[1]):
             filtered[:, channel] = self._channel(block[:, channel].tolist(), channel)
         limit = self._limit(block.dtype)
-        peaks = np.abs(filtered).max(axis=1)
-        self.tally.frames += len(peaks)
-        self.tally.loudest = max(self.tally.loudest, float(peaks.max()) / limit)
-        filtered *= self._limited(peaks.tolist(), limit)
+        filtered *= self._limited(np.abs(filtered).max(axis=1).tolist(), limit)
         return np.clip(filtered, -limit, limit).astype(block.dtype)
 
     def _limited(self, peaks: list[float], limit: float) -> np.ndarray:
@@ -192,8 +137,6 @@ class BiquadCascade:
             if peak * gain > limit:
                 gain = limit / peak
                 held = 0
-                self.tally.caught += 1
-                self.tally.deepest = min(self.tally.deepest, gain)
             gains.append(gain)
         self._gain, self._held = gain, held
         return np.asarray(gains).reshape(-1, 1)
