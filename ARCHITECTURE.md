@@ -315,8 +315,12 @@ thread could still start it faulted the process (`thread_keeper.py`;
 `tests/ui/test_workers_outlive_their_threads.py`).
 
 **The main thread's network manager belongs to the application.** Every other
-thread's is let go of when that thread finishes (`per_thread.py`;
-`tests/infrastructure/test_a_fetcher_on_the_main_thread.py`).
+thread's is deleted by that thread as it finishes, never closed from Python:
+closing it from the interface thread waited, holding the GIL, on Qt's own HTTP
+thread, which needed the GIL in turn (`per_thread.py`;
+`tests/infrastructure/test_a_fetcher_on_the_main_thread.py`,
+`tests/infrastructure/test_fetching_threads.py`,
+`tests/infrastructure/test_a_fetcher_shared_between_runs.py`).
 
 ## Covers and the update check
 

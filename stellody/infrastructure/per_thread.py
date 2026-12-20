@@ -13,6 +13,15 @@ run's manager and deleted its reply under it, so the old thread never ended.
 The old thread ending let go of the new run's manager mid-request, which lost
 that request or took the process down with an access violation.
 
+**A finished thread's pool is deleted by that thread, never by Python.**
+Closing it from the interface thread deadlocked: measured on 2026-12-20, 5
+runs in 600 under load hung for good. `clearConnectionCache` is called with
+the GIL held and waits for the manager's own HTTP thread to stop, while that
+thread needs the GIL to deliver its events. The pool's `deleteLater` is
+connected instead, C++ to C++, to the thread's `finished`, which Qt emits from
+the ending thread and follows with that thread's deferred deletes; the wait
+then happens on a thread holding nothing.
+
 **Nothing here opens a connection.** The pool is made by whatever the fetcher
 hands in, so this module needs no networking package and the offline test's
 list of modules that can reach a socket stays as short as it was.
@@ -25,7 +34,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from typing import Protocol
 
-from PySide6.QtCore import QCoreApplication, QObject, QThread
+from PySide6.QtCore import SIGNAL, SLOT, QCoreApplication, QObject, Qt, QThread
 
 
 class Pool(Protocol):
@@ -33,6 +42,9 @@ class Pool(Protocol):
 
     def clearConnectionCache(self) -> None:
         """Close every connection held for reuse."""
+
+    def deleteLater(self) -> None:
+        """Be destroyed, connections and all, by the thread it lives on."""
 
 
 # Makes a pool owned by the object given; None leaves its life to Python.
@@ -129,21 +141,37 @@ class PerThread:
         aborted the run mid-request. Owned by the application, Qt deletes it
         on the main thread when the application goes and no Python runs then.
 
-        Any other thread's is let go of when that thread ends, naming that
-        thread. See `_let_go` for why it has to be told.
+        Any other thread's is deleted by that thread as it ends, then
+        forgotten here, naming that thread. See `_forget` for why it has to
+        be told; the module says why Python never closes it.
         """
         if QThread.isMainThread():
             return self._make(QCoreApplication.instance())
-        here.finished.connect(lambda: self._let_go(here))
-        return self._make(None)
+        pool = self._make(None)
+        # Strings rather than a bound method, so the connection is Qt's own
+        # with no Python in it: the deletion must not need the GIL.
+        QObject.connect(
+            here,
+            SIGNAL("finished()"),
+            pool,
+            SLOT("deleteLater()"),
+            Qt.ConnectionType.DirectConnection,
+        )
+        # Forgotten only once Qt has destroyed it, on the thread doing so:
+        # Python dropping a pool it still owns deletes it a second time.
+        pool.destroyed.connect(
+            lambda: self._forget(here), Qt.ConnectionType.DirectConnection
+        )
+        return pool
 
-    def _let_go(self, thread: QThread) -> None:
-        """Close one thread's connections once that thread has ended.
+    def _forget(self, thread: QThread) -> None:
+        """Drop an ended thread's pool, which that thread has already deleted.
 
-        A run keeps its connections open between requests, which is what the
-        gap the terms ask for makes worth doing. Nothing closed them when the
-        run finished, so two idle sockets were left behind on a thread that
-        had ended; Qt tore them down half a minute later with nobody home.
+        Deleting it is what closes its connections. A run keeps them open
+        between requests, which is what the gap the terms ask for makes worth
+        doing. Nothing closed them when the run finished, so two idle sockets
+        were left behind on a thread that had ended; Qt tore them down half a
+        minute later with nobody home.
 
         Measured on 2026-09-08 from the diary, over two runs of different
         lengths: `QIODevice::read (QSslSocket): device not open`, twice, at
@@ -151,14 +179,16 @@ class PerThread:
         A delay that steady against runs that differ by a second is a fixed
         idle timeout rather than anything about the run.
 
-        **Told which thread ended rather than working it out.** This is heard
-        on the interface thread through its loop, not on the thread that
-        ended: measured on 2026-09-14 for a bound method and for a closure
-        alike, which is the opposite of what was written here before. It used
-        to let go of whatever pool was held at the moment it was heard, which
-        by then could belong to the next run.
+        **Told which thread ended rather than working it out.** An earlier
+        version let go of whatever pool was held at the moment the end was
+        heard, which by then could belong to the next run.
+
+        Heard on the ending thread, from the pool's `destroyed`: measured on
+        2026-12-20, every one of 300 pools was forgotten before `wait()` on
+        its thread returned. Heard any earlier, from `finished`, Python
+        dropped a pool Qt was about to delete and the process died of a
+        corrupt heap, 8 runs in 600. Nothing is called on the pool here; it
+        no longer exists.
         """
         with self._holding:
-            held = self._held.pop(thread, None)
-        if held is not None:
-            held.pool.clearConnectionCache()
+            self._held.pop(thread, None)
