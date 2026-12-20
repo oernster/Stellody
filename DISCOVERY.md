@@ -3,7 +3,7 @@
 The first stage of discovery: a run reads the library, asks two public
 catalogues what is missing around it and writes the answer down as data. EARS
 requirements, each naming its test; where this document and the code disagree,
-the document is amended. One test is still owed (section 4).
+the document is amended.
 
 ## 1. Scope and background
 
@@ -178,7 +178,10 @@ untagged sweep under select-all is wanted (Oliver's ruling).
   and candidate artists, an offered series keyed by its name and marked a series
   (FR-D74); beside it the unresolved, ambiguous and failed artists, the ticked
   genres, the years (FR-D64; a bound unset is null) and the Include choices
-  (FR-D85). `tests/infrastructure/test_discovery_file.py::test_the_file_is_keyed_by_the_artist_it_was_found_for`
+  (FR-D85). The real service over a made-up library and hand-written sources,
+  written through the real writer, lands exactly the file asserted and reads
+  back as the report. `tests/infrastructure/test_discovery_file.py::test_the_file_is_keyed_by_the_artist_it_was_found_for`,
+  `tests/application/test_a_whole_run_reaches_the_file.py`
 - **FR-D19** If the file cannot be written, the status bar shall give the
   reason; any previous file stays untouched. `tests/ui/test_discovery_wiring.py::test_a_file_that_will_not_write_is_reported`, `tests/infrastructure/test_discovery_file.py::test_nothing_is_left_half_written`, `tests/infrastructure/test_discovery_file.py::test_a_write_that_fails_leaves_the_last_answer_as_it_was`
 - **FR-D20** A request answered with nothing shall put the artist back for a
@@ -769,9 +772,3 @@ Won't, recorded so it is not re-proposed: NFR-PERF-002; any purchase path;
 ranking beyond what a source states; remembering what was offered and rejected;
 reopening a past run's results from the menu; year presets, decade buttons or a
 slider; renaming a taste profile.
-
-**Test owed:** no test drives a whole run into the discovery file. The
-application tests assert the report; `tests/infrastructure/test_discovery_file.py`
-writes hand-built reports; the wiring tests use a fake service. One test must
-run the service over a fabricated library and fake sources, write through the
-real writer and assert the file.
