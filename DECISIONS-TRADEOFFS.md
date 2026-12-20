@@ -75,6 +75,14 @@ played.
 **Ratings and plays follow the album identity**, so they survive a rename or
 rescan; a play counts only when a track reaches its end.
 
+**The listener's notes share the library's database** (Oliver's ruling).
+Ratings, plays, corrections, album edits and radio favourites sit beside the
+scan index in one file. That keeps one file to open and back up, lets a change
+spanning both land at once and moves no data already on anyone's machine. A
+rescan touches only the index. The cost: a file too damaged to open is set
+aside whole; nothing is lost, yet the notes are missing until a backup is
+restored.
+
 **Search is a plain pass over what is shown**, not SQLite's full-text index,
 which would hold raw tags. A filter that hides a match says so, so a filter left
 on never passes for an album gone missing. The work grows with the library.
@@ -318,8 +326,8 @@ mocks could meet.
 for name, version, colours and icons. The cost is many small files.
 
 **Threads are owned.** Each is held with the work on it until it ends and a
-cancelled one stops where it stands; one stuck in a socket ends with the process rather than being
-torn down beneath it.
+cancelled one stops where it stands; one stuck in a socket ends with the
+process rather than being torn down beneath it.
 
 **Tests with real parts**: no mocking library, Qt never mocked, every guard
 proved by planting a violation. The suite runs on every core.

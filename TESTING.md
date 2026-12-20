@@ -72,8 +72,10 @@ the last line counts the tests without running them.
 - **A large partial run goes faster in parallel.** Add `-n auto`, as the gate
   does, to a run of a whole directory such as `tests\ui`.
 - `tests/conftest.py` sets the offscreen platform, refuses any test that tries
-  to start `stellody.exe` and sends the diary to the test's own temporary
-  folder.
+  to start `stellody.exe`, sends the diary to the test's own temporary folder
+  and puts back whatever stylesheet the application had when each test began
+  (`tests/stylesheet_kept.py`): a sheet left standing reaches whichever test
+  the worker runs next.
 
 ## Writing a test
 
@@ -86,7 +88,10 @@ the last line counts the tests without running them.
 - **One `QApplication`.** `tests/conftest.py` provides the session's
   `application` fixture; `tests/ui/conftest.py` destroys every top level widget
   between interface tests, since a window left to the garbage collector crashes
-  a later test.
+  a later test. It waits out every thread those widgets own first, including
+  one an answer starts as it arrives, since destroying a running thread ends
+  the worker; a thread that will not end fails the test, naming its owner
+  (`tests/ui/window_teardown.py`).
 - **Sound devices.** No test depends on the machine's audio devices (Oliver's
   ruling). Every window a test builds through `build_window` is handed
   `steady_devices()` from `tests/ui/steady_devices.py`: one device with fixed

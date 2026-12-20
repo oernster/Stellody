@@ -53,5 +53,5 @@ and own stations (`infrastructure/radio_rows.py`) live in the library database
 deletes only scan rows. A file too damaged to open is set aside whole by
 `infrastructure/opening.py`, so nothing is lost; the application then starts
 without that data until a backup is restored. Accepted for what one file
-gives: one file to open and back up; changes that span both kinds of data land
-in one transaction; no migration of data already on listeners' machines.
+gives: one file to open and back up; a change spanning both kinds of data can
+be one transaction; no migration of data already on listeners' machines.
