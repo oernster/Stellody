@@ -26,12 +26,14 @@ from __future__ import annotations
 import os
 import pathlib
 import subprocess
+from collections.abc import Iterator
 
 import pytest
 from PySide6.QtWidgets import QApplication
 
 from stellody.infrastructure import diary
 from stellody.ui.native_windows import keep_siblings_plain
+from tests.stylesheet_kept import stylesheet_kept
 
 # No test may draw on somebody's screen, however the suite was started. The
 # platform was set only by gate.ps1, so a bare `pytest` put a real window on
@@ -94,3 +96,10 @@ def keep_the_diary_out_of_the_real_one(
     hunting a fault, so the evidence is mixed with runs nobody made.
     """
     monkeypatch.setattr(diary, "location", lambda: tmp_path / diary.LOG_NAME)
+
+
+@pytest.fixture(autouse=True)
+def no_stylesheet_outlives_its_test() -> Iterator[None]:
+    """The next test starts on the sheet this one did: `stylesheet_kept.py`."""
+    with stylesheet_kept():
+        yield
