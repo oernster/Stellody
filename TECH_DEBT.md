@@ -4,20 +4,7 @@ Internal concerns only: nothing here changes what a listener sees; anything
 that would belongs in `PLAN.md`. A numbered heading is an open item; a resolved
 item is deleted. The invariants are in `ARCHITECTURE.md`.
 
-## 1. The listener's own data shares a file with the scan cache
-
-Ratings and play counts (the `listening` table in `infrastructure/store.py`),
-accepted corrections (`infrastructure/override_rows.py`), album edits
-(`infrastructure/album_edit_rows.py`) and Radio mode's favourites, recent
-plays and own stations (`infrastructure/radio_rows.py`) live in the library database
-(`DATABASE_NAME` in `infrastructure/paths.py`) beside the scan index a rescan
-rebuilds. A file too damaged to open is set aside whole by
-`infrastructure/opening.py`, so nothing is lost; the application then starts
-without that data until a backup is restored.
-
-The fix is a file of its own for that data. That is a migration of user data
-whose format and location are a decision rather than a refactor: blocked on
-Oliver deciding both.
+There is no open technical debt.
 
 ## Looks like debt, not worth touching
 
@@ -55,3 +42,16 @@ reached.
 **`installer/` imports `stellody.shared`, `stellody.ui` and
 `stellody.infrastructure`.** The setup program is a client of the application;
 nothing under `stellody/` imports back (invariant 14).
+
+**The listener's own data shares one database with the scan cache** (Oliver's
+ruling). Ratings and play counts (the `listening` table in
+`infrastructure/store.py`), accepted corrections
+(`infrastructure/override_rows.py`), album edits
+(`infrastructure/album_edit_rows.py`) and Radio mode's favourites, recent plays
+and own stations (`infrastructure/radio_rows.py`) live in the library database
+(`DATABASE_NAME` in `infrastructure/paths.py`) beside the scan index. A rescan
+deletes only scan rows. A file too damaged to open is set aside whole by
+`infrastructure/opening.py`, so nothing is lost; the application then starts
+without that data until a backup is restored. Accepted for what one file
+gives: one file to open and back up; changes that span both kinds of data land
+in one transaction; no migration of data already on listeners' machines.
