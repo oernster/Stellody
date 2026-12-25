@@ -12,9 +12,11 @@ at your music folder and it does the rest. It never changes one of your files.
 > **Commercial licences available.** Stellody is free and open source under
 > GPL-3.0, with its interface layer under LGPL-3.0. If those terms do not suit
 > what you are building, such as a closed-source product, a commercial licence
-> can be bought from me separately. It covers my own code; PySide6 (LGPL-3.0)
-> and the bundled FFmpeg build (LGPL-3.0-or-later, linking libx264 and libx265
-> under GPL-2.0-or-later) keep their own terms. See
+> can be bought from me separately. It covers my own code only;
+> PySide6 keeps its own LGPL-3.0 licence. Stellody also uses mutagen
+> (GPL-2.0-or-later) and an FFmpeg build linking libx264 and libx265
+> (GPL-2.0-or-later). I cannot license those to you: a closed-source product
+> would have to replace them or license them from their own authors. See
 > [commercial licensing](https://ernster.dev/commercial-licensing.html).
 
 ## Why it exists
