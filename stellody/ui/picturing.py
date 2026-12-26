@@ -127,14 +127,21 @@ class Picturing:
         track is still looking for one; the library is what they are
         looking through. Pausing part way through is the other case entirely
         and keeps its picture, since that track has been started.
+
+        A stopped transport shows nothing either. The end of the queue lets the
+        device go and leaves the last track in hand, so a video ending an album
+        held the library area on its last frame, with Back the only way out.
         """
         if self._pictures is None:
             return
-        playing = self._transport.current
-        if playing is None or self._transport.waiting_at_the_start:
-            self._pictures.follow(None)
+        in_hand = self._transport.current
+        under_way = (
+            self._transport.state.is_active and not self._transport.waiting_at_the_start
+        )
+        if in_hand is not None and under_way:
+            self._pictures.follow(in_hand.source)
         else:
-            self._pictures.follow(playing.source)
+            self._pictures.follow(None)
         if self._pictures.showing and not self._picture_showing:
             self._take_the_library_area()
         elif not self._pictures.showing and self._picture_showing:
@@ -155,6 +162,9 @@ class Picturing:
         The page is restored rather than chosen: a grid put back this way is
         still scrolled to the sleeve it was scrolled to, which is the whole
         point of taking the area rather than opening a window over it.
+
+        Only where the picture still has the area. A listener who changed view
+        while it played has already chosen where to be and is left there.
         """
         # Put the window back before the page, so a track ending while the
         # picture filled it never leaves a library with no toolbar around it.
@@ -162,7 +172,8 @@ class Picturing:
         self._picture_showing = False
         self._picture_timer.stop()
         self._picture_surface.clear()
-        self._library.setCurrentIndex(self._page_left)
+        if self._library.currentIndex() == self._picture_page:
+            self._library.setCurrentIndex(self._page_left)
 
     @Slot()
     def _tick_picture(self) -> None:
