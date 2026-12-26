@@ -79,6 +79,7 @@ DATA_FILES: tuple[pathlib.Path, ...] = (
     ROOT / "LICENSE",
     ROOT / "LICENSE-GPL-3.0.txt",
     ROOT / "LICENSE-LGPL-3.0.txt",
+    ROOT / "THIRD-PARTY-NOTICES.txt",
 )
 
 # Qt plugins and libraries the application never loads, as patterns over the
@@ -105,6 +106,10 @@ UNUSED_QT_LIBRARIES = (
     "*QtPdf*",
     "*QtSvg*",
 )
+# PortAudio built with Steinberg's ASIO code. sounddevice loads it only where
+# SD_ENABLE_ASIO is set in the environment, which nothing here does, so it is
+# left out rather than shipped unused under terms of its own.
+UNUSED_AUDIO_LIBRARIES = ("*libportaudio*-asio.dll",)
 # Nuitka 4.2.2 still names every file these patterns leave out in its onefile
 # step ("Distribution folder is missing expected file"): an ignored DLL keeps
 # the tags it was found with and the expected list is read from those tags.
@@ -347,7 +352,8 @@ def stage_assets(
 
 def exclusions() -> list[str]:
     """The Nuitka options leaving out what the application never loads."""
-    return [f"--noinclude-dlls={pattern}" for pattern in UNUSED_QT_LIBRARIES] + [
+    libraries = UNUSED_QT_LIBRARIES + UNUSED_AUDIO_LIBRARIES
+    return [f"--noinclude-dlls={pattern}" for pattern in libraries] + [
         f"--nofollow-import-to={module}" for module in UNUSED_MODULES
     ]
 

@@ -168,12 +168,16 @@ paying for, a donation supports its maintenance and continued development.
 Dual licensed; see `LICENSE` for the mapping. The model (domain, application,
 infrastructure and shared layers with `main.py`, the build scripts and the
 tests) is under GPL-3.0; the interface layer is under LGPL-3.0, to align with
-Qt. The Windows setup program under `installer/` is under LGPL-3.0 alone.
+Qt. The Windows setup program's own code under `installer/` is under LGPL-3.0.
 
-A packaged build bundles FFmpeg through PyAV. The FFmpeg libraries report
-LGPL-3.0-or-later; that build also links libx264 and libx265
-(GPL-2.0-or-later), so the packaged application as a whole is distributed as a
-GPL-3.0 work. Nothing here encodes video.
+A packaged build bundles mutagen (GPL-2.0-or-later) with FFmpeg through PyAV.
+The FFmpeg libraries report LGPL-3.0-or-later; that build also links libx264 and
+libx265 (GPL-2.0-or-later). The packaged application as a whole is distributed
+as a GPL-3.0 work. Nothing here encodes video.
+
+[`THIRD-PARTY-NOTICES.txt`](THIRD-PARTY-NOTICES.txt) names every bundled
+library, says where its source is and reproduces its notices. Every build
+carries it with the licence texts; the Help menu shows all of them.
 
 A commercial licence for my own code is also available, separately from the
 open-source licences: see

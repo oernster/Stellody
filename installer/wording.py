@@ -115,7 +115,7 @@ REINSTALLED_LEAD = (
 # the LGPL-3.0 Qt asks for; the application it installs carries two, so that is
 # said here rather than left for somebody to assume setup's licence is Stellody's.
 LICENCE_NOTE = (
-    f"This setup program is covered by the LGPL-3.0 below. {APP_NAME} itself is "
+    f"The setup program's own code is under the LGPL-3.0 below. {APP_NAME} is "
     "dual licensed: its model under the GPL-3.0 and its user interface under "
-    f"the LGPL-3.0. {APP_NAME} shows both under its Help menu."
+    f"the LGPL-3.0. Its Help menu shows both, with the third-party notices."
 )

@@ -305,7 +305,8 @@ rights. It is compiled without the application it carries, so the download
 holds one copy, not two.
 
 **Two licences plus a commercial one.** The model is GPL-3.0, the interface
-LGPL-3.0; the package is GPL-3.0 because of FFmpeg.
+LGPL-3.0; the package is GPL-3.0 because of the model, the tag reader and two of
+FFmpeg's codecs. A commercial licence therefore covers only the author's code.
 
 **A website for the listener**: no source links, build steps or dates.
 

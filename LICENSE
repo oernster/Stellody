@@ -18,10 +18,23 @@ USER INTERFACE  ->  GNU Lesser General Public License v3.0 (LGPL-3.0)
 SETUP PROGRAM  ->  GNU Lesser General Public License v3.0 (LGPL-3.0)
 
     Covers the Windows setup program (installer/) exclusively. It is a Qt
-    application and carries the one licence Qt asks for; its Licence button
-    shows that text, headed by a note that Stellody itself is dual licensed.
+    application; its Licence button shows that text, headed by a note that
+    Stellody itself is dual licensed. It also uses a few modules of
+    stellody/shared and stellody/infrastructure, which stay under the GPL-3.0.
 
-The running application shows both under its Help menu: "Model licence
-(GPL-3.0)" and "UI licence (LGPL-3.0)".
+AS PACKAGED  ->  GNU General Public License v3.0 (GPL-3.0)
+
+    A build contains the model together with libraries under the GPL
+    (mutagen, libx264 and libx265), so the packaged application and the setup
+    program that carries it are each distributed as a whole under the
+    GPL-3.0. The parts keep the licences above for anybody using them alone.
+
+THIRD-PARTY LIBRARIES
+
+    Each keeps its own licence. THIRD-PARTY-NOTICES.txt names every one a
+    build contains, says where its source is and reproduces its notices.
+
+The running application shows all three under its Help menu: "Model licence
+(GPL-3.0)", "UI licence (LGPL-3.0)" and "Third-party notices".
 
 Copyright (c) Oliver Ernster.

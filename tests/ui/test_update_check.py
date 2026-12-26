@@ -103,6 +103,7 @@ class TestTheHelpButton:
             "",
             "&Model licence (GPL-3.0)",
             "&UI licence (LGPL-3.0)",
+            "&Third-party notices",
             "",
             "&About Stellody",
             "Check for &updates",

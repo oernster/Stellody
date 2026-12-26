@@ -123,6 +123,7 @@ DATA_FILES: tuple[Path, ...] = (
     ROOT / "LICENSE",
     ROOT / "LICENSE-GPL-3.0.txt",
     ROOT / "LICENSE-LGPL-3.0.txt",
+    ROOT / "THIRD-PARTY-NOTICES.txt",
 )
 
 DEVELOPER_ID = os.environ.get(

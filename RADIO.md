@@ -104,8 +104,8 @@ The site is `docs/` in this repository, published by pushing `main`
 
 Each item is settled unless it says it is open.
 
-1. **Streaming leaves Not planned** in `PLAN.md`; Radio mode is open work
-   there (Oliver's ruling).
+1. **Public internet radio is the one exception to streaming staying Not
+   planned** in `PLAN.md` (Oliver's ruling).
 2. **Invariant 12 names the Radio Browser client and the station stream
    reader** (Oliver's ruling), playback's only way to the network.
 3. **Hosts** (Oliver's ruling): the Radio Browser client keeps to

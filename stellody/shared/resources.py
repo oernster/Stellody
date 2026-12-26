@@ -14,6 +14,7 @@ WINDOW_ICON = "stellody_icon_256.png"
 APPLICATION_ICON = "stellody.ico"
 MODEL_LICENCE = "LICENSE-GPL-3.0.txt"
 UI_LICENCE = "LICENSE-LGPL-3.0.txt"
+THIRD_PARTY_NOTICES = "THIRD-PARTY-NOTICES.txt"
 LIGHT_MODE_ICON = "light-mode.png"
 DARK_MODE_ICON = "dark-mode.png"
 CHOOSE_FOLDER_ICON = "choose-folder.png"
@@ -323,3 +324,8 @@ def model_licence_path() -> pathlib.Path | None:
 def ui_licence_path() -> pathlib.Path | None:
     """The LGPL-3.0 text covering the Qt layer."""
     return find_asset(UI_LICENCE)
+
+
+def third_party_notices_path() -> pathlib.Path | None:
+    """What each bundled library asks to have said, with its source."""
+    return find_asset(THIRD_PARTY_NOTICES)

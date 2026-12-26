@@ -112,6 +112,7 @@ EXPECTED = {
     "Guide...": (True, True, True),
     "Model licence (GPL-3.0)": (True, True, True),
     "UI licence (LGPL-3.0)": (True, True, True),
+    "Third-party notices": (True, True, True),
     "About Stellody": (True, True, True),
     "Check for updates": (True, True, True),
 }

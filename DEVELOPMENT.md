@@ -31,8 +31,11 @@ copy of `assets/` into `installer/payload/assets-stage`: no
 `OTHER_PLATFORM_ASSETS`; each PNG capped at `icon_edge_px()`; flags capped at
 `art_edge_px()` and saved as lossless WebP. Values are read from the source by
 `source_constant` rather than imported, so staging needs Pillow alone.
-`exclusions()` leaves out `UNUSED_QT_LIBRARIES` and `UNUSED_MODULES` from every
-Nuitka build.
+`exclusions()` leaves out `UNUSED_QT_LIBRARIES`, `UNUSED_AUDIO_LIBRARIES` and
+`UNUSED_MODULES` from every Nuitka build. All four builds carry `LICENSE`, both
+licence texts and `THIRD-PARTY-NOTICES.txt`
+(`tests/structural/test_licences_shipped.py`); a changed runtime pin means
+restating that library's version, source address and notice there.
 
 **Windows**
 

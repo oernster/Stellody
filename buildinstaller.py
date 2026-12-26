@@ -77,6 +77,7 @@ DATA_FILES: tuple[pathlib.Path, ...] = (
     ROOT / "LICENSE",
     ROOT / "LICENSE-GPL-3.0.txt",
     ROOT / "LICENSE-LGPL-3.0.txt",
+    ROOT / "THIRD-PARTY-NOTICES.txt",
 )
 
 PE_VERSION_PARTS = 4

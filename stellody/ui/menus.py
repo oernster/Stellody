@@ -123,6 +123,7 @@ class Menus:
             help_menu, self, "&Model licence (GPL-3.0)", self.show_model_licence
         )
         menu_action(help_menu, self, "&UI licence (LGPL-3.0)", self.show_ui_licence)
+        menu_action(help_menu, self, "&Third-party notices", self.show_notices)
         help_menu.addSeparator()
         menu_action(help_menu, self, f"&About {APP_NAME}", self.show_about)
         menu_action(help_menu, self, "Check for &updates", self.check_for_updates)
@@ -234,6 +235,13 @@ class Menus:
     def show_ui_licence(self) -> None:
         """Open the LGPL-3.0 text."""
         LicenceDialog("UI licence (LGPL-3.0)", resources.ui_licence_path(), self).exec()
+
+    @Slot()
+    def show_notices(self) -> None:
+        """Open what the bundled libraries ask to have said."""
+        LicenceDialog(
+            "Third-party notices", resources.third_party_notices_path(), self
+        ).exec()
 
     @Slot()
     def show_about(self) -> None:

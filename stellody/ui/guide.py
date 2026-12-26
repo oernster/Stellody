@@ -86,7 +86,8 @@ def _top_tray_html() -> str:
         + img(resources.info_icon_path())
         + "the light or dark appearance, then Help. Help opens the same menu "
         "as Help on the menu bar: this guide, Library health, the two "
-        "licences, About and a check for a new version.</p>"
+        "licences, the third-party notices, About and a check for a new "
+        "version.</p>"
     )
 
 

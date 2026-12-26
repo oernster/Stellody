@@ -199,7 +199,7 @@ cat > "${HELPER_DIR}/${APP_ID}.metainfo.xml" <<METAINFO
   <name>${APP_NAME}</name>
   <summary>A music player for the collection already on your computer</summary>
   <metadata_license>CC0-1.0</metadata_license>
-  <project_license>GPL-3.0-or-later</project_license>
+  <project_license>GPL-3.0-only AND LGPL-3.0-only</project_license>
   <developer id="uk.codecrafter">
     <name>Oliver Ernster</name>
   </developer>
@@ -306,7 +306,8 @@ modules:
     buildsystem: simple
     build-commands:
       - install -d /app/share/${COMMAND}
-      - cp -r main.py stellody VERSION LICENSE /app/share/${COMMAND}/
+      - cp -r main.py stellody VERSION LICENSE LICENSE-GPL-3.0.txt
+        LICENSE-LGPL-3.0.txt THIRD-PARTY-NOTICES.txt /app/share/${COMMAND}/
       - cp -r ${STAGED_ASSETS} /app/share/${COMMAND}/assets
       - install -Dm755 ${HELPER_DIR}/${COMMAND} /app/bin/${COMMAND}
       - install -Dm644 ${HELPER_DIR}/${APP_ID}.desktop
