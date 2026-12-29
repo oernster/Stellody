@@ -133,6 +133,20 @@ class RadioPlayer:
         self._live = None
         self._playback.stop()
 
+    def hold(self) -> None:
+        """Fall silent while the output shows where it is going (FR-R84).
+
+        Not a pause a listener can reach: `reconnect` or `let_go` ends it.
+        """
+        if self._live is not None and not self._playback.interrupted:
+            self._playback.pause()
+
+    def let_go(self) -> bool:
+        """Disconnect, staying selected; True when a station was connected."""
+        connected = self._live is not None
+        self.stop()
+        return connected
+
     def let_go_of_a_lost_device(self) -> bool:
         """Disconnect a station whose device went away; True when one was.
 
@@ -140,21 +154,19 @@ class RadioPlayer:
         station stays selected and plays again wherever the output now is
         (FR-R83). Nothing starts by itself, as a library track's pause stands.
         """
-        if self._live is None or not self._playback.interrupted:
-            return False
-        self.stop()
-        return True
+        return self._playback.interrupted and self.let_go()
 
     def status(self) -> RadioStatus:
         """Where the station in hand stands, with what it says is playing."""
         live = self._live
         if live is None:
             return RadioStatus(station=self._station, state=StreamState.STOPPED)
-        if self._playback.finished:
+        failure = self._playback.failure
+        if failure or self._playback.finished:
             return RadioStatus(
                 station=self._station,
                 state=StreamState.FAILED,
-                reason=live.failure or ENDED,
+                reason=live.failure or failure or ENDED,
             )
         return RadioStatus(
             station=self._station,

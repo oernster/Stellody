@@ -11,10 +11,12 @@ from __future__ import annotations
 
 import pytest
 import sounddevice
+from PySide6.QtTest import QSignalSpy
 from PySide6.QtWidgets import QApplication
 
 from stellody.domain.outputs import OutputDevice
 from stellody.infrastructure.output_devices import (
+    SETTLE_MS,
     OutputDevices,
     default_output_id,
     output_ids,
@@ -44,6 +46,8 @@ class Machine:
         self.listings = 0
         # For each move, whether the default it left had left the list too.
         self.left: list[bool] = []
+        # How often a move was announced ahead of its reason.
+        self.settlings = 0
 
     def refresh(self) -> None:
         self.events.append("rescan")
@@ -71,7 +75,9 @@ class Machine:
             rates=self.rates,
             output_ids=lambda: self.outputs,
             listing=self.listing,
+            watch=lambda _told: None,
         )
+        devices.settling.connect(self._settling)
         devices.changed.connect(self._moved)
         devices.listed.connect(self._listed)
         return devices
@@ -79,6 +85,9 @@ class Machine:
     def _moved(self, left: bool) -> None:
         self.moves += 1
         self.left.append(left)
+
+    def _settling(self) -> None:
+        self.settlings += 1
 
     def _listed(self) -> None:
         self.listings += 1
@@ -102,6 +111,7 @@ class TestNoticingAMove:
         devices = machine.watching()
         machine.default = SPEAKERS
         devices.notice()
+        devices.settled()
         assert machine.moves == 1
 
     def test_the_second_signal_for_one_switch_is_not_another_move(
@@ -112,6 +122,8 @@ class TestNoticingAMove:
         machine.default = SPEAKERS
         devices.notice()
         devices.notice()
+        devices.settled()
+        devices.settled()
         assert machine.moves == 1
 
     def test_a_list_change_that_leaves_the_default_is_not_a_move(self, machine) -> None:
@@ -123,8 +135,10 @@ class TestNoticingAMove:
         devices = machine.watching()
         machine.default = SPEAKERS
         devices.notice()
+        devices.settled()
         machine.default = HEADPHONES
         devices.notice()
+        devices.settled()
         assert machine.moves == 2
 
 
@@ -153,6 +167,43 @@ class TestSayingWhetherTheDefaultLeft:
         machine.default = SPEAKERS
         devices.notice()
         assert machine.left == [True]
+
+
+class TestAMoveWhoseReasonIsNotYetClear:
+    """FR-O24: Windows moves the default before the old one has gone."""
+
+    def test_it_is_announced_at_once(self, machine) -> None:
+        devices = machine.watching()
+        machine.default = SPEAKERS
+        devices.notice()
+        assert machine.settlings == 1
+        assert machine.left == []
+
+    def test_the_old_default_going_settles_it(self, machine) -> None:
+        devices = machine.watching()
+        machine.default = SPEAKERS
+        devices.notice()
+        machine.outputs = (SPEAKERS,)
+        devices.notice()
+        devices.settled()
+        assert machine.left == [True]
+
+    def test_the_old_default_staying_settles_by_itself(self, machine) -> None:
+        devices = machine.watching()
+        moved = QSignalSpy(devices.changed)
+        machine.default = SPEAKERS
+        devices.notice()
+        assert moved.wait(SETTLE_MS * 4)
+        assert machine.left == [False]
+
+    def test_a_device_just_arrived_needs_no_settling(self, machine) -> None:
+        devices = machine.watching()
+        machine.outputs = (*machine.outputs, BATHYS)
+        devices.notice()
+        machine.default = BATHYS
+        devices.notice()
+        assert machine.settlings == 0
+        assert machine.left == [False]
 
 
 class TestNoticingTheListChange:
@@ -259,10 +310,10 @@ class TestAskingWhichRatesTheDeviceTakes:
 
 
 class TestTheRealHalves:
-    def test_qt_names_the_default_by_identity(self, application) -> None:
+    def test_the_default_is_named_by_identity(self, application) -> None:
         assert isinstance(default_output_id(), bytes)
 
-    def test_qt_lists_every_output_by_identity_with_the_default_among_them(
+    def test_every_output_is_listed_by_identity_with_the_default_among_them(
         self, application
     ) -> None:
         assert default_output_id() in output_ids()

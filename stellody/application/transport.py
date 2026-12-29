@@ -93,6 +93,11 @@ class Transport(
         # Whether the system moved its output while a track was open, so the
         # next resume opens it again there rather than on the device left.
         self._output_moved = False
+        # Whether the music is held while the output settles (FR-O24).
+        self._settling = False
+        # Whether the engine's stream is a track opened here: a station
+        # plays through the same engine (`_has_a_track_open`).
+        self._opened_here = False
         # The last track that stopped by itself, until the window takes it.
         self._failure: Failure | None = None
         self._queue = Queue()
@@ -251,6 +256,7 @@ class Transport(
         would be played rather than what is, so pressing play starts it.
         """
         self._waiting_at_the_start = False
+        self._settling = False
         if self._player.state is PlaybackState.PLAYING:
             self._held = True
             self._player.pause()
@@ -268,6 +274,7 @@ class Transport(
     def stop(self) -> None:
         """Give the device back, keeping the queue where it is."""
         self._waiting_at_the_start = False
+        self._opened_here = False
         self._player.stop()
 
     @property
@@ -313,6 +320,7 @@ class Transport(
         """
         # Every open is made where the output is now, so no move is left over.
         self._output_moved = False
+        self._settling = False
         track = self._queue.current
         if track is None:
             return
@@ -323,6 +331,7 @@ class Transport(
         self._waiting_at_the_start = (not playing) if waiting is None else waiting
         self._held = not playing
         self._player.set_volume(self._loudness.audible)
+        self._opened_here = True
         self._open(
             track.source,
             OutputRequest(

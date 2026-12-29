@@ -69,6 +69,8 @@ class FakePlayback:
         self.loaded: list[FakeLive] = []
         self.plays = 0
         self.stops = 0
+        self.pauses = 0
+        self.failure = ""
         self.finished = False
         self.interrupted = False
 
@@ -86,6 +88,9 @@ class FakePlayback:
 
     def play(self) -> None:
         self.plays += 1
+
+    def pause(self) -> None:
+        self.pauses += 1
 
     def stop(self) -> None:
         self.stops += 1
@@ -213,6 +218,15 @@ def test_a_stream_that_has_ended_is_reported_failed(failure: str, said: str) -> 
     assert status.reason == said
 
 
+def test_an_engine_that_failed_is_reported_with_its_reason() -> None:
+    radio, _live, playback = player()
+    radio.play(STATION)
+    playback.failure = "the device refused"
+    status = radio.status()
+    assert status.state is StreamState.FAILED
+    assert status.reason == "the device refused"
+
+
 class TestReconnecting:
     """A station moved to another device is opened again there (FR-R73)."""
 
@@ -235,6 +249,29 @@ class TestReconnecting:
         radio.stop()
         assert radio.reconnect() is None
         assert playback.plays == 1
+
+
+class TestHolding:
+    """FR-R84: silent while the output settles, then let go or moved."""
+
+    def test_a_station_connected_falls_silent(self) -> None:
+        radio, _live, playback = player()
+        radio.play(STATION)
+        radio.hold()
+        assert playback.pauses == 1
+
+    def test_with_nothing_connected_the_engine_is_left_alone(self) -> None:
+        radio, _live, playback = player()
+        radio.hold()
+        assert playback.pauses == 0
+        assert radio.let_go() is False
+
+    def test_a_stream_already_lost_is_left_as_it_is(self) -> None:
+        radio, _live, playback = player()
+        radio.play(STATION)
+        playback.interrupted = True
+        radio.hold()
+        assert playback.pauses == 0
 
 
 class TestALostDevice:

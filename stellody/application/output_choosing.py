@@ -125,7 +125,7 @@ class OutputChoosing:
         if listed is None:
             self.output_moved()
             return OutputChange.LOST
-        if self._player.state.is_active:
+        if self._has_a_track_open:
             self._reopen_in_place()
         return OutputChange.RETURNED
 
@@ -135,7 +135,7 @@ class OutputChoosing:
             return
         self._in_use = device
         self._player.use_device(device)
-        if self._player.state.is_active:
+        if self._has_a_track_open:
             self._reopen_in_place()
 
     def _open(self, source: TrackSource, request: OutputRequest) -> None:

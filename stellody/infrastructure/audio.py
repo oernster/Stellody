@@ -367,9 +367,9 @@ class WasapiPlayback(SessionReadings):
             # declines to start a finished session, so the press did
             # nothing. The poll then gave the device back, which left the
             # press after it reloading the track from its beginning.
-            # The block in hand is dropped rather than kept, being the one
-            # the device was refusing anyway.
-            if not session.resume.is_set():
+            # The block in hand is dropped, being the one refused.
+            # So is a session being ended, whose stream is cut off first.
+            if session.cancel.is_set() or not session.resume.is_set():
                 return
             # Still meant to be playing, so the device went: headphones
             # switched off, measured 2026-09-19. Not an ending, which moved

@@ -46,6 +46,7 @@ class Ending:
     _repeat: RepeatMode
     _album: Album | None
     _held: bool
+    _opened_here: bool
     _waiting_at_the_start: bool
     _in_use: OutputDevice | None
     _failure: Failure | None
@@ -82,7 +83,12 @@ class Ending:
 
         A failure is asked about first, held or not: its feeder has ended, so
         the track cannot be resumed and there is nothing to sit on.
+
+        A station that ends is the radio's to report (`RADIO.md` FR-R84);
+        taken for a track, it started the next song in the queue.
         """
+        if not self._opened_here:
+            return False
         reason = self._player.failure
         if reason:
             self._failure = Failure(track=self._queue.current, reason=reason)
@@ -137,8 +143,9 @@ class Ending:
         self._ask_about_volume()
 
     def _report_played(self) -> None:
-        """Say that the track in hand reached its end, to whoever counts."""
-        finished = self._queue.current
-        album = self._album
-        if finished is not None and album is not None:
-            self._played(album, finished)
+        """Say that the track in hand reached its end, to whoever counts.
+
+        There is always one here, with its album: only a track this
+        transport opened is asked about.
+        """
+        self._played(self._album, self._queue.current)

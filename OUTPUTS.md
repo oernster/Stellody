@@ -29,7 +29,8 @@ ASIO; renaming devices.
   told apart only by endpoint identity. The bundled PortAudio lacks
   `PaWasapi_GetDeviceId`, so matching is by name and position
   (NFR-O-PORT-001).
-- Qt's `audioOutputsChanged` reports default moves and list changes.
+- Windows reports default moves and list changes itself (FR-O23); elsewhere
+  Qt's `audioOutputsChanged` does.
   PortAudio's list is fixed until retaken, which closes every open stream, so
   it is retaken only on the way into opening one.
 - Stored by endpoint identity, shown by name; nothing reaches the network
@@ -111,8 +112,8 @@ ASIO; renaming devices.
   `tests/ui/test_output_list_follows.py::test_the_tick_goes_back_with_the_device`
 - **FR-O15** While System default is the choice, when the system default moves,
   the next stream shall open on the new default. If the old default is still
-  listed, the track in hand moves as it was, playing or paused; if gone, it
-  pauses (FR-O11). A move leaves music on a named device alone; music on the
+  listed, the track in hand moves as it was, playing or paused, after the
+  hold of FR-O24 where that applies; if gone, it pauses (FR-O11). A move leaves music on a named device alone; music on the
   default only because the choice is missing or refused is paused (Oliver's
   ruling). `tests/infrastructure/test_output_devices.py`,
   `tests/application/test_choosing_an_output.py::TestTheSystemMovingItsDefault::test_the_default_is_followed`,
@@ -157,6 +158,19 @@ ASIO; renaming devices.
   `tests/infrastructure/test_device_relisting.py`,
   `tests/ui/test_exclusive_follows_the_device.py::test_the_device_is_asked_on_events_never_on_the_tick`,
   plus the unplug repeated on a packaged build.
+- **FR-O23** When Windows moves its default output or changes its list, the
+  output watcher shall hear it from Windows itself
+  (`IMMNotificationClient`) and read both from Windows, never from what Qt
+  keeps. Rationale: a default move went unreported by Qt (2026-12-28).
+  `tests/infrastructure/test_endpoint_watch.py`, plus headphones switched off
+  on a packaged build.
+- **FR-O24** When the default moves between two devices both already listed,
+  the transport shall stop the music at once; once the device left has gone it
+  stays paused (FR-O11), else after `SETTLE_MS` it carries on at the new
+  default. Rationale: Windows moves the default 0.28 s before headphones
+  leave the list. A station is held the same way (`RADIO.md` FR-R84).
+  `tests/application/test_an_output_settling.py`,
+  `tests/infrastructure/test_output_devices.py::TestAMoveWhoseReasonIsNotYetClear`
 
 ### 2.2 Non-functional
 
@@ -166,6 +180,9 @@ ASIO; renaming devices.
 - **NFR-O-PERF-002** While a track plays, a list change shall not retake
   PortAudio's list unless FR-O11 or FR-O12 acts on it.
   `tests/infrastructure/test_output_list.py::test_a_list_change_leaves_the_stream_alone`
+- **NFR-O-PERF-003** Ending a stream shall not wait on a write to a device that
+  has gone: the stream is cut off before its feeder is waited for.
+  `tests/infrastructure/test_a_write_that_never_returns.py`
 - **NFR-O-PRIV-001** Device names and identities live only in settings; no diary
   line Stellody composes names them. Qt warnings are copied in verbatim
   (`infrastructure/qt_messages.py`), so one naming a device would carry it;
@@ -194,9 +211,9 @@ FR-O10 can name it while missing.
 | # | Question | Answer |
 |---|---|---|
 | A-O01 | Does Qt's list match the system's sound settings? | Yes; every device was heard on all three machines. |
-| A-O02 | Does `audioOutputsChanged` fire on Bluetooth connect and disconnect? | Yes, in bursts (OQ-O4). |
+| A-O02 | Does `audioOutputsChanged` fire on Bluetooth connect and disconnect? | Yes, in bursts (OQ-O4), though not for every default move (FR-O23). |
 | OQ-O1 | Which PortAudio device is which of two namesakes? | Enumeration order (NFR-O-PORT-001). |
 | OQ-O2 | Can Qt's and PortAudio's lists match in the Flatpak? | By sink, not name. |
 | OQ-O3 | Do Qt's names match CoreAudio's on macOS? | Yes. |
-| OQ-O4 | Does Qt report Bluetooth changes on Windows? | Yes: over five cycles each reached the list before Sound settings changed. |
+| OQ-O4 | Does Qt report Bluetooth changes on Windows? | The list, yes: over five cycles each change reached it before Sound settings changed. A default move can go unreported, so Windows is heard directly (FR-O23). |
 | OQ-O5 | What governs the chosen device leaving and returning? | No music to the speakers without a press (FR-O11, FR-O12). |

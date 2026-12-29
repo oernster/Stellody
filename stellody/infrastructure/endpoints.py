@@ -39,6 +39,8 @@ IID_IMM_DEVICE_ENUMERATOR = "{A95664D2-9614-4F35-A746-DE8DB63617E6}"
 PKEY_DEVICE_FRIENDLY_NAME = "{A45C254E-DF1C-4EFD-8020-67D146A850E0}"
 FRIENDLY_NAME_PID = 14
 E_RENDER = 0
+# The role music plays in.
+E_MULTIMEDIA = 1
 DEVICE_STATE_ACTIVE = 1
 CLSCTX_ALL = 23
 STGM_READ = 0
@@ -51,6 +53,7 @@ RPC_E_CHANGED_MODE = -2147417850
 # interface starts with.
 RELEASE = 2
 ENUM_AUDIO_ENDPOINTS = 3
+GET_DEFAULT_ENDPOINT = 4
 COLLECTION_GET_COUNT = 3
 COLLECTION_ITEM = 4
 DEVICE_OPEN_PROPERTY_STORE = 4
@@ -113,12 +116,28 @@ def render_endpoints() -> tuple[OutputDevice, ...]:
     )
 
 
+def default_endpoint_id() -> str:
+    """The identity of the device Windows plays music to now.
+
+    Asked of Windows each time, so it is never an answer kept from
+    before a move. Raises OSError, as it does with no device at all.
+    """
+    return _with_com(_default_id)
+
+
 def each_render_device[T](visit: Callable[[c_void_p], T]) -> tuple[T, ...]:
     """`visit` asked of every active playback device, in Windows' order.
 
-    COM is set up for the calling thread where it is not already, then taken
-    down again after; a thread that already has it keeps it as it was. Each
-    device is let go of once visited. Raises OSError.
+    Each device is let go of once visited. Raises OSError.
+    """
+    return _with_com(lambda: _enumerated(visit))
+
+
+def _with_com[T](ask: Callable[[], T]) -> T:
+    """`ask` with COM set up for the calling thread.
+
+    Set up where it is not already, then taken down again after; a thread
+    that already has it keeps it as it was.
     """
     ole32 = ctypes.oledll.ole32
     try:
@@ -129,21 +148,47 @@ def each_render_device[T](visit: Callable[[c_void_p], T]) -> tuple[T, ...]:
             raise
         started = False
     try:
-        return _enumerated(ole32, visit)
+        return ask()
     finally:
         if started:
             ctypes.windll.ole32.CoUninitialize()
 
 
-def _enumerated[T](ole32, visit: Callable[[c_void_p], T]) -> tuple[T, ...]:
+def device_enumerator() -> c_void_p:
+    """Windows' own list of sound devices; the caller releases it."""
     enumerator = c_void_p()
-    ole32.CoCreateInstance(
+    ctypes.oledll.ole32.CoCreateInstance(
         byref(guid(CLSID_MM_DEVICE_ENUMERATOR)),
         None,
         CLSCTX_ALL,
         byref(guid(IID_IMM_DEVICE_ENUMERATOR)),
         byref(enumerator),
     )
+    return enumerator
+
+
+def _default_id() -> str:
+    enumerator = device_enumerator()
+    try:
+        device = c_void_p()
+        call(
+            enumerator,
+            GET_DEFAULT_ENDPOINT,
+            E_RENDER,
+            E_MULTIMEDIA,
+            byref(device),
+            argtypes=(c_uint, c_uint, POINTER(c_void_p)),
+        )
+        try:
+            return _identity(device)
+        finally:
+            release(device)
+    finally:
+        release(enumerator)
+
+
+def _enumerated[T](visit: Callable[[c_void_p], T]) -> tuple[T, ...]:
+    enumerator = device_enumerator()
     try:
         collection = c_void_p()
         call(

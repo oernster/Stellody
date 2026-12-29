@@ -26,4 +26,5 @@ def steady_devices() -> OutputDevices:
         rates=lambda _device: EXCLUSIVE_RATES,
         output_ids=lambda: (SPEAKERS.identity.encode(),),
         listing=lambda: (SPEAKERS,),
+        watch=lambda _told: None,
     )

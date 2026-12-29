@@ -143,15 +143,15 @@ def test_the_last_track_playing_out_still_counts() -> None:
     assert played == [one]
 
 
-def test_a_device_reporting_finished_with_nothing_loaded_counts_nothing() -> None:
-    """There is no track to have played out, so there is nothing to record."""
+def test_a_device_finishing_what_this_never_opened_is_left_alone() -> None:
+    """It is a station's stream, which is the radio's to report (FR-R84)."""
     player = RecordingPlayer()
     played: list = []
     transport = Transport(player, played=lambda _album, track: played.append(track))
     player.finished = True
-    assert transport.advance_if_finished() is True
+    assert transport.advance_if_finished() is False
     assert played == []
-    assert player.calls[-1] == "stop"
+    assert player.calls == []
 
 
 def test_the_last_track_finishing_stops_rather_than_looping() -> None:

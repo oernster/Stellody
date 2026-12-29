@@ -697,3 +697,13 @@ page is `StationView` (`ui/station_view.py`); the window's half is
   `tests/infrastructure/test_pausing_is_not_an_ending.py::TestADeviceThatFailsWhilePlaying`,
   `tests/ui/test_output_composition.py::test_the_device_going_reaches_the_window`,
   plus the unplug repeated on a build carrying the change.
+- **FR-R84** When the default moves between two devices both already listed
+  (`OUTPUTS.md` FR-O24), a station on the default shall fall silent at once;
+  if the device left has gone it shall be let go of as in FR-R83, else
+  connected again on the new default (FR-R73). The library shall act only on
+  a stream it opened, never on a station's: a station that ends is reported,
+  with no song started. Rationale: held, no write fails,
+  so the engine never says the device went; judged by the engine's state
+  alone, a queued track was opened over the station.
+  `tests/ui/test_a_station_while_the_output_settles.py`,
+  `tests/application/test_radio_playing.py::TestHolding`

@@ -164,6 +164,13 @@ class Playing:
         """Play the track after this one."""
         self._drive(self._transport.next)
 
+    @Slot()
+    def output_settling(self) -> None:
+        """Hold the music at once while a move shows what it was. FR-O24."""
+        self._note("the system's sound output is moving")
+        self._transport.output_settling()
+        self.hold_station_while_settling()
+
     @Slot(bool)
     def output_moved(self, left: bool) -> None:
         """Follow a move of the system's sound output, saying so on a pause.
@@ -183,10 +190,7 @@ class Playing:
         )
         if follow():
             self.statusBar().showMessage(OUTPUT_MOVED_MESSAGE, STATUS_TIMEOUT_MS)
-        # A station playing on the default goes where the default went, as
-        # the track in hand would (`RADIO.md` FR-R73).
-        if not left and self._transport.output_choice.follows_default:
-            self.follow_output()
+        self.station_output_moved(left)
         self._show_transport()
 
     @Slot()

@@ -152,11 +152,15 @@ class StationOpener(Protocol):
 
 
 class LivePlayback(Protocol):
-    """The engine as radio uses it: a live load, play and stop."""
+    """The engine as radio uses it: a live load, play, a hold and stop."""
 
     @property
     def finished(self) -> bool:
         """Whether the open source has ended."""
+
+    @property
+    def failure(self) -> str:
+        """Why the open stream stopped by itself; empty while it has not."""
 
     @property
     def interrupted(self) -> bool:
@@ -167,6 +171,9 @@ class LivePlayback(Protocol):
 
     def play(self) -> None:
         """Start feeding."""
+
+    def pause(self) -> None:
+        """Fall silent, keeping the device; only while an output settles."""
 
     def stop(self) -> None:
         """End feeding, release the device and close the source."""

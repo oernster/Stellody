@@ -131,12 +131,19 @@ class Session:
             previous.close()
 
     def end(self) -> None:
-        """Stop the feeder, then release the stream and every file held."""
+        """Stop the feeder, then release the stream and every file held.
+
+        The stream is cut off before the feeder is waited for. A feeder
+        inside a write to headphones that have gone does not come back by
+        itself: in the diary of 2026-12-28 following a move took 2.2 s,
+        this wait running out. Cut off first, the write gives up at once
+        (0.4 ms, measured 2026-12-29).
+        """
         self.cancel.set()
         self.resume.set()
+        self.stream.abort(ignore_errors=True)
         if self.thread is not None:
             self.thread.join(timeout=JOIN_TIMEOUT_SECONDS)
-        self.stream.abort(ignore_errors=True)
         self.stream.close(ignore_errors=True)
         self.reader.close()
         if self.follower is not None:

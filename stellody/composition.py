@@ -241,6 +241,7 @@ def build_window(
     # Owned by the window, so it lives exactly as long as there is music to
     # pause; a move of the output pauses it and says so.
     devices.setParent(window)
+    devices.settling.connect(window.output_settling)
     devices.changed.connect(window.output_moved)
     # The devices to choose from, read from the system here, where
     # infrastructure may be reached; the list follows every change to them

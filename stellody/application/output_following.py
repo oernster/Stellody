@@ -27,8 +27,37 @@ class OutputFollowing:
     _player: PlaybackPort
     _held: bool
     _output_moved: bool
+    _settling: bool
+    _opened_here: bool
     _in_use: OutputDevice | None
     _choice: OutputChoice
+
+    @property
+    def _has_a_track_open(self) -> bool:
+        """Whether the open stream is a track of this transport's.
+
+        A station plays through the same engine, so the engine's state is
+        not enough: acting on it opened a library track over a station.
+        The radio answers for its own (`RADIO.md` FR-R84).
+        """
+        return self._opened_here and self._player.state.is_active
+
+    def output_settling(self) -> None:
+        """Hold the music while a move of the default shows what it was.
+
+        For a move between two devices both listed already: the listener
+        chose the other in the system's settings, else headphones are
+        going and have not left the list yet. Nothing may reach the
+        speakers in the second case, so the music stops at once and
+        `output_switched` or `output_moved` says which it was (FR-O24).
+        """
+        if not self._choice.follows_default or self._player.interrupted:
+            return
+        playing = self._player.state is PlaybackState.PLAYING
+        if self._has_a_track_open and playing:
+            self._player.pause()
+            self._held = True
+            self._settling = True
 
     def output_switched(self) -> bool:
         """Carry the music to a new default; True when it paused instead.
@@ -42,7 +71,9 @@ class OutputFollowing:
         """
         if not self._choice.follows_default or self._player.interrupted:
             return self.output_moved()
-        if self._player.state.is_active:
+        if self._settling:
+            self._reopen_where_paused()
+        elif self._has_a_track_open:
             self._reopen_in_place()
         return False
 
@@ -66,12 +97,14 @@ class OutputFollowing:
         """
         if self._in_use is not None:
             return False
-        state = self._player.state
-        if not state.is_active:
+        if not self._has_a_track_open:
             return False
+        state = self._player.state
         already = self._output_moved
         self._output_moved = True
-        held = self._held
+        # A hold made while the output settled was not the listener's.
+        held = self._held and not self._settling
+        self._settling = False
         self._held = True
         # The device went away beneath the stream before this report came:
         # measured 2026-09-19, the write fails 0.29 s ahead of Qt. The engine

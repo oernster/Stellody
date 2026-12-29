@@ -61,6 +61,14 @@ def test_the_device_going_reaches_the_window(window, application) -> None:
     assert window.isSignalConnected(QMetaMethod.fromSignal(window.device_lost))
 
 
+def test_a_move_not_yet_understood_reaches_the_transport(window) -> None:
+    """FR-O24: the music is held before the reason is known."""
+    heard: list[str] = []
+    window._transport.output_settling = lambda: heard.append("held")
+    _devices(window).settling.emit()
+    assert heard == ["held"]
+
+
 @pytest.mark.parametrize(("left", "followed"), [(True, "moved"), (False, "switched")])
 def test_whether_the_default_left_reaches_the_transport(
     window, left: bool, followed: str

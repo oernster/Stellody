@@ -20,7 +20,7 @@ from stellody.ui import radio_listening
 from stellody.ui.now_playing import GO_TO_PLAYING_LABEL
 from stellody.ui.position_bar import NO_POSITION_TEXT, NO_TIME_TEXT
 from stellody.ui.radio_listening import GO_TO_STATION_LABEL, HOMEPAGE_REFUSED
-from stellody.ui.radio_stations import DEVICE_WENT_MESSAGE
+from stellody.ui.radio_output import DEVICE_WENT_MESSAGE
 
 RATE = 44_100
 HEARD_S = 30

@@ -259,9 +259,12 @@ transport's tick (OUTPUTS.md FR-O22).
 `tests/infrastructure/test_device_relisting.py`,
 `tests/ui/test_exclusive_follows_the_device.py::test_the_device_is_asked_on_events_never_on_the_tick`.
 
-**Following the device.** `output_devices.py` reports a move only when the
-default's identity changes; `application/output_following.py` decides whether
-the track moves or holds. A device switched off fails the write first; the
+**Following the device.** On Windows `endpoint_watch.py` is called by Windows
+as the outputs change; elsewhere Qt reports it. `output_devices.py` reports a
+move only when the default's identity changes; `application/output_following.py`
+decides whether the track moves or holds. Where it is not yet clear whether the
+old device is leaving, the music is held for `SETTLE_MS` until it is
+(`OUTPUTS.md` FR-O24). A device switched off fails the write first; the
 feeder marks the session interrupted rather than ended and tells the window at
 once through `when_interrupted`, carried to the interface thread by the
 window's `device_lost` signal.
@@ -298,7 +301,8 @@ saved. `RadioDirectory`, `RadioPlayer` and `RadioLibrary` sit behind
 **A station plays through the library's own chain**, shared only: the
 equalizer, volume, meter and chosen device. One chain plays one source, so
 switching mode stops the other's sound. A station follows a move of the output
-by connecting again, uncounted. A station is heard, never paused: Play stays
+by connecting again, uncounted (`ui/radio_output.py`); the transport acts only
+on a stream it opened itself. A station is heard, never paused: Play stays
 locked out while it plays (FR-R46) and a station whose device has gone is
 stopped, ready to play again (FR-R83).
 
