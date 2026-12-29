@@ -11,7 +11,7 @@ Beyond the stack in [`README.md`](README.md#stack):
 | Concern | Choice |
 |---|---|
 | Decode routing | PyAV takes `PACKET_SUFFIXES`; soundfile the rest |
-| Device lists | Windows' endpoint enumeration (ctypes over COM) on Windows, Qt Multimedia elsewhere; on Linux PortAudio's `pulse` device with `PULSE_SINK` |
+| Device lists | Windows' endpoint enumeration and notifications (ctypes over COM) on Windows, Qt Multimedia elsewhere; on Linux PortAudio's `pulse` device with `PULSE_SINK` |
 | Buffers | numpy |
 | Checks | black, flake8, ruff, pytest, pytest-cov, pytest-qt, pytest-xdist |
 | Icons and shipped assets | Pillow, a build dependency everywhere |

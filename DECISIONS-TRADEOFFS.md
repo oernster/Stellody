@@ -147,6 +147,17 @@ Stellody's to maintain.
 disappears pauses the track; a station whose device goes stops, ready to play
 again. Nothing plays aloud by surprise.
 
+**Output changes are heard from Windows itself**, not through the interface
+toolkit, which can miss one. A change is known the moment Windows makes it. The
+cost is Windows-only code for Stellody to maintain; elsewhere the toolkit is
+still the source.
+
+**An unexplained move is held until it explains itself.** Windows moves the
+sound before saying that headphones have gone, so the first word of a move
+does not say whether the listener chose it. The music stops for up to half a
+second while that becomes clear. The cost is a short silence when a listener
+switches on purpose; the gain is that the speakers never sound unasked.
+
 **Windows' own volume is reported, never reset** (Oliver's ruling): resetting it
 would override a choice the listener or Windows made. The cost is a trip to the
 system's settings.
